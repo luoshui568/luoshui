@@ -94,6 +94,15 @@ body::after{
 .nav button .cnt{margin-left:auto;font-size:12.5px;color:#fff;background:rgba(0,0,0,.22);border-radius:20px;padding:1px 9px;font-variant-numeric:tabular-nums}
 .nav button.on .cnt{background:rgba(208,32,47,.14);color:#c81a33}
 .sideFoot{margin-top:20px;padding:14px;border-radius:15px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.2);font-size:13.5px;color:#f1f1f1;line-height:1.8;position:relative;z-index:1}
+/* 侧栏 11 项（★ 加「应用工具」后）：900~960 高的笔记本屏会顶到底，
+   压缩行高让「应用工具 / 数据与设置」不用滚动就能看见 —— 这两项是每天都点的。 */
+@media(max-height:960px){
+  .side{padding:18px 14px}
+  .nav{gap:4px}
+  .nav button{padding:9px 13px;font-size:14.5px;border-radius:12px}
+  .brand{padding-bottom:14px;margin-bottom:12px}
+  .sideFoot{margin-top:14px;padding:11px;font-size:12.5px}
+}
 /* 普通管理员（团队成员）视图提示：只开放「投资标的」「研究报告」「数据文库」「数据与设置」 */
 .opsHint{margin-top:12px;padding:11px 13px;border-radius:13px;font-size:13px;line-height:1.65;
   background:rgba(0,0,0,.18);border:1px dashed rgba(255,255,255,.42);color:#f1f1f1;position:relative;z-index:1}
@@ -619,6 +628,12 @@ html.localfile .localBar{display:block}
 .tabbar button{flex:1;background:none;border:none;color:rgba(255,255,255,.72);font-family:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;cursor:pointer;border-radius:12px;font-weight:600}
 .tabbar button.on{color:#fff;background:rgba(255,255,255,.18)}
 .tabbar button .ic{font-size:20px}
+/* ★ 11 项塞进 390px 会把标签挤成单字竖排（加「应用工具」后必然遇到）：
+   底栏只常驻前 5 项 + 「更多」，展开成 4 列网格显示全部，再点一项就收起。 */
+.tabbar button > span{white-space:nowrap}
+.tabbar.all{flex-wrap:wrap}
+.tabbar.all button{flex:0 0 calc(25% - 4px);font-size:11.5px;padding:7px 2px;gap:2px}
+.tabbar.all button .ic{font-size:17px}
 
 .scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .scrollx::-webkit-scrollbar{height:6px}
@@ -755,6 +770,15 @@ html.localfile .localBar{display:block}
 .stkG.gn0{background:rgba(201,162,39,.1);border-color:rgba(201,162,39,.36)}
 .stkG.gn0 .gn{color:#8a6d10}
 .stkG.gn0 .gn .n{color:#8a6d10}
+/* ★★ 选中态必须压过上面 .ga / .gn0 的浅色底。
+   踩过的坑（2026-10-20 用户截图）：`.stkG.on`(2 类) 的红底被**写在后面、同特异度**的
+   `.stkG.ga`(2 类) 覆盖成白底，而 `.stkG.on .gn`(3 类) 的白色文字没有被覆盖 ⇒
+   默认选中的「全部」变成一枚**白底白字的空白胶囊**（数字也一起看不见）。
+   这里用 3 类选择器把它钉死；「未分组」的 `.gn0` 同理（金底金字）。 */
+.stkG.on.ga,
+.stkG.on.gn0{background:linear-gradient(135deg,#d0202f,#a30f24);border-color:#a30f24}
+.stkG.on.ga .gn,.stkG.on.ga .gn .n,
+.stkG.on.gn0 .gn,.stkG.on.gn0 .gn .n{color:#fff}
 /* —— 导入弹窗 / 编辑弹窗：板块选择 —— */
 .stkPick{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
   border:1px solid rgba(208,32,47,.18);border-radius:12px;background:#fefefe;
@@ -774,6 +798,19 @@ html.localfile .localBar{display:block}
 .qs .q.on{background:linear-gradient(135deg,#d0202f,#a30f24);border-color:#a30f24;color:#fff}
 @keyframes stkSpin{to{transform:rotate(360deg)}}
 .stkSpinning{display:inline-block;animation:stkSpin .9s linear infinite}
+/* 实时刷新指示灯：盘中 1s 跳一次；休市降到 15s；点一下暂停 */
+.stkLive{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:700;cursor:pointer;user-select:none;white-space:nowrap;
+  border:1px solid rgba(11,138,92,.3);background:rgba(11,138,92,.07);color:#0b8a5c;
+  transition:background .16s,border-color .16s,color .16s}
+.stkLive:hover{background:rgba(11,138,92,.13)}
+.stkLive i{width:7px;height:7px;border-radius:50%;background:#0b8a5c;
+  display:inline-block;animation:stkPulse 1.1s ease-in-out infinite}
+.stkLive.off{border-color:rgba(92,92,96,.26);background:rgba(92,92,96,.06);color:#6a6a6f}
+.stkLive.off:hover{background:rgba(92,92,96,.11)}
+.stkLive.off i{background:#9a9a9f;animation:none}
+@keyframes stkPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.32;transform:scale(.7)}}
+@media(prefers-reduced-motion:reduce){.stkLive i{animation:none}}
 @media(max-width:760px){
   .stkWrap{max-height:none}
   .stkKpi{grid-template-columns:repeat(2,1fr)}
@@ -894,7 +931,7 @@ html.localfile .localBar{display:block}
       <!-- 版本戳：构建时注入。用户看不到「哪一版」是历史上反复扯皮的点，
            留着这一行，遇到「我这儿没生效」时先对一眼时间戳即可。 -->
       <div id="buildTag" title="构建时间 · 用于确认浏览器拿到的是哪一版"
-           style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);font-size:11px;opacity:.62;letter-spacing:.3px">构建 10-16 14:02</div>
+           style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);font-size:11px;opacity:.62;letter-spacing:.3px">构建 12-01 12:14</div>
     </div>
   </aside>
 
@@ -1065,6 +1102,7 @@ html.localfile .localBar{display:block}
       <div class="head">
         <div><h2>投资<span>标的</span></h2><p id="stockSub">—</p></div>
         <div class="sp"></div>
+        <span class="stkLive" id="stkLive" onclick="App.toggleLive()" title="实时行情：点击暂停 / 继续">⏱ 实时 1s</span>
         <button class="btn sm" id="stockSyncBtn" onclick="App.syncQuotes()">🔄 同步行情</button>
         <button class="btn sm" onclick="App.stockImportDlg()">📥 批量导入</button>
         <button class="btn pri sm" onclick="App.openStock(null)">＋ 添加标的</button>
@@ -1159,7 +1197,7 @@ html.localfile .localBar{display:block}
           <b style="font-size:17px">📖 使用说明（团队成员）</b>
           <div class="hr"></div>
           <div class="sm muted" style="line-height:2">
-            1. 你的菜单有四项：<b>投资标的</b>（维护股票池与行情）、<b>研究报告</b>（研报库，独立页面）、<b>数据文库</b>（数据页面入口 + Excel 商品数据上传，独立页面）和<b>数据与设置</b>（本页）<br>
+            1. 你的菜单有六项：<b>投资标的</b>（维护股票池与行情）、<b>市场回顾</b>（A 股每日全景复盘，独立页面）、<b>研究报告</b>（研报库，独立页面）、<b>数据文库</b>（数据页面入口 + Excel 商品数据上传，独立页面）、<b>应用工具</b>（粉笔黑板等小工具，独立页面）和<b>数据与设置</b>（本页）<br>
             2. <b>修改自己的密码</b>：下方「🔐 管理员与安全」卡片里点「🔑 修改我的密码」<br>
             3. <b>退出登录</b>：本页右上角「🚪 退出登录」，或「管理员与安全」卡片内的同名按钮<br>
             4. 「☁️ 云端连接」可以查看连通状态；数据写入失败时这里会给出原因，点「↻ 立即同步」可重试<br>
@@ -1167,7 +1205,10 @@ html.localfile .localBar{display:block}
             6. 任何会改动数据的操作都要输入<b>你自己的管理员密码</b>，由数据库函数校验，前端绕不过去<br>
             7. <b>研究报告</b>：侧栏点「📚 研究报告」进研报库（独立页面），列出全部研报，点卡片打开完整研报；也可以直接在「投资标的」列表里点标的的 📄 图标<br>
             8. <b>数据文库</b>：侧栏点「🗄 数据文库」（独立页面）。里面收着<b>已经上线的数据页面</b>（如「大宗商品日线对比图」，点卡片直接跳过去），
-            还能<b>上传 Excel / CSV 商品数据</b>——文件在你自己的浏览器里解析（不上传第三方），确认后写进云端数据库，团队成员都能看到
+            还能<b>上传 Excel / CSV 商品数据</b>——文件在你自己的浏览器里解析（不上传第三方），确认后写进云端数据库，团队成员都能看到<br>
+            9. <b>市场回顾</b>：侧栏点「📰 市场回顾」（独立页面），就是「投资标的」下面那一项。每天收盘后的一份 A 股全景复盘：
+            指数 / 全球市场 / 涨跌分布 / 板块结构 / 双主线深挖 / 涨停梯队 / 技术面 / 宏观 / 复核推演 / 区间档案 / 概念深度库 / 次日清单 / 近期热点，
+            共 14 个面板。页面左上角有「← 返回工作台」
           </div>
         </div>
       </div>
@@ -1737,9 +1778,16 @@ function openModal(html){
 var PAGES = [
   {id:'dash', ic:'📊', name:'总览', en:'DASHBOARD'},
   {id:'work', ic:'🎯', name:'工作计划', en:'WORKPLAN'},
-  {id:'plan', ic:'📅', name:'365 天课表', en:'PLAN'},
+  {id:'plan', ic:'📅', name:'365 天课表', en:'PLAN', tab:'课表'},
   {id:'permit', ic:'📜', name:'申请与资质', en:'PERMITS'},
   {id:'stock', ic:'📈', name:'投资标的', en:'STOCKS'},
+  /* ★ ext = 独立页面：点它不切页内版块，直接跳到 market-review.html（A 股每日全景复盘）。
+     这是「投资标的」的自然下一站 —— 先看自己持的票，再看今天大盘怎么了。
+     **不塞进 index**：那是一片 1.2MB 的页面（内联了 ECharts + 14 个面板 + 5 张图），
+     塞进来会让工作台首屏从 0.5MB 涨到 1.7MB，而且它自带侧栏与 #/p-xxx 路由，
+     与工作台的 .page 切换是两套壳，混在一起必然打架。
+     产物由 build/build_market_review.py 从 daily-review/全景复盘_*.html 打包。 */
+  {id:'market', ic:'📰', name:'市场回顾', en:'MARKET REVIEW', ext:'market-review.html'},
   /* ★ ext = 独立页面：点它不切页内版块，直接跳到 research.html。
      研报库**不塞进 index**（那是一份 20 多 KB 的独立页面，且要能被两个角色共用），
      App.go('research') 也会走同一条跳转路径，所以不依赖侧栏点击。 */
@@ -1760,6 +1808,12 @@ var PAGES = [
      私人笔记写作台：三栏布局 + 富文本编辑器，笔记存进 wb_memoirs / wb_memoir_books，
      换设备也在。同样**不进 OPS_PAGES** —— 属私人写作区，团队视图里不显示。 */
   {id:'memoir', ic:'📔', name:'回忆录', en:'MEMOIR', ext:'memoir.html'},
+  /* ★ ext = 独立页面：点它不切页内版块，直接跳到 tools.html（应用工具）。
+     工具目录页：粉笔黑板，以后的计算器 / 计时器 / 取色器都往这一页加。
+     与业务数据无关的纯前端单文件，**不塞进 index** —— 体积与职责都该分开：
+     index 每次构建都要重发，工具页只在加工具时动。
+     团队成员也开放（已进 OPS_PAGES）：工具本身不读任何库内数据。 */
+  {id:'tools', ic:'🧰', name:'应用工具', en:'TOOLBOX', ext:'tools.html'},
   {id:'set', ic:'⚙️', name:'数据与设置', en:'SETTINGS'}
 ];
 
@@ -1769,6 +1823,7 @@ var PAGES = [
    私人工作区（总览 / 工作计划 / 课表 / 申请资质 / 标的与人脉 / 复盘日志）。
    普通管理员（ops）能看到：
      · 投资标的 —— 团队业务
+     · 市场回顾 —— A 股每日全景复盘（独立页面 market-review.html）：跟着标的走，成员都该看
      · 研究报告 —— 团队共用的研报库（独立页面 research.html）：超管与成员都能看
      · 数据与设置 —— ★ **必须给**：那是唯一能「修改密码 / 退出登录」的入口。
        但页内只保留「我的账号 + 云端连接状态」，私人参数与数据管理整卡不渲染
@@ -1778,7 +1833,7 @@ var PAGES = [
      · 本机文件（file://）不限制 —— 那是主人自己电脑上的离线模式
    注意：这是「界面层」收窄，不是数据权限。见 SKILL §7.5。
    ============================================================================ */
-var OPS_PAGES = ['stock', 'research', 'datalib', 'set'];
+var OPS_PAGES = ['stock', 'market', 'research', 'datalib', 'tools', 'set'];
 function pageAllowed(id){
   if(isLocalFile()) return true;              /* 本机离线模式 = 主人自己用 */
   if(Auth.role !== 'ops') return true;        /* super / 未登录：不限制 */
@@ -1792,26 +1847,45 @@ function pageName(id){
   return id;
 }
 
+/* ★ 手机底栏只常驻前 5 项，其余收进「⋯ 更多」。
+   为什么不横滑：11 项硬塞会把每个标签压成单字竖排（试过，很难看），
+   横滑又要滑两屏才够到「数据与设置」—— 改密码 / 退出登录偏偏在那一头。 */
+var TAB_MAX = 5;
+function tabBtn(p, full){
+  /* 收起态只有 65px 宽，用短名（p.tab 优先）；展开态空间够，用全名 */
+  var label = full ? p.name : (p.tab || p.name.replace(/\s.*/,''));
+  var clk = 'App.tabGo(\'' + p.id + '\',\'' + (p.ext || '') + '\')';
+  return '<button data-tp="'+p.id+'" onclick="'+clk+'"><span class="ic">'+p.ic+'</span><span>'+label+'</span></button>';
+}
 function buildNav(){
+  var vp = visiblePages();
   var h='', tb='';
-  visiblePages().forEach(function(p){
+  vp.forEach(function(p){
     /* ext 项 = 独立页面（研报库 research.html）：点击直接跳转，不切页内版块 */
     var clk = p.ext ? ('App.ext(\'' + p.ext + '\')') : ('App.go(\'' + p.id + '\')');
     h += '<button data-p="'+p.id+'" onclick="'+clk+'"><span class="ic">'+p.ic+'</span><span>'+p.name+'</span><span class="cnt" id="cnt-'+p.id+'"></span></button>';
-    tb += '<button data-tp="'+p.id+'" onclick="'+clk+'"><span class="ic">'+p.ic+'</span><span>'+p.name.replace(/\s.*/,'')+'</span></button>';
   });
-  $('nav').innerHTML = h; $('tabbar').innerHTML = tb;
+  if(vp.length <= TAB_MAX + 1){
+    vp.forEach(function(p){ tb += tabBtn(p); });
+  } else {
+    vp.slice(0, TAB_MAX).forEach(function(p){ tb += tabBtn(p); });
+    tb += '<button data-tp="__more" onclick="App.moreTabs()"><span class="ic">⋯</span><span>更多</span></button>';
+  }
+  $('nav').innerHTML = h;
+  $('tabbar').innerHTML = tb;
+  $('tabbar').classList.remove('all');
   /* 普通管理员：侧栏补一行说明，免得以为「工作台坏了，只剩几个菜单」 */
   var oh = $('opsHint');
   if(oh){
     if(!isLocalFile() && Auth.role === 'ops'){
       oh.style.display = '';
-      oh.innerHTML = '🔒 <b>团队成员视图</b>　开放「投资标的」「研究报告」「数据文库」「数据与设置」<br>'+
+      oh.innerHTML = '🔒 <b>团队成员视图</b>　开放「投资标的」「市场回顾」「研究报告」「数据文库」「应用工具」「数据与设置」<br>'+
         '<span style="opacity:.86">改密码 / 退出登录 →「数据与设置」右上角</span>';
     } else { oh.style.display = 'none'; oh.innerHTML = ''; }
   }
 }
 function markNav(id){
+  window.__curPage = id;
   [].forEach.call(document.querySelectorAll('#nav button'), function(b){ b.className = b.getAttribute('data-p')===id? 'on':''; });
   [].forEach.call(document.querySelectorAll('#tabbar button'), function(b){ b.className = b.getAttribute('data-tp')===id? 'on':''; });
   [].forEach.call(document.querySelectorAll('.page'), function(p){ p.className = 'page' + (p.id==='pg-'+id? ' on':''); });
@@ -2555,7 +2629,7 @@ function renderAdminPanel(){
     '</div>'+
     (sup? '' :
       '<div class="tiny muted" style="margin-bottom:12px;line-height:1.85">'+
-        '普通管理员（团队成员）开放<b>「投资标的」</b>（维护股票池与行情）、<b>「研究报告」</b>（研报库，独立页面）和本页<b>「数据与设置」</b>（改密码 / 退出登录）。<br>'+
+        '普通管理员（团队成员）开放<b>「投资标的」</b>（维护股票池与行情）、<b>「市场回顾」</b>（每日全景复盘，独立页面）、<b>「研究报告」</b>（研报库，独立页面）、<b>「应用工具」</b>（粉笔黑板等小工具，独立页面）和本页<b>「数据与设置」</b>（改密码 / 退出登录）。<br>'+
         '总览 / 工作计划 / 365 天课表 / 申请与资质 / 标的与人脉 / 复盘日志，以及本页的「战略参数」「数据管理」'+
         '属于超级管理员的私人工作区，不会出现在你的菜单里。<br>'+
         '注册审批与账号管理仅超级管理员可用；你自己的登录密码可以随时修改。'+
@@ -2926,7 +3000,12 @@ var QI = {
   high_52w:67, low_52w:68, chg_10d:69, chg_20d:70, chg_60d:71,
   float_shares:72, total_shares:73, wb_ratio:74
 };
-var QT_BATCH  = 55;                       /* 单批只数 */
+var QT_BATCH  = 55;                       /* 单批只数（手动同步走这条稳的路径） */
+/* 实时刷新：2026-10-20 实测单次请求 208 只代码**稳定返回 208 行**（连测 5 次，360~390ms），
+   所以盘中 1s 一次只需要 1 个请求；休市数据不会变，降到 15s 兜底，免得白拉。 */
+var LIVE_MS       = 1000;
+var LIVE_MS_IDLE  = 15000;
+var LIVE_BATCH    = 208;
 var QT_GAP_MS = 8 * 3600 * 1000;          /* 「打开即刷」节流：8 小时内不重复自动同步 */
 var STOCK_SYNC_KEY = 'wb_stock_sync_v1';
 var stockSyncAt = 0;
@@ -2963,6 +3042,20 @@ function txFull(row){
   var c = String(row.code == null ? '' : row.code).replace(/[^0-9]/g, '');
   return (row.exchange || txPrefix(c)) + c;
 }
+/* 指数 ≠ 个股：腾讯行情对「指数」返回的总市值是**该指数覆盖的全部成分股合计**
+   （沪深300 = 51.85 万亿、深证50 = 9.18 万亿）。把它算进「合计总市值」会让整张卡
+   虚高一个数量级 —— 2026-10-20 用户报「合计市值不对」：卡上 652254 亿，
+   个股真实合计只有 41902 亿，差额 610353 亿全是这两只指数。
+   上证指数系列 → sh000*／sh880*／sh930*／sh950*；深证指数系列 → sz399*／sz395*／sz980*；北证 → bj899*。 */
+function stkIsIndex(r){
+  var c = String((r && r.code) || '').replace(/[^0-9]/g, '');
+  if(c.length !== 6) return false;
+  var ex = (r && r.exchange) || txPrefix(c);
+  if(ex === 'sh') return /^(000|880|930|950)/.test(c);
+  if(ex === 'sz') return /^(395|399|980)/.test(c);
+  if(ex === 'bj') return /^899/.test(c);
+  return false;
+}
 
 /* 解析一行行情文本：v_sh600459="1~贵研铂业~600459~18.94~..." */
 function parseQuoteLine(line){
@@ -2993,6 +3086,42 @@ function parseQuoteLine(line){
   };
 }
 
+/* 把一段行情文本就地合并进 rows（手动同步与 1s 实时共用这一份字段口径） */
+function mergeQuoteText(txt, rows, out){
+  var byCode = {}, i;
+  for(i = 0; i < rows.length; i++) byCode[String(rows[i].code)] = rows[i];
+  txt.split('\n').forEach(function(line){
+    var q = parseQuoteLine(line);
+    if(!q) return;
+    var row = byCode[String(q.code)];
+    if(!row) return;
+    for(var k in q){
+      if(q[k] === null || q[k] === '') continue;
+      /* 反推出来的净资产不覆盖已有值（可能来自财报或人工录入） */
+      if(k === 'net_assets' && row.net_assets) continue;
+      row[k] = q[k];
+    }
+    row.sync_at = new Date().toISOString();
+    row.up = nowTs();
+    out.ok++;
+  });
+  return out;
+}
+
+/* 单请求版：实时刷新专用。一次把全部代码塞进一个请求（实测 208 只稳定），
+   不排队、不留 180ms 间隔，所以 1s 的节拍能跟上。 */
+function fetchQuotesLive(rows){
+  var out = {ok:0, err:null};
+  if(!rows.length) return Promise.resolve(out);
+  var url = 'https://qt.gtimg.cn/q=' + rows.map(txFull).join(',');
+  return fetch(url, {cache:'no-store'})
+    .then(function(r){ return r.arrayBuffer(); })
+    .then(function(buf){
+      return mergeQuoteText(new TextDecoder('gbk').decode(buf), rows, out);
+    })
+    .catch(function(e){ out.err = String(e.message || e); return out; });
+}
+
 /* 分批拉取行情（串行 + 间隔 180ms，避免被限流） */
 function fetchQuotes(rows, onProgress){
   var out = {ok:0, err:null};
@@ -3008,24 +3137,7 @@ function fetchQuotes(rows, onProgress){
       .then(function(r){ return r.arrayBuffer(); })
       .then(function(buf){
         var txt = new TextDecoder('gbk').decode(buf);
-        txt.split('\n').forEach(function(line){
-          var q = parseQuoteLine(line);
-          if(!q) return;
-          for(var j = 0; j < chunk.length; j++){
-            if(String(chunk[j].code) === String(q.code)){
-              for(var k in q){
-                if(q[k] === null || q[k] === '') continue;
-                /* 反推出来的净资产不覆盖已有值（可能来自财报或人工录入） */
-                if(k === 'net_assets' && chunk[j].net_assets) continue;
-                chunk[j][k] = q[k];
-              }
-              chunk[j].sync_at = new Date().toISOString();
-              chunk[j].up = nowTs();
-              out.ok++;
-              break;
-            }
-          }
-        });
+        mergeQuoteText(txt, chunk, out);
         if(onProgress) onProgress(out.ok, rows.length);
       })
       .catch(function(e){ out.err = String(e.message || e); })
@@ -3147,6 +3259,109 @@ function autoSyncIfStale(){
   if(!isLocalFile() && (!REST || !Auth.token)) return;
   if(stockSyncAt && nowTs() - stockSyncAt < QT_GAP_MS) return;
   setTimeout(function(){ syncQuotes({silent:true}); }, 900);
+}
+
+/* ==================== 12.6a 实时刷新（盘中 1s） ====================
+   与手动「同步行情」同一个数据源，但只走单请求版 fetchQuotesLive：
+   不写云端、不补基本面、不存 localStorage —— 纯展示层刷新。
+   ★ 为什么不整表重绘：用户常按「涨幅」排序，每秒重建 tbody 会让行上下乱跳（还会丢滚动位置）。
+     所以这里按 <tr data-code> / <td data-k> **就地改单元格文本**，行的顺序保持不动，
+     排序只在你点表头时发生。 */
+var liveTimer = null, liveBusy = false, liveOn = true, liveAt = 0, liveFail = 0;
+var liveSig = '', liveKpiSig = '';
+var LIVE_KEY = 'wb_stock_live_v2';
+
+/* 连续竞价时段（含 9:15 集合竞价、15:00~15:05 的收盘定格） */
+function mktLive(){
+  var d = new Date(), w = d.getDay();
+  if(w === 0 || w === 6) return false;
+  var m = d.getHours() * 60 + d.getMinutes();
+  return (m >= 9*60+15 && m <= 11*60+30) || (m >= 13*60 && m <= 15*60+5);
+}
+/* 只有在「投资标的」页且标签页可见时才发请求 */
+function liveVisible(){
+  var pg = $('pg-stock');
+  return !!(pg && pg.offsetParent !== null && $('stockWrap'));
+}
+function livePill(){
+  var el = $('stkLive'); if(!el) return;
+  var open = mktLive();
+  var bad = liveFail >= 3;
+  el.className = 'stkLive' + (liveOn && !bad ? '' : ' off');
+  el.innerHTML = '<i></i>' + (!liveOn ? '已暂停' : (bad ? '行情异常 · 重试' : (open ? '实时 1s' : '休市 · 15s')));
+  el.title = !liveOn ? '实时刷新已暂停，点这里继续'
+    : (bad ? '连续 ' + liveFail + ' 次没取到行情，已自动放慢重试；点这里暂停'
+           : (open ? '盘中每 1 秒刷新一次行情与合计市值，点这里暂停' : '休市中：行情不变，每 15 秒兜底拉一次，点这里暂停'));
+}
+function liveStop(){ if(liveTimer){ clearTimeout(liveTimer); liveTimer = null; } }
+function liveStart(){ livePill(); if(!liveOn || liveTimer) return; liveLoop(); }
+/* KPI 的轻量指纹：只有真变了才重绘那 5 张卡（休市时整段静默） */
+function kpiSigNow(){
+  var up = 0, dn = 0, n = 0, s = 0, cap = 0, i, r, p;
+  for(i = 0; i < S.stocks.length; i++){
+    r = S.stocks[i]; p = parseFloat(r.chg_pct);
+    if(p > 0) up++; else if(p < 0) dn++;
+    if(stkHas(r.chg_pct)){ s += p; n++; }
+    if(!stkIsIndex(r) && stkHas(r.mkt_cap)) cap += parseFloat(r.mkt_cap);
+  }
+  return up + '/' + dn + '/' + (n ? Math.round(s / n * 100) : 0) + '/' + Math.round(cap / 1e8);
+}
+function liveTick(){
+  var rows = S.stocks.filter(function(r){ return String(r.code||'').replace(/[^0-9]/g,'').length >= 6; });
+  if(!rows.length) return Promise.resolve(null);
+  liveBusy = true;
+  return fetchQuotesLive(rows).then(function(res){
+    liveBusy = false;
+    if(!res || !res.ok){ liveFail++; return res; }
+    liveFail = 0;
+    liveAt = nowTs();
+    var sig = '', i;
+    for(i = 0; i < rows.length; i++){
+      sig += rows[i].code + ',' + rows[i].price + ',' + rows[i].chg_pct + ',' + rows[i].amount + ';';
+    }
+    if(sig !== liveSig){ liveSig = sig; patchStockCells(); }
+    var ks = kpiSigNow();
+    if(ks !== liveKpiSig){ liveKpiSig = ks; renderStockKpi(); }
+    return res;
+  }).catch(function(e){ liveBusy = false; return {ok:0, err:String(e.message||e)}; });
+}
+/* setTimeout 串行链而非 setInterval：上一个请求没回来就不会叠第二个 */
+function liveLoop(){
+  liveTimer = null;
+  if(!liveOn){ livePill(); return; }
+  livePill();
+  var ms = mktLive() ? LIVE_MS : LIVE_MS_IDLE;
+  /* 连续失败就指数退避（1s → 2s → 4s …最多 30s）：接口被限流时别 1s 硬打 */
+  if(liveFail) ms = Math.min(30000, ms * Math.pow(2, Math.min(liveFail, 5)));
+  if(document.hidden || liveBusy || !liveVisible()){
+    liveTimer = setTimeout(liveLoop, Math.min(ms, 1200));
+    return;
+  }
+  var t0 = Date.now();
+  liveTick().then(function(){
+    var left = Math.max(120, ms - (Date.now() - t0));
+    liveTimer = setTimeout(liveLoop, left);
+  });
+}
+/* 就地刷新单元格：只改文本，不重建节点 ⇒ 不打断滚动、不触发重排、排序态不跳行 */
+function patchStockCells(){
+  var wrap = $('stockWrap'); if(!wrap) return;
+  var trs = wrap.querySelectorAll('tr[data-code]');
+  if(!trs.length) return;
+  var map = {}, i;
+  for(i = 0; i < S.stocks.length; i++) map[String(S.stocks[i].code)] = S.stocks[i];
+  for(i = 0; i < trs.length; i++){
+    var r = map[trs[i].getAttribute('data-code')];
+    if(!r) continue;
+    var tds = trs[i].children;
+    for(var c = 0; c < STK_COLS.length; c++){
+      var td = tds[c];
+      if(!td || td.getAttribute('data-k') !== STK_COLS[c].k) continue;
+      var v = STK_COLS[c].fmt(r);
+      if(td._v === v) continue;                 /* 值没变就不碰 DOM */
+      td.innerHTML = v; td._v = v;
+    }
+  }
 }
 
 /* ==================== 12.6b 基本面：行业PE / 细分行业 / 总资产 / 地区 ====================
@@ -3446,7 +3661,8 @@ var STK_COLS = [
   {k:'pe_ttm',       t:'市盈(TTM)',     fmt:function(r){ return fmtDec(r.pe_ttm, 2); }},
   {k:'pb',           t:'市净率',        fmt:function(r){ return fmtDec(r.pb, 2); }},
   {k:'div_yield',    t:'股息率%',       fmt:function(r){ return fmtDec(r.div_yield, 2); }},
-  {k:'mkt_cap',      t:'总市值',        fmt:function(r){ return fmtCapY(r.mkt_cap); }},
+  /* 指数的「总市值」是成分股合计（沪深300 = 51.85 万亿），单个指数摊在表里同样没有意义 ⇒ 显示 — */
+  {k:'mkt_cap',      t:'总市值',        fmt:function(r){ return stkIsIndex(r) ? STK_DASH : fmtCapY(r.mkt_cap); }},
   {k:'chg_ytd',      t:'年初至今%',     fmt:function(r){ return fmtPct(r.chg_ytd); }},
   {k:'chg_10d',      t:'10日涨幅%',     fmt:function(r){ return fmtPct(r.chg_10d); }},
   {k:'chg_20d',      t:'20日涨幅%',     fmt:function(r){ return fmtPct(r.chg_20d); }},
@@ -3608,7 +3824,11 @@ function renderStockKpi(){
   var dn = all.filter(function(r){ return parseFloat(r.chg_pct) < 0; }).length;
   var arr = all.filter(function(r){ return stkHas(r.chg_pct); });
   var avg = arr.length ? arr.reduce(function(a,b){ return a + parseFloat(b.chg_pct); }, 0) / arr.length : null;
-  var sumCap = all.reduce(function(a,b){ return a + (stkHas(b.mkt_cap) ? parseFloat(b.mkt_cap) : 0); }, 0);
+  /* ★ 合计总市值**只算个股**：指数（沪深300 / 深证50）在行情接口里的「总市值」是全部成分股
+     合计市值，算进来会让这张卡虚高一个数量级（2026-10-20 用户报「合计市值不对」）。 */
+  var capRows = all.filter(function(r){ return !stkIsIndex(r); });
+  var idxN = all.length - capRows.length;
+  var sumCap = capRows.reduce(function(a,b){ return a + (stkHas(b.mkt_cap) ? parseFloat(b.mkt_cap) : 0); }, 0);
   var latest = all.map(function(r){ return r.quote_date || ''; }).filter(Boolean).sort().pop() || '';
   var dated = all.filter(function(r){ return (r.quote_date || '') === latest; }).length;
   kpi.innerHTML =
@@ -3619,11 +3839,12 @@ function renderStockKpi(){
       '<div class="ss">平盘 ' + (all.length - up - dn) + ' 只</div></div>' +
     '<div class="k-box"><div class="kk">平均涨幅</div><div class="vv">' + fmtPct(avg) + '</div>' +
       '<div class="ss">按 ' + arr.length + ' 只有效标的</div></div>' +
-    '<div class="k-box"><div class="kk">合计总市值</div><div class="vv">' + (sumCap/1e8).toFixed(0) + '<small>亿</small></div>' +
-      '<div class="ss">行情日 ' + (latest || '—') + '</div></div>' +
+    '<div class="k-box"><div class="kk">合计总市值</div><div class="vv">' +
+      Math.round(sumCap / 1e8).toLocaleString('zh-CN') + '<small>亿</small></div>' +
+      '<div class="ss">' + (idxN ? '个股合计 · 不含 ' + idxN + ' 只指数' : '行情日 ' + (latest || '—')) + '</div></div>' +
     '<div class="k-box"><div class="kk">最近同步</div><div class="vv" style="font-size:17px">' +
       (stockSyncAt ? new Date(stockSyncAt).toLocaleString('zh-CN', {hour12:false}).slice(5) : '—') + '</div>' +
-      '<div class="ss">每交易日收盘后自动更新</div></div>';
+      '<div class="ss">收盘后自动入库 · 盘中实时刷新不写库</div></div>';
 }
 /* 自定义板块标签条：全部 / 各自定义板块（可解散）/ 未分组 */
 function renderStockGrps(){
@@ -3699,8 +3920,9 @@ function renderStockTable(){
   });
   h += '<th class="nohov">操作</th></tr></thead><tbody>';
   rows.forEach(function(r){
-    h += '<tr>' + STK_COLS.map(function(c){
-      return '<td class="' + (c.l ? 'l' : '') + '">' + c.fmt(r) + '</td>';
+    /* data-code / data-k 是「1s 实时刷新」的锚点：只按它们就地改文本，不重建行 */
+    h += '<tr data-code="' + esc(String(r.code || '')) + '">' + STK_COLS.map(function(c){
+      return '<td class="' + (c.l ? 'l' : '') + '" data-k="' + c.k + '">' + c.fmt(r) + '</td>';
     }).join('') +
     '<td class="ops">' +
       '<button class="btn sm" onclick="App.openReport(\'' + r.code + '\')" title="打开深度研究报告（独立页面）">📄</button>' +
@@ -3730,6 +3952,8 @@ function renderStock(){
   renderStockGrps();
   renderStockBar();
   renderStockTable();
+  liveKpiSig = kpiSigNow();          /* 与刚绘制的 KPI 对齐，避免首帧白刷一次 */
+  liveStart();                        /* 进「投资标的」页就开始实时刷新（离开页面自动静默） */
 }
 
 /* ==================== 13. 交互控制器 ==================== */
@@ -3758,8 +3982,40 @@ var App = {
   },
   /* 打开独立页面（研报库 research.html 等）—— 与 index 同目录，相对路径即可 */
   ext:function(u){ location.href = String(u || ''); },
+  /* 手机底栏点项：若底栏正处于「更多」展开态，先收起再跳 */
+  tabGo:function(id, ext){
+    var tb = $('tabbar');
+    if(tb && tb.classList.contains('all')){
+      tb.classList.remove('all');
+      buildNav();
+      markNav(id);
+    }
+    if(ext) App.ext(ext); else App.go(id);
+  },
+  /* 「⋯ 更多」：把底栏展开成 4 列网格（11 项全出来），再点一项就收起 */
+  moreTabs:function(){
+    var tb = $('tabbar');
+    if(!tb) return;
+    if(tb.classList.contains('all')){
+      tb.classList.remove('all');
+      buildNav();
+      markNav(window.__curPage || 'dash');
+      return;
+    }
+    tb.classList.add('all');
+    tb.innerHTML = visiblePages().map(function(p){ return tabBtn(p, true); }).join('') +
+      '<button data-tp="__more" onclick="App.moreTabs()"><span class="ic">⌄</span><span>收起</span></button>';
+    markNav(window.__curPage || 'dash');
+  },
   /* ---- 投资标的（行情） ---- */
   syncQuotes:function(){ syncQuotes(); },
+  /* 实时刷新开关（状态记在 localStorage，跨会话保持） */
+  toggleLive:function(){
+    liveOn = !liveOn;
+    try{ localStorage.setItem(LIVE_KEY, liveOn ? '1' : '0'); }catch(e){}
+    if(liveOn){ liveStart(); toast('实时刷新已开启 · 盘中每 1 秒', 'ok'); }
+    else{ liveStop(); livePill(); toast('实时刷新已暂停'); }
+  },
   stockKw:function(v){ UI.stockKw = v; renderStockTable(); },
   stockGrp:function(v){ UI.stockGrp = v; renderStockGrps(); renderStockTable(); },
   /* 标签条点选：按下标取键（避免板块名里的引号破坏内联 onclick） */
@@ -5127,6 +5383,8 @@ function bootCloud(){
   try{ dedupeStocks(); }catch(e){}
   /* 上次行情同步时间 —— 「打开即刷」的节流依据 */
   try{ stockSyncAt = parseInt(localStorage.getItem(STOCK_SYNC_KEY) || '0', 10) || 0; }catch(e){ stockSyncAt = 0; }
+  /* 实时刷新开关：上次关掉了就别自动开（默认开） */
+  try{ liveOn = localStorage.getItem(LIVE_KEY) !== '0'; }catch(e){ liveOn = true; }
   var bootHome = hadSession ? homePage() : 'dash';
   markNav(bootHome);
   if(bootHome === 'dash'){ renderDash(); }              /* 超级管理员 / 本机离线：照旧 */
