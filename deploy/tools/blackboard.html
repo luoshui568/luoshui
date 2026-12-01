@@ -109,6 +109,24 @@ button:focus-visible,[tabindex]:focus-visible{
 }
 .ring.is-on{display:block}
 
+/* 粉笔头光标：笔尖那一点就是落笔点 */
+.tip{
+  position:absolute;left:0;top:0;width:28px;height:8px;display:none;
+  pointer-events:none;transform-origin:0 50%;border-radius:2px 3px 3px 2px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 55%),
+    var(--tc,#f4f0e3);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.28),
+    0 3px 6px rgba(0,0,0,.45),
+    inset 0 -1px 2px rgba(0,0,0,.28);
+}
+.tip::after{  /* 笔尖上的一点粉笔灰 */
+  content:"";position:absolute;left:-2px;top:50%;width:5px;height:5px;margin-top:-2.5px;
+  border-radius:50%;background:var(--tc,#f4f0e3);opacity:.55;filter:blur(.4px);
+}
+.tip.is-on{display:block}
+
 /* 文字输入框 */
 .board-text{
   position:absolute;z-index:8;margin:0;padding:2px 6px;
@@ -164,40 +182,39 @@ button:focus-visible,[tabindex]:focus-visible{
     radial-gradient(40% 60% at 18% 70%, rgba(255,255,255,.1), transparent 70%),
     radial-gradient(30% 50% at 62% 80%, rgba(240,208,116,.12), transparent 70%);
 }
-/* 板槽里的板擦：现在是个按钮，可以真的拿起来擦 */
+/* 板槽里的板擦：跟粉笔同一套圆润色块的语言——木身 + 底下一条深色毡面 */
 .eraser{
   --ew:clamp(66px,8.5vw,98px);
   position:relative;flex:0 0 auto;
-  width:var(--ew);height:calc(var(--ew) * .3);
+  width:var(--ew);height:calc(var(--ew) * .26);
   padding:0;border:0;border-radius:5px;cursor:grab;touch-action:none;
-  background:
-    linear-gradient(180deg, rgba(255,226,188,.34) 0%, rgba(255,214,166,0) 26%),
-    radial-gradient(140% 120% at 18% 0%, rgba(255,232,200,.5), rgba(255,232,200,0) 58%),
-    linear-gradient(180deg,#c49a6b 0%,#a97c50 34%,#8a5f38 62%,#5b3a22 86%,#3f2715 100%);
-  box-shadow:0 3px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,231,199,.3);
+  background:linear-gradient(180deg,#b98f61 0%,#a87b4d 30%,#946942 62%,#7a5432 100%);
+  box-shadow:
+    0 2px 5px rgba(0,0,0,.5),
+    inset 0 1px 0 rgba(255,238,208,.5),
+    inset 0 -1px 0 rgba(0,0,0,.3);
   transform:rotate(-1.5deg);
   transition:transform .18s var(--ease), box-shadow .18s var(--ease), opacity .18s var(--ease);
 }
-/* 下方压深一点，木块才有厚度 */
+/* 毡面：底部三分之一是深色，上沿一道细亮分清两段 */
 .eraser::before{
-  content:"";position:absolute;left:2px;right:2px;bottom:1px;height:46%;border-radius:0 0 4px 4px;
-  background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.22) 55%,rgba(0,0,0,.38) 100%);
+  content:"";position:absolute;left:0;right:0;bottom:0;height:36%;border-radius:0 0 5px 5px;
+  background:linear-gradient(180deg,#4b4438 0%,#332d25 45%,#221e18 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
 }
-/* 毡垫：压在木块上，边缘略收，根部有一道暗影 */
+/* 木身左侧一点高光，别让它发死 */
 .eraser::after{
-  content:"";position:absolute;left:3.5%;right:3.5%;top:calc(var(--ew) * -.1);
-  height:calc(var(--ew) * .162);border-radius:3px 3px 2px 2px;
-  background:linear-gradient(180deg,#6b6357 0%,#514a40 22%,#37312a 62%,#241f1a 100%);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.2), inset 0 -1px 1px rgba(0,0,0,.5), 0 3px 6px rgba(0,0,0,.45);
+  content:"";position:absolute;left:6%;right:6%;top:8%;height:26%;border-radius:3px;
+  background:linear-gradient(180deg, rgba(255,244,224,.3), rgba(255,244,224,0));
 }
-.eraser:hover{transform:rotate(-1.5deg) translateY(-3px);box-shadow:0 7px 12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,225,185,.45)}
+.eraser:hover{transform:rotate(-1.5deg) translateY(-3px);box-shadow:0 7px 12px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,238,208,.5)}
 .eraser:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 /* 已选为当前工具 */
 .eraser.is-on{
-  box-shadow:0 0 0 1.5px rgba(240,208,116,.8), 0 7px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,225,185,.45);
+  box-shadow:0 0 0 1.5px rgba(240,208,116,.8), 0 7px 14px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,238,208,.5);
 }
-/* 被拿走了：原位留一个淡淡的影 */
-.eraser.is-held{opacity:.26;filter:grayscale(.5)}
+/* 被拿走了：槽里就空着（占位保住，但不留淡影） */
+.eraser.is-held{opacity:0}
 /* 跟着指针走的那一只 */
 .eraser.is-ghost{
   position:fixed;left:0;top:0;z-index:70;margin:0;
@@ -503,7 +520,7 @@ button:focus-visible,[tabindex]:focus-visible{
   .width{width:28px;height:34px}
   .sep{height:20px}
   .chalk{width:34px;height:9px}
-  .eraser{--ew:56px}
+  .eraser{--ew:68px}
   .topbar{padding:calc(var(--pad) + 6px) calc(var(--pad) + 8px)}
   .calc__expr{font-size:1.85rem}
 }
@@ -527,15 +544,16 @@ button:focus-visible,[tabindex]:focus-visible{
       <canvas id="ink" aria-label="可书写的黑板"></canvas>
       <div class="board__empty" id="boardEmpty">
         <p class="board__empty-t">在板上写点什么</p>
-        <p class="board__empty-s">选一支粉笔就能开始 · 按 C 唤出计算器</p>
+        <p class="board__empty-s">选一支粉笔就能开始 · 按住板槽里的板擦可拖过来擦</p>
       </div>
       <div class="ring" id="ring" aria-hidden="true"></div>
+      <div class="tip" id="tip" aria-hidden="true"></div>
     </div>
   </div>
   <div class="tray">
     <div class="tray__chalk" id="trayChalk"></div>
     <div class="tray__dust"></div>
-    <button class="eraser" id="trayEraser" type="button" title="拿起板擦（E）" aria-label="拿起板擦"></button>
+    <button class="eraser" id="trayEraser" type="button" title="按住左键拖到板上擦，松手即收起" aria-label="按住拖到黑板上擦，松手收起"></button>
   </div>
 </div>
 
@@ -690,6 +708,7 @@ button:focus-visible,[tabindex]:focus-visible{
   var ink = $('#ink');
   var ctx = ink.getContext('2d');
   var ring = $('#ring');
+  var tip = $('#tip');
   var emptyTip = $('#boardEmpty');
 
   var W = 0, H = 0, DPR = 1;
@@ -720,7 +739,7 @@ button:focus-visible,[tabindex]:focus-visible{
   function padDims(){
     var base = PAD_W[state.width] || 152;
     var w = Math.round(Math.min(base, Math.max(88, W * 0.42)));
-    return [w, Math.round(w * 0.36)];
+    return [w, Math.round(w * 0.28)];
   }
 
   /* ---------- 笔刷缓存 ---------- */
@@ -831,7 +850,7 @@ button:focus-visible,[tabindex]:focus-visible{
     /* ---- 板擦：一块长方形往下推 ---- */
     if(el.type === 'erase'){
       var bw = el.w || Math.round((el.size || 34) * 2);
-      var bh = el.h || Math.round(bw * 0.36);
+      var bh = el.h || bw;   /* 老草稿里的 erase 没有 w/h，按原来的圆形笔刷兜底 */
       var eBrush = eraserBrush(bw, bh);
       var eStep = Math.max(2, Math.min(bw, bh) * 0.2);
       ctx.save();
@@ -1007,6 +1026,7 @@ button:focus-visible,[tabindex]:focus-visible{
 
   ink.addEventListener('pointermove', function(e){
     if(state.tool === 'eraser'){ moveRing(e); }
+    else { moveTip(e); }
     if(e.pointerId !== activeId || !state.current) return;
     e.preventDefault();
     // 用合并事件拿到更细的轨迹
@@ -1028,7 +1048,10 @@ button:focus-visible,[tabindex]:focus-visible{
   }
   ink.addEventListener('pointerup', endStroke);
   ink.addEventListener('pointercancel', endStroke);
-  ink.addEventListener('pointerleave', function(){ ring.classList.remove('is-on'); });
+  ink.addEventListener('pointerleave', function(){
+    ring.classList.remove('is-on');
+    tip.classList.remove('is-on');
+  });
 
   var lastPad = null;
   function drawRing(){
@@ -1044,6 +1067,17 @@ button:focus-visible,[tabindex]:focus-visible{
     drawRing();
   }
 
+  /* 粉笔/荧光笔：一个小粉笔头跟着指针，笔尖就在笔点上 */
+  function moveTip(e){
+    if(e.pointerType === 'touch'){ tip.classList.remove('is-on'); return; }
+    if(state.tool === 'text'){ tip.classList.remove('is-on'); return; }
+    var p = pos(e);
+    tip.style.setProperty('--tc', state.color);
+    /* transform-origin 在左端中点：旋转后笔尖仍钉在落笔点 */
+    tip.style.transform = 'translate(' + (p[0] - 1) + 'px,' + (p[1] - 4) + 'px) rotate(-40deg)';
+    tip.classList.add('is-on');
+  }
+
   /* ---------- 从板槽里拿起板擦，直接拖着擦 ---------- */
   var trayEraser = $('#trayEraser');
   var held = null;
@@ -1054,6 +1088,7 @@ button:focus-visible,[tabindex]:focus-visible{
     /* 万一上一只有残留（动画没跑完 / 失去焦点），先清掉 */
     var stale = document.querySelectorAll('.is-ghost');
     for(var si = 0; si < stale.length; si++) stale[si].parentNode.removeChild(stale[si]);
+    var prev = state.tool === 'eraser' ? 'pen' : state.tool;   /* 松手后回到原来的笔 */
     setTool('eraser');
     var r = trayEraser.getBoundingClientRect();
     var dim = padDims();
@@ -1071,7 +1106,7 @@ button:focus-visible,[tabindex]:focus-visible{
     document.body.appendChild(ghost);
 
     trayEraser.classList.add('is-held');
-    held = { ghost: ghost, ox: ox, oy: oy, id: e.pointerId };
+    held = { ghost: ghost, ox: ox, oy: oy, id: e.pointerId, prev: prev };
     try{ trayEraser.setPointerCapture(e.pointerId); }catch(_){}
     moveHeld(e);
     e.preventDefault();
@@ -1104,6 +1139,7 @@ button:focus-visible,[tabindex]:focus-visible{
     if(!held) return;
     if(state.current){ state.current = null; saveDraftThrottled(); }
     var g = held.ghost;
+    var back = held.prev || 'pen';
     held = null;
     trayEraser.classList.remove('is-held');
     var tr = trayEraser.getBoundingClientRect();
@@ -1111,6 +1147,8 @@ button:focus-visible,[tabindex]:focus-visible{
     g.style.transform = 'translate3d(' + tr.left + 'px,' + tr.top + 'px,0)';
     g.style.opacity = '0';
     setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); }, 320);
+    /* 松手就结束这次擦除，交回原来的笔 */
+    setTool(back);
   }
 
   trayEraser.addEventListener('pointerdown', grabEraser);
@@ -1123,8 +1161,10 @@ button:focus-visible,[tabindex]:focus-visible{
   trayEraser.addEventListener('pointercancel', releaseEraser);
   window.addEventListener('pointerup', releaseEraser);
   window.addEventListener('blur', releaseEraser);
-  /* 点一下（含键盘回车）＝选中板擦 */
-  trayEraser.addEventListener('click', function(){ setTool('eraser'); });
+  /* 鼠标点一下不进入板擦模式（松手就恢复），键盘用户仍可用回车选中 */
+  trayEraser.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setTool('eraser'); }
+  });
 
   /* ---------- 文字 ---------- */
   var editing = null;
@@ -1211,8 +1251,10 @@ button:focus-visible,[tabindex]:focus-visible{
     $$('.tool[data-tool]').forEach(function(b){
       b.classList.toggle('is-on', b.dataset.tool === t);
     });
-    board.style.cursor = t === 'eraser' ? 'none' : (t === 'text' ? 'text' : 'crosshair');
+    /* 写字时不显示系统十字光标，改由粉笔头提示落笔点 */
+    board.style.cursor = t === 'eraser' ? 'none' : (t === 'text' ? 'text' : 'none');
     if(t !== 'eraser') ring.classList.remove('is-on');
+    if(t === 'eraser' || t === 'text') tip.classList.remove('is-on');
     if(trayEraser) trayEraser.classList.toggle('is-on', t === 'eraser');
   }
 
