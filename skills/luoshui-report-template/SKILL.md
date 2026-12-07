@@ -44,13 +44,13 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 
 ## ★ 当前视觉定稿（2026-10-19 · 改样式前先看这 8 行）
 
-线上 `report.html` md5 `67da85d5`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
+线上 `report.html` md5 `d00eea4c`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
 **左侧目录要抄整段源码去 `references/toc-final-source.md`**（三段逐字取自线上快照）。
 
 | 项 | 定稿 | 细节 |
 |---|---|---|
 | 底色 | **暖纸 `#f5f1e8`**（不是白、不是冷蓝）+ 淡红网格 + 26 颗尘粒 | §1.1 背景四层 |
-| 圆角 | **全站直角**：所有 `border-radius` = 0，唯一例外 `50%`（圆点/圆环/环形图/时间轴节点，44 个）；内联 style 里的圆角由兜底规则压平；图表柱子 `itemStyle.borderRadius` 保留（数据标记） | §1.7 / #101 |
+| 圆角 | **全站直角（两轮）**：CSS `border-radius` = 0 + 图表 `itemStyle.borderRadius` = 0（柱头/横向条/饼块/逐项）+ 内联 SVG `<rect rx>` = 0；唯一例外＝真圆（CSS `50%` 44 个、SVG 图例点） | §1.7 / #101 |
 | 表头 | **深酒红四段渐变** `#751111→#a82020→#8b1a1a→#6e1414` + `<th>` 金色发丝线 `rgba(201,162,39,.55)` + 米白字 `#f7efe1` | §1.1 |
 | 表身 | 宣纸首列 `700` + 半透明米纸斑马 + 暖灰分隔线；**格内文字横竖都居中** | §1.1 / §1.5 |
 | 字体 | **阿里巴巴普惠体 3.0**（子集 base64 内嵌 `rpt-fontface`，1.67 MB，`*` + `!important`） | §1.4 |
@@ -94,7 +94,7 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 | ★ **定期体检全库 13 份** | **`build/audit_reports.py`** | 直接跑：`python3 audit_reports.py`（一次查 8 类问题） |
 | **改表格 / 文字 / 配色 / 字体 / 加粗 / 小数 / 居中** | **`frontend-style.md`** | §1.1 宣纸墨金表格 · §1.4 阿里普惠体内嵌 · §1.5 加粗朱砂 + 横竖居中 + 两位小数 · §7 表格溢出 |
 | ★ **长表格太长 / 要折叠**（默认 10 行、每次 +10、可收起） | **`frontend-style.md`** | **§9 长表格折叠** · `build/probe_tablefold.py` |
-| **改圆角 / 全站直角** | **`frontend-style.md`** §1.7 + 规则 #101 | 三份 CSS（theme / template / block_style）逐条改 + 内联兜底规则；验收 `build/_radius_probe.py`（非圆形残留 0） |
+| **改圆角 / 全站直角** | **`frontend-style.md`** §1.7 + 规则 #101 | ① CSS 三份逐条改 + 内联兜底；② 图表在 `beauty()` 末尾统一扫（逐项圆角藏在 `data[i]`）；③ SVG 靠 `sqSvg()` 改 `rx`；验收 `build/_radius_probe.py` + `build/_chart_radius_probe.py`（都必须 0） |
 | **改左侧竖排目录 / 目录选中态 / 下划线 / hover 动效** | **`frontend-style.md`** §1.6 + 规则 #86；**抄整段代码看 `references/toc-final-source.md`** | 源在 **`build/report_theme.css`** 的 `nav.toc` 段（不在 `block_style.css`）；竖线已下线（别再复活）；每行下划线＝`nav.toc a` 第一层背景（双层 size 不能并成一条）；hover＝第二层 `background-size` 光带；验收 `build/_toc5_mk.py` → `_toc5_probe.py`（34 项）→ `_toc5_shot.py` |
 | ★ **换机器后页面字体变成系统字体 / 页面突然变小 1.67 MB** | **`frontend-style.md`** | **§1.4**（`build/font/` 与 `block_font.css` 是 `.gitignore` 派生物 ⇒ 先跑 `build/make_font_css.py --fetch`） |
 | **改研报列表页 / 公司资料库** | **`frontend-style.md`** | §3 / §4 |

@@ -714,10 +714,34 @@ function loadAllReports(){
 function render(){
   document.title = (St.rep && (St.rep.name || St.rep.code) ? (St.rep.name || St.rep.code) + ' · ' : '') + '深度研究报告';
   renderBar(); renderHero(); renderVerdict(); renderKpis(); renderToc(); renderMods(); renderFoot();
+  sqSvg();               /* 内联 SVG（股权结构图等）的 rx 圆角压平 —— CSS 管不到 */
   renderNotes();
   foldLongTables();      /* 长表格先折到 10 行，再量图表高度 */
   /* 等布局稳定后再初始化图表，否则 echarts 取到的容器宽高是 0 */
   setTimeout(renderCharts, 40);
+}
+
+/* ----------------------------------------------------------------
+   全站直角 · SVG 兜底（2026-12-07）
+   ----------------------------------------------------------------
+   股权结构图这类图是**内联 SVG**，方框圆角写在 `rx` 属性上（`<rect rx="8">`），
+   CSS 的 `border-radius` 完全管不到 —— 上一轮「全站直角」漏的就是这一批。
+   渲染后统一扫一遍：
+     · 宽高相等且 `rx*2 ≥ 宽` ⇒ 是真圆（圆点 / 图例点），**保留**；
+     · 其余（方框、百分比胶囊标签）`rx`/`ry` 一律 0。
+   ★ 只改几何，不动 fill / stroke / 渐变；幂等，重复调用无副作用。
+   ---------------------------------------------------------------- */
+function sqSvg(){
+  var rs = document.querySelectorAll('svg rect[rx], svg rect[ry]');
+  for(var i = 0; i < rs.length; i++){
+    var el = rs[i];
+    var w = parseFloat(el.getAttribute('width'));
+    var h = parseFloat(el.getAttribute('height'));
+    var rx = parseFloat(el.getAttribute('rx') || el.getAttribute('ry') || '0');
+    if(w && h && Math.abs(w - h) < .01 && rx * 2 >= w - .01) continue;   /* 真圆 */
+    el.setAttribute('rx', '0');
+    el.setAttribute('ry', '0');
+  }
 }
 
 function renderBar(){
@@ -2747,6 +2771,8 @@ function btAlignZero(inst, opt){
    ★ 幂等：重复调用结果不变（页面 resize 会再跑一遍 beauty）。
    ---------------------------------------------------------------- */
 function btFixNegBar(s, opt){
+  /* ★ 2026-12-07 全站直角后：柱头圆角已一律 0，这里翻圆角的分支自然失效
+     （`rN` 恒为 null），但**负值标签翻到柱尖**那半段仍然必要 —— 否则标签挤在 0 轴上。 */
   var ya = opt && opt.yAxis;
   var yAx = ya ? (Array.isArray(ya) ? ya[s.yAxisIndex || 0] : ya) : null;
   if(yAx && String(yAx.type || 'value') !== 'value') return;   /* 横向条形图不适用 */
@@ -2853,8 +2879,8 @@ function beauty(opt, key){
     if(String(s.type || 'line') === 'line') nLine++;
     nCat = Math.max(nCat, btLen(s.data));
   });
-  var lastStack = {};                                  /* 堆叠柱只给最上面那条加圆角 */
-  for(var k = ser.length - 1; k >= 0; k--){ if(ser[k].stack) lastStack[ser[k].stack] = k; }
+  /* ★ 原来这里算 lastStack（堆叠柱只给最上面一条加圆角）—— 2026-12-07 全站直角后
+     柱头一律方角，不再需要「谁是最上面那条」，整段撤掉。 */
   /* 全图只有**第一条折线**铺渐变面积 —— 否则两条线各铺一层，叠起来发灰发脏：
      PB(红) + PE(蓝) 会糊成一片灰紫（样板图里 PE 就只有线、没有面）。
      ⚠️ 判据不能写成「每条轴的第一条线」：双轴图恰好每条轴各一条，照样两条都铺。 */
@@ -2925,11 +2951,14 @@ function beauty(opt, key){
         };
       }
     } else if(t === 'bar'){
-      var isTop = !s.stack || lastStack[s.stack] === i;
       s.itemStyle = s.itemStyle || {};
       s.itemStyle.color = btGrad(c, .99, .72);         /* 顶亮底淡的竖向渐变 */
-      s.itemStyle.borderRadius = isTop ? [7, 7, 0, 0] : 0;
-      btFixNegBar(s, opt);                             /* 负值柱：圆角翻到柱尖那头 */
+      /* ★ 直角（2026-12-07 用户令「图表里面的也改成直角」）：
+         原 `isTop ? [7,7,0,0] : 0` —— 柱顶那 7px 圆头是「现代卡片」语言的残留，
+         与全站方角冲突。**一律 0**，堆叠柱也不再单独给最上面一条加圆角。
+         `btFixNegBar` 保留调用：它还会把负值柱的数值标签挪到柱尖外侧。 */
+      s.itemStyle.borderRadius = 0;
+      btFixNegBar(s, opt);                             /* 负值柱：标签翻到柱尖那头 */
       s.itemStyle.shadowBlur = 8;
       s.itemStyle.shadowColor = btA(c, .16);
       s.itemStyle.shadowOffsetY = 3;
@@ -2942,7 +2971,8 @@ function beauty(opt, key){
       s.itemStyle = s.itemStyle || {};
       s.itemStyle.borderColor = '#fff';
       s.itemStyle.borderWidth = 2.5;
-      s.itemStyle.borderRadius = 6;
+      /* ★ 饼块圆角 6 → 0（2026-12-07 全站直角）；白色描边保留，那是扇区之间的缝 */
+      s.itemStyle.borderRadius = 0;
       s.itemStyle.shadowBlur = 12;
       s.itemStyle.shadowColor = 'rgba(40,38,42,.14)';
       s.itemStyle.shadowOffsetY = 4;
@@ -3053,6 +3083,25 @@ function beauty(opt, key){
   geos.forEach(function(g){
     if(g.itemStyle && typeof g.itemStyle.areaColor === 'string'){
       g.itemStyle.areaColor = btTintKeep(g.itemStyle.areaColor);
+    }
+  });
+  /* ---- 7. 全站直角：图表里的圆角一律归零（2026-12-07 用户令「图表里面的也改成直角」）----
+     库里的 opt 到处写着 borderRadius：柱顶 `[7,7,0,0]`、横向条 `[0,4,4,0]`、
+     饼块 `6`、逐项色那批 `[3,3,0,0]`（藏在 `data[i].itemStyle` 里）。
+     逐分支去改改不干净 —— 逐项对象是数据带的，分支代码根本碰不到，
+     所以末尾统一扫一遍：**系列级 + 逐项 + label 胶囊**全部 0。
+     ★ 只动半径：color / 渐变 / 阴影 / 饼图白描边（扇区间隙）一个字节不碰。
+     ★ 幂等：重复调用结果不变（resize 会重跑 beauty）。 */
+  ser.forEach(function(s2){
+    if(!s2 || typeof s2 !== 'object') return;
+    if(s2.itemStyle) s2.itemStyle.borderRadius = 0;
+    if(s2.label) s2.label.borderRadius = 0;
+    var d2 = s2.data || [];
+    for(var z = 0; z < d2.length; z++){
+      var it2 = d2[z];
+      if(!it2 || typeof it2 !== 'object') continue;
+      if(it2.itemStyle) it2.itemStyle.borderRadius = 0;
+      if(it2.label) it2.label.borderRadius = 0;
     }
   });
   return opt;

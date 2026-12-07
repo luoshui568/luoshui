@@ -427,17 +427,19 @@ base64 合计约 **1.67 MB**（页面 2.2 MB → 3.9 MB，实测首屏 1.7 s）�
    也**不能真 hover**，只能「读规则在不在位」＋「把 :hover 终值写进探针副本」两种办法看观感。
 ⚠️ `/tmp` 会被会话清空（工作文件一律放 `_work/`），`live.html` 每次改版前重新 `curl` 一份（md5 对齐线上再动手）。
 
-### 1.7 ★ 全站直角（2026-12-07，线上 md5 `67da85d5`）
+### 1.7 ★ 全站直角（2026-12-07，线上 md5 `d00eea4c`）
 
-用户令：「整个研报里的全改直角」。**除了圆，全部 0**。
+用户令：「整个研报里的全改直角」→「图表里面的也改成直角」。**除了圆，全部 0**。
+分两轮：**第一轮 CSS**（盒子）→ **第二轮图表 + SVG**（画出来的东西）。
 
 | 项 | 规范 |
 |---|---|
-| 所有 `border-radius` | **0**（卡片 / 表格容器 / KPI 小卡 / 标签 / 按钮 / 图表容器 / hero / 操作条 / 目录 / 折叠块…） |
-| 唯一例外 | **`50%`** —— 圆点、圆环、头像、环形图、时间轴节点、装饰光斑。全页实测 **44 个圆形元素**，一个都没压平 |
-| 图表柱子的 `itemStyle.borderRadius` | **保留不动**：那是**数据标记**不是方框，且规则 #30 要求「负值柱圆滑面朝数据方向」 |
+| 所有 CSS `border-radius` | **0**（卡片 / 表格容器 / KPI 小卡 / 标签 / 按钮 / 图表容器 / hero / 操作条 / 目录 / 折叠块…） |
+| 图表系列 `itemStyle.borderRadius` | **0**（柱头 / 横向条 / 饼块 / 逐项色那批） |
+| 内联 SVG `<rect rx>` | **0**（股权结构图、流程图等） |
+| 唯一例外 | **真圆**：CSS `50%`（圆点 / 圆环 / 环形图 / 时间轴节点 / 光斑，实测 44 个）与 SVG 里「宽高相等且 `rx*2 ≥ 宽`」的 rect |
 
-**改在哪（四处，缺一不可）**
+#### 1.7.1 第一轮：CSS 盒子（84 + 50 + 19 处）
 
 | 位置 | 处数 | 说明 |
 |---|---|---|
@@ -465,11 +467,84 @@ base64 合计约 **1.67 MB**（页面 2.2 MB → 3.9 MB，实测首屏 1.7 s）�
 ② `border-radius:0 13px 13px 0` 这种「半边圆」要**整条**改成 0，只替换第一个数会留下右半边弧。
 ③ `50%` 千万别压平：金点、时间轴节点、环形图会变成小方块（本次保留 44 个圆形）。
 
-**验收**：`python build/_radius_probe.py <html>` —— 遍历 `body *` 的 computed 圆角，
-输出「带圆角元素 N 个（其中圆形 M 个）／非圆形残留」，**必须 0**。
+#### 1.7.2 第二轮：图表 + 内联 SVG（改 `beauty()` 与 `render()`）
+
+**柱子 / 饼块**（`deploy/report.template.html` 的 `beauty()`）：
+
+```js
+/* bar 分支：原 isTop ? [7,7,0,0] : 0 —— 柱顶 7px 圆头是全站方角的最后一个例外 */
+s.itemStyle.borderRadius = 0;
+/* pie 分支：原 6 —— 白色描边（扇区间隙）保留，只切角 */
+s.itemStyle.borderRadius = 0;
+```
+
+★ 顺带撤掉了 `lastStack`（原本只为「堆叠柱只给最上面一条加圆角」而存在，圆角没了它就没用了）。
+
+**逐项圆角**（藏在 `data[i].itemStyle` 里，分支代码碰不到）⇒ `beauty()` **末尾统一扫一遍**：
+
+```js
+ser.forEach(function(s2){
+  if(!s2 || typeof s2 !== 'object') return;
+  if(s2.itemStyle) s2.itemStyle.borderRadius = 0;
+  if(s2.label) s2.label.borderRadius = 0;
+  var d2 = s2.data || [];
+  for(var z = 0; z < d2.length; z++){
+    var it2 = d2[z];
+    if(!it2 || typeof it2 !== 'object') continue;
+    if(it2.itemStyle) it2.itemStyle.borderRadius = 0;
+    if(it2.label) it2.label.borderRadius = 0;
+  }
+});
+```
+
+★★ **为什么必须扫末尾而不是逐分支改**：库里到处写着 `borderRadius`——柱顶 `[7,7,0,0]`、
+横向条 `[0,4,4,0]`、饼块 `6`、逐项色那批 `[3,3,0,0]`，而**逐项对象是数据带的**，
+`beauty()` 的 bar/pie 分支只碰得到系列级。只改分支 = 改不干净（实测还剩 11 处）。
+
+**内联 SVG 的 `rx`**（股权结构图这类图，CSS 的 `border-radius` 完全管不到）：
+
+```js
+function sqSvg(){
+  var rs = document.querySelectorAll('svg rect[rx], svg rect[ry]');
+  for(var i = 0; i < rs.length; i++){
+    var el = rs[i];
+    var w = parseFloat(el.getAttribute('width'));
+    var h = parseFloat(el.getAttribute('height'));
+    var rx = parseFloat(el.getAttribute('rx') || el.getAttribute('ry') || '0');
+    if(w && h && Math.abs(w - h) < .01 && rx * 2 >= w - .01) continue;   /* 真圆 */
+    el.setAttribute('rx', '0');
+    el.setAttribute('ry', '0');
+  }
+}
+```
+
+在 `render()` 里 `renderMods();` 之后调用一次（**必须在这个位置**：模块 HTML 是渲染时
+才注入的，早于它 DOM 里还没有那些 `<rect>`）。
+
+★★ **两个坑**
+① **CSS 管不到 SVG**：`<rect rx="8">` 是**属性**不是样式，`border-radius` 写了也没用。
+   上一轮「全站直角」漏的就是这一批——股权结构图的方框与百分比小胶囊全是圆的。
+② **别把圆点压成方块**：SVG 图例点常写成 `<rect width="10" height="10" rx="5">`，
+   一刀切 `rx=0` 会变成小方块 ⇒ 判据用「宽高相等且 `rx*2 ≥ 宽`」跳过真圆。
+③ 种子数据里的 SVG 标记在 JSON 字符串里是 `rx=\"8\"`（转义引号），**别拿正则去改源码**，
+   改运行时 DOM 才靠谱。
+
+#### 1.7.3 验收
+
+```bash
+python build/_radius_probe.py <html>        # CSS 层：非圆形残留必须 0
+python build/_chart_radius_probe.py <html>  # 图表层：系列级 + 逐项 + SVG rx 必须 0
+```
+
+`_chart_radius_probe.py` 读的是**渲染后**的 `echarts.getInstanceByDom(el).getOption()`，
+不是源码文本——库里改没改到、逐项有没有漏，只有它看得见。
+真库数据要验，把线上 `report.html` 存到 `_work/`、起 `http.server` 从 `127.0.0.1` 打开
+（`file://` 会被 CORS 挡住取不到库数据，只能读到内嵌种子，读数是假的）。
+
 `probe_blockstyle.py` 里的 `EXP_RADIUS`（表格容器 12 → **0**）与 `EXP_LI_RADIUS_R`（列表 13 → **0**）已同步。
 
-⚠️ 以后新写模块：**不要写 `border-radius`**，写了也会被兜底压平，不如一开始就不写。
+⚠️ 以后新写模块：**不要写 `border-radius`、不要写 `rx`**，写了也会被兜底压平，不如一开始就不写。
+
 
 ---
 
