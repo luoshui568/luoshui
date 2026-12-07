@@ -62,14 +62,16 @@ def _server():
 #      不能只比前三通道（这版斑马与分隔线都带 alpha，只比 rgb 会漏掉透明度改动）。
 #   ③ 表头是**裸 <tr><th>**（没有 <thead>），底色画在 `tr:first-child` 上、`th` 自身必须透明；
 #      金线画在 th 的 border-bottom 上（不是 tr 的 box-shadow，那会连不成整行）。
-EXP_TH_COLOR = 'rgb(247, 239, 225)'          # #f7efe1 米白（酒红底上的字）
-EXP_TH_GOLD_BB = 'rgba(201, 162, 39, 0.55)'  # 表头金色下边框 #c9a227 @55%
+# ★ 2026-12-07 第 19 轮「表格线改红 + 表格底改白」后的口径（旧期望是宣纸·墨金，全部作废）
+EXP_TH_COLOR = 'rgb(250, 249, 245)'          # #faf9f5 奶白（朱红底上的字）
+EXP_TH_GOLD_BB = 'rgba(226, 104, 84, 0.92)'  # 表头下沿亮朱 #e26854 @92%（比表头亮一档才看得见）
 EXP_TH_BG = 'rgba(0, 0, 0, 0)'               # th 自身必须透明（底色由 tr 承担）
-EXP_TD_BB = 'rgba(216, 208, 191, 0.65)'      # 暖灰行分隔线 #d8d0bf
-EXP_TBL_BORDER = 'rgba(196, 185, 163, 0.7)'  # 容器暖灰边框 #c4b9a3
+EXP_TH_ROW_BG = 'rgb(192, 57, 43)'           # 表头整行纯朱红 #c0392b（第 19 轮去渐变）
+EXP_TD_BB = 'rgba(192, 57, 43, 0.32)'        # 朱红行分隔线
+EXP_TBL_BORDER = 'rgba(192, 57, 43, 0.42)'   # 朱红外框
 EXP_RADIUS = '0px'          # ★ 2026-12-07 全站直角：表格容器 12px → 0
-EXP_ROW1_BG = 'rgba(245, 241, 232, 0.62)'    # 奇数行：宣纸米
-EXP_ROW2_BG = 'rgba(255, 253, 248, 0.92)'    # 偶数行：纸白
+EXP_ROW1_BG = 'rgb(255, 255, 255)'           # 斑马纹已废：奇偶全白
+EXP_ROW2_BG = 'rgb(255, 255, 255)'
 EXP_FIRSTCOL_SHADOW_RGB = '139, 26, 26'      # 首列左侧淡红小柱 #8b1a1a
 EXP_FIRSTCOL_FW = '700'
 # 斑马纹色阶差上限（实测 rgb 通道差 16 + 两档 alpha 不同；设 14 会误报）
@@ -337,14 +339,11 @@ def check_table(d):
     if d.get('th_color') != EXP_TH_COLOR:
         red.append('表头字色=%s（期望 %s）' % (d.get('th_color'), EXP_TH_COLOR))
     # --- 表头行：深酒红渐变（不能变回亮红，也不能变蓝） + 金色下边框 ---
-    bgimg = d.get('throw_bgimg') or ''
-    if 'linear-gradient' not in bgimg:
-        red.append('表头行底=%s（期望 linear-gradient 深酒红）' % (bgimg or 'none'))
-    else:
-        miss = [c for c in EXP_TH_GRAD_WINE if c not in bgimg]
-        if miss:
-            red.append('表头渐变缺酒红分量 %s（实际 %s）⇒ 表头必须是深酒红' 
-                       % (miss, bgimg[:70]))
+    bgimg = d.get('throw_bgimg') or 'none'
+    if 'linear-gradient' in bgimg:
+        red.append('表头行底仍是渐变 %s ⇒ 2026-12-07 第 19 轮已改纯朱红' % bgimg[:70])
+    if (d.get('throw_bg') or '') != EXP_TH_ROW_BG:
+        red.append('表头行底色=%s（期望 %s）' % (d.get('throw_bg'), EXP_TH_ROW_BG))
     if d.get('th_bb') != EXP_TH_GOLD_BB + ' 1px':
         red.append('表头金线=%s（期望 %s 1px）' % (d.get('th_bb'), EXP_TH_GOLD_BB))
     # --- 容器 ---
@@ -357,8 +356,8 @@ def check_table(d):
         red.append('行分隔线=%s（期望 %s 1px）' % (d.get('td_bb'), EXP_TD_BB))
     # --- 首列：渐变 + 700 + 淡红小柱
     #     ★ 特异度错就会「隔行颠倒」（首列底色时有时无）=> 这三条一起红即是那个 bug ---
-    if 'linear-gradient' not in (d.get('firstcol_bgimg') or ''):
-        red.append('首列底=%s（期望 linear-gradient 宣纸米）' % (d.get('firstcol_bgimg')))
+    if 'linear-gradient' in (d.get('firstcol_bgimg') or ''):
+        red.append('首列底仍有渐变 %s ⇒ 第 19 轮已改白底' % (d.get('firstcol_bgimg') or '')[:60])
     if EXP_FIRSTCOL_SHADOW_RGB not in (d.get('firstcol_shadow') or ''):
         red.append('首列左柱=%s（期望含淡红 %s）'
                    % ((d.get('firstcol_shadow') or '')[:60], EXP_FIRSTCOL_SHADOW_RGB))
@@ -372,8 +371,8 @@ def check_table(d):
     p1, p2 = _px(d.get('row1_bg')), _px(d.get('row2_bg'))
     if p1 and p2:
         delta = max(abs(p1[i] - p2[i]) for i in range(3))
-        if not (0 < delta <= EXP_ROW_DELTA_MAX):
-            red.append('斑马纹色阶差=%d（期望 1~%d：太大就吵、太小等于没上）'
+        if delta > EXP_ROW_DELTA_MAX:
+            red.append('斑马纹色阶差=%d（期望 0~%d；第 19 轮起表格底全白，允许 0）'
                        % (delta, EXP_ROW_DELTA_MAX))
     for k in ('row1_bgimg', 'row2_bgimg'):
         if (d.get(k) or 'none') != 'none':

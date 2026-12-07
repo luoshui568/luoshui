@@ -7,7 +7,7 @@
 判据：
   · 竖条 = 伪元素，position:absolute，left≈0，宽 2~6px，高 ≥ 12px
   · 竖条 background-image 必须为 none（渐变已废）
-  · 颜色集合必须含 红 #a82020 / 蓝 #5aa7dd（2026-12-07 由 #1f4e79 靛改浅蓝）/ 紫 #5c3a6e
+  · 颜色集合必须含 红 #a82020 / 蓝 #4084ca（2026-12-07 第 20 轮由浅蓝 #5aa7dd 改宝蓝）/ 紫 #5c3a6e
 """
 import http.server, os, socketserver, subprocess, sys, threading, io, shutil, json, re
 

@@ -21,9 +21,18 @@ PAGE = os.path.join(BASE, '_fresh_probe.html')
 JS = r"""
 <script>
 function freshProbe(){
-  function hsv(hex){
-    var m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(hex||''); if(!m) return null;
-    var r=+m[1]/255,g=+m[2]/255,b=+m[3]/255;
+  function hsv(c){
+    c = String(c==null?'':c);
+    var m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c);
+    var r,g,b;
+    if(m){ r=+m[1]/255; g=+m[2]/255; b=+m[3]/255; }
+    else{
+      /* ★ 图表 opt 里的颜色是 #rrggbb —— 老版本只解析 rgb() 就把整块图表漏了 */
+      var h6=/^#([0-9a-f]{6})$/i.exec(c), h3=/^#([0-9a-f]{3})$/i.exec(c);
+      if(h6){ r=parseInt(h6[1].slice(0,2),16)/255; g=parseInt(h6[1].slice(2,4),16)/255; b=parseInt(h6[1].slice(4,6),16)/255; }
+      else if(h3){ r=parseInt(h3[1][0]+h3[1][0],16)/255; g=parseInt(h3[1][1]+h3[1][1],16)/255; b=parseInt(h3[1][2]+h3[1][2],16)/255; }
+      else return null;
+    }
     var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
     if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
     return {h:h,s:mx?d/mx:0,v:mx};
@@ -42,6 +51,8 @@ function freshProbe(){
   out.n=els.length;
   for(var i=0;i<els.length;i++){
     var el=els[i], cs=getComputedStyle(el);
+    /* 首屏 kicker 是用户指定要改回的金色（2026-12-07 第 20 轮），放行 */
+    if(el.className&&typeof el.className==='string'&&el.className.indexOf('kicker')>=0) continue;
     var tag=el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/).slice(0,2).join('.'):'');
     ['color','backgroundColor','borderTopColor','borderLeftColor','borderBottomColor','borderRightColor'].forEach(function(p){
       var v=cs[p];
@@ -58,14 +69,22 @@ function freshProbe(){
     document.querySelectorAll('div[_echarts_instance_]').forEach(function(d){
       var ins=echarts.getInstanceByDom(d); if(!ins) return;
       var o=ins.getOption();
+      /* ★ 必须递归到 colorStops —— 柱子/面积图用的是渐变对象，
+         `itemStyle.color` 不是字符串，老版本只判 string 就全漏了（2026-12-07 修）。 */
+      function collect(o, acc){
+        if(!o) return;
+        if(typeof o === 'string'){ if(/^#|^rgb/i.test(o)) acc.push(o); return; }
+        if(typeof o !== 'object') return;
+        if(Object.prototype.toString.call(o)==='[object Array]'){ o.forEach(function(v){ collect(v, acc); }); return; }
+        for(var k in o) collect(o[k], acc);
+      }
       (o.series||[]).forEach(function(s){
         var arr=[];
-        if(s.itemStyle&&s.itemStyle.color) arr.push(s.itemStyle.color);
-        if(s.lineStyle&&s.lineStyle.color) arr.push(s.lineStyle.color);
+        collect({itemStyle:s.itemStyle, lineStyle:s.lineStyle, areaStyle:s.areaStyle}, arr);
         (s.data||[]).forEach(function(it){
-          if(it&&typeof it==='object'&&it.itemStyle&&it.itemStyle.color) arr.push(it.itemStyle.color);
+          if(it&&typeof it==='object'&&it.itemStyle) collect(it.itemStyle, arr);
         });
-        arr.forEach(function(c){ if(typeof c==='string'&&warm(c)) out.chart.push((s.name||'?')+' '+c); });
+        arr.forEach(function(c){ if(warm(c)) out.chart.push((s.name||'?')+' '+c); });
       });
       (o.color||[]).forEach(function(c){ if(typeof c==='string'&&warm(c)) out.chart.push('palette '+c); });
     });
