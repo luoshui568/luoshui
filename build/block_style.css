@@ -155,8 +155,11 @@
        border 不参与背景层叠，天然能跨单元格连成一条，且不会被斑马纹规则干扰。 */
   .card table{
     border-collapse:separate !important;border-spacing:0;
-    border:1px solid rgba(192,57,43,.42) !important;
-    border-top:1px solid rgba(192,57,43,.42) !important;
+    /* 2026-12-07 第 21 轮：用户令「右边框取消，下边框加粗用浅红色」 */
+    border:1px solid #eba9a2 !important;
+    border-top:1px solid #eba9a2 !important;
+    border-right:none !important;
+    border-bottom:2px solid #eba9a2 !important;
     border-radius:0 !important;overflow:hidden;
     background:#fff !important;background-image:none !important;
     box-shadow:
@@ -178,7 +181,7 @@
     font-weight:600 !important;font-size:11.4px !important;letter-spacing:.12em;
     padding:14px 16px 12px !important;text-align:left;
     border:none !important;
-    border-bottom:1px solid rgba(226,104,84,.92) !important;
+    border-bottom:2px solid #eba9a2 !important;
     text-shadow:none !important;white-space:nowrap;
   }
   /* 兜底：第一行没有 th（少数表直接是 td）的，补一条暗红压边 */
@@ -192,7 +195,7 @@
   /* 单元格：暖灰分隔线（#e4e0d6 系）+ 墨色正文 */
   .card table td{
     padding:12px 16px !important;
-    border:none !important;border-bottom:1px solid rgba(192,57,43,.32) !important;
+    border:none !important;border-bottom:2px solid #eba9a2 !important;
     vertical-align:middle !important;line-height:1.72;
     background:transparent !important;background-image:none !important;
     color:#2a2422;
@@ -241,10 +244,10 @@
   }
   .card table tbody tr:last-child > td{
     border-bottom:none !important;
-    box-shadow:inset 0 1px 0 0 rgba(192,57,43,.32);
+    box-shadow:none;
   }
   .card table tbody tr:last-child > td:first-child{
-    box-shadow:inset 0 1px 0 0 rgba(192,57,43,.32),inset 3px 0 0 0 rgba(139,26,26,.3);
+    box-shadow:inset 3px 0 0 0 rgba(139,26,26,.3);
   }
   /* 首列 = 行标签列：宣纸渐变 + 墨色粗体 + 左侧淡红柱。
      特异度必须压得住斑马纹：这里是 `tbody tr > td:first-child`（0,2,4）。 */
@@ -267,7 +270,7 @@
     box-shadow:inset 3px 0 0 0 #9e2a1f !important;
   }
   .card table tbody tr:last-child:hover > td:first-child{
-    box-shadow:inset 0 1px 0 0 rgba(192,57,43,.32),inset 3px 0 0 0 #9e2a1f !important;
+    box-shadow:inset 3px 0 0 0 #9e2a1f !important;
   }
   /* 数字列：等宽数字（is-num 由渲染层脚本按「整格都是数字/百分比/单位」打标，
      见 script id=rpt-blockscript；打标失败也不影响可读性）。
@@ -505,19 +508,19 @@
      ★ 光球必须 `fixed + z-index:0`，且 `.wrap` 要 z-index ≥ 1；
        页面原有的 .bg-orbs 就是 z-index:0，这里只改配色不改定位，风险最小。 */
   html{
-    background-color:#fcfcfd !important;
+    background-color:#ffffff !important;
   }
   body{
-    background-color:#fcfcfd !important;
-    background-image:
-      radial-gradient(1100px 560px at 8% -5%, rgba(60,72,96,.10), transparent 55%),
-      radial-gradient(950px 520px at 96% 10%, rgba(139,26,26,.075), transparent 55%),
-      radial-gradient(900px 700px at 50% 112%, rgba(64,132,202,.10), transparent 55%),
-      linear-gradient(180deg,#ffffff 0%,#fafafb 55%,#fafafb 100%) !important;
-    background-attachment:fixed,fixed,fixed,scroll !important;
+    background-color:#ffffff !important;
+    /* 2026-12-07 第 21 轮：用户令「背景改单纯白色」—— 四层渐变全部关掉；
+       那颗 rgba(64,132,202,.10) 蓝光斑就是截图里右下角的淡蓝团。 */
+    background-image:none !important;
   }
   /* 网格层：fixed 铺满视口，径向遮罩只留中间 —— 四周干净、中间有纸纹 */
   #rpt-paper{
+    /* 2026-12-07 第 21 轮：纸纹层（网格+柔光+暗角+浮尘）整层关闭。
+       用 display:none 而不是删节点 —— 要回滚只改这一行。 */
+    display:none !important;
     position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
     /* ⚠️ 不能写 contain:strict —— 它含 size 约束，会让 fixed+inset:0 的盒子
        在某些 WebKit 版本上退化成 0 高度。只取布局与绘制的隔离即可。 */
@@ -576,19 +579,19 @@
 
   /* 卡片与壳块：从纯白改成纸面（白卡压在米黄底上会像贴纸） */
   .card{
-    background:linear-gradient(180deg,rgba(253,251,246,.97),rgba(251,248,242,.94)) !important;
-    border:1px solid rgba(196,199,204,.55) !important;
+    background:#ffffff !important;background-image:none !important;
+    border:1px solid rgba(196,199,204,.85) !important;
     box-shadow:
       0 1px 2px rgba(20,16,14,.04),
       0 14px 34px -22px rgba(20,16,14,.18) !important;
   }
   #verdict{
-    background:linear-gradient(180deg,rgba(253,251,246,.97),rgba(251,248,242,.94)) !important;
+    background:#ffffff !important;background-image:none !important;
     border-color:rgba(196,199,204,.6) !important;
   }
   /* 顶部工具条：原来是 94% 的纯白玻璃，压在纸底上会成一条「白胶带」 */
   .rbar{
-    background:rgba(251,248,242,.94) !important;
+    background:rgba(255,255,255,.96) !important;
     border:1px solid rgba(196,199,204,.7) !important;
     box-shadow:0 6px 22px rgba(20,16,14,.09) !important;
   }

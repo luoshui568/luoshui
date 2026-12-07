@@ -64,11 +64,13 @@ def _server():
 #      金线画在 th 的 border-bottom 上（不是 tr 的 box-shadow，那会连不成整行）。
 # ★ 2026-12-07 第 19 轮「表格线改红 + 表格底改白」后的口径（旧期望是宣纸·墨金，全部作废）
 EXP_TH_COLOR = 'rgb(250, 249, 245)'          # #faf9f5 奶白（朱红底上的字）
-EXP_TH_GOLD_BB = 'rgba(226, 104, 84, 0.92)'  # 表头下沿亮朱 #e26854 @92%（比表头亮一档才看得见）
+# ★ 2026-12-07 第 21 轮「右框取消 / 下框加粗改浅红」后的口径
+EXP_LINE = 'rgb(235, 169, 162)'              # #eba9a2 浅红
+EXP_TH_GOLD_BB = EXP_LINE                    # 表头下沿 2px 浅红（原 1px 亮朱）
 EXP_TH_BG = 'rgba(0, 0, 0, 0)'               # th 自身必须透明（底色由 tr 承担）
 EXP_TH_ROW_BG = 'rgb(192, 57, 43)'           # 表头整行纯朱红 #c0392b（第 19 轮去渐变）
-EXP_TD_BB = 'rgba(192, 57, 43, 0.32)'        # 朱红行分隔线
-EXP_TBL_BORDER = 'rgba(192, 57, 43, 0.42)'   # 朱红外框
+EXP_TD_BB = EXP_LINE                         # 行分隔线 2px 浅红（原 1px @32%）
+EXP_TBL_BORDER = EXP_LINE                    # 上/左/下三边 1px 浅红
 EXP_RADIUS = '0px'          # ★ 2026-12-07 全站直角：表格容器 12px → 0
 EXP_ROW1_BG = 'rgb(255, 255, 255)'           # 斑马纹已废：奇偶全白
 EXP_ROW2_BG = 'rgb(255, 255, 255)'
@@ -151,6 +153,7 @@ setTimeout(function(){
     out.throw_bgimg   = thr ? cs(thr, 'background-image').slice(0, 90) : '';
     out.throw_shadow  = thr ? cs(thr, 'box-shadow') : '';
     out.tbl_bb   = cs(tb, 'border-top-color') + ' ' + cs(tb, 'border-top-width');
+    out.tbl_br   = cs(tb, 'border-right-width');   /* 第 21 轮：右边框必须 0 */
     out.tbl_rad  = cs(tb, 'border-top-left-radius');
     var td0 = tb.querySelector('tbody td');
     out.td_bb   = td0 ? cs(td0, 'border-bottom-color') + ' ' + cs(td0, 'border-bottom-width') : '';
@@ -344,16 +347,18 @@ def check_table(d):
         red.append('表头行底仍是渐变 %s ⇒ 2026-12-07 第 19 轮已改纯朱红' % bgimg[:70])
     if (d.get('throw_bg') or '') != EXP_TH_ROW_BG:
         red.append('表头行底色=%s（期望 %s）' % (d.get('throw_bg'), EXP_TH_ROW_BG))
-    if d.get('th_bb') != EXP_TH_GOLD_BB + ' 1px':
-        red.append('表头金线=%s（期望 %s 1px）' % (d.get('th_bb'), EXP_TH_GOLD_BB))
+    if d.get('th_bb') != EXP_TH_GOLD_BB + ' 2px':
+        red.append('表头下沿线=%s（期望 %s 2px）' % (d.get('th_bb'), EXP_TH_GOLD_BB))
     # --- 容器 ---
     if d.get('tbl_bb') != EXP_TBL_BORDER + ' 1px':
         red.append('容器边框=%s（期望 %s 1px）' % (d.get('tbl_bb'), EXP_TBL_BORDER))
     if d.get('tbl_rad') != EXP_RADIUS:
         red.append('容器圆角=%s（期望 %s）' % (d.get('tbl_rad'), EXP_RADIUS))
     # --- 行分隔线 ---
-    if d.get('td_bb') != EXP_TD_BB + ' 1px':
-        red.append('行分隔线=%s（期望 %s 1px）' % (d.get('td_bb'), EXP_TD_BB))
+    if d.get('td_bb') != EXP_TD_BB + ' 2px':
+        red.append('行分隔线=%s（期望 %s 2px 浅红）' % (d.get('td_bb'), EXP_TD_BB))
+    if d.get('tbl_br') not in ('0px', '0'):
+        red.append('表格右边框=%s（期望 0px：2026-12-07 第 21 轮已取消）' % d.get('tbl_br'))
     # --- 首列：渐变 + 700 + 淡红小柱
     #     ★ 特异度错就会「隔行颠倒」（首列底色时有时无）=> 这三条一起红即是那个 bug ---
     if 'linear-gradient' in (d.get('firstcol_bgimg') or ''):

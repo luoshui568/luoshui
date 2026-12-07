@@ -933,6 +933,86 @@ background-image），浏览器直接丢弃。视觉靠 `background-color` 撑�
 回归全绿：偏黄 0/0/0（000792 3760 元素、600456 4208 元素）、三色条 35 根（蓝 `rgb(64,132,202)`）、
 直角 44 圆 / 0 矩形、来源折叠 8 项、0 轴 6 张偏差 0、`probe_blockstyle` 两模块全绿。
 
+### 1.13 ★ 背景改纯白 + 表格右框取消 / 下框加粗浅红（2026-12-07 第四轮，线上 md5 `a7b9417d`）
+
+用户令：「研报这个背景色改成单纯白色；所有表格右边框取消，下边框加粗，颜色用浅红色」。
+
+#### 1.13.1 「背景不白」有四个来源，缺一个都不行
+
+| # | 来源 | 原值 | 处理 |
+|---|---|---|---|
+| a | `html` / `body` 底色 | `#fcfcfd`（冷调近白） | → `#ffffff` |
+| b | `body` 四层 `background-image` | 含 `rgba(64,132,202,.10)` 蓝光斑 | → `background-image:none` |
+| c | `#rpt-paper` 固定层 | 56px 网格 + 柔光 + 暗角 + 26 颗浮尘 | → `display:none` |
+| d | `.bg-orbs` 四个 `blur(60px)` 光球 | 红/蓝各二 | → `display:none` |
+
+★ **只改 a、b 会剩网格和光球；只改 c、d 会剩 `#fcfcfd` 冷调底**。
+用户截图里右下角那团淡蓝就是 b 里第三层 `radial-gradient(… rgba(64,132,202,.10) …)`。
+★ 用 `display:none` 关层而不是删节点 —— 回滚只改一行。
+
+#### 1.13.2 卡片必须同步转纯白
+
+`.card` 原来是奶白渐变 `linear-gradient(180deg,rgba(253,251,246,.97),rgba(251,248,242,.94))`。
+**奶白卡压在纯白纸上会像贴纸** ⇒ 一并改 `#fff`，边框从 `rgba(196,199,204,.55)` 提到 `.85` 补回分层。
+`#verdict` 同色系同处理；`.rbar` 顶部工具条从奶白玻璃 `rgba(251,248,242,.94)` 改白玻璃 `rgba(255,255,255,.96)`
+（否则纯白页顶会留一条奶油胶带）。
+
+★ 剩余暖白（`.stat` 的 `rgba(253,251,246,.98)`、`#fdfcf9` 之类）**不要一起刷白** ——
+它们是内容强调块，全白会让层次彻底消失。
+
+#### 1.13.3 表格：右框取消 / 下框 2px 浅红 `#eba9a2`
+
+- **右边框只有一条**：表格容器自己的 `border`。**单元格本来就没有 `border-right`** ——
+  截图里那条竖线是容器右边框，不是分隔线。所以只需 `border-right:none !important`。
+- 行分隔线：`1px rgba(192,57,43,.32)`（≈ `#ebc0bb`，很淡）→ **`2px solid #eba9a2`**
+- 表头下沿：`1px rgba(226,104,84,.92)` → **`2px solid #eba9a2`**（跟同一口径）
+- 容器三边：`1px solid #eba9a2`，底边 **2px**
+- ★ **末行必须去掉 inset 补线**：原来末行 `border-bottom:none` + `box-shadow:inset 0 1px 0 0 rgba(192,57,43,.32)`，
+  容器已有 2px 底框 ⇒ 会叠成双线。改成 `box-shadow:none`（首列的 `inset 3px 0 0 0` 红柱要留）。
+- 主题层（`.card` 之外的表格）同步：`table{border:1px solid #eba9a2;border-right:none;border-bottom:2px solid #eba9a2}`、
+  `td{…border-bottom:2px solid #eba9a2}`、`th{border-bottom:2px solid #eba9a2}`。
+
+★ `#eba9a2` 是**实色**不是 rgba —— 2px 下要看清，用半透明会被白底吃掉一半。
+
+#### 1.13.4 ★★ 反向还原：别逐条 `replace`
+
+本轮第一次写成「逐条 `txt.replace(old,new)`，反向按 `new→old` 倒序还原」，**自检直接失败**：
+`border-bottom:2px solid #b8322a` 换成 `#eba9a2` 时，会把前面几步刚写进正文的同名产物一起吃掉，
+反向 `new→old` 就连带改错别处（报错位置离真正的冲突点很远，很难看出因果）。
+
+**正解＝一次性扫描 + 记录最终坐标**（和 §1.9 同一条纪律）：
+
+```python
+ordered = sorted(range(len(PAIRS)), key=lambda i: -len(PAIRS[i][0]))  # 长串优先
+pat = re.compile('|'.join(re.escape(PAIRS[i][0]) for i in ordered))
+out, recs, last, cur = [], [], 0, 0
+for m in pat.finditer(src):
+    idx, rep = lookup[m.group(0)]
+    out.append(src[last:m.start()])
+    recs.append((cur + (m.start() - last), m.group(0), rep))   # ★ 记的是**输出**坐标
+    out.append(rep)
+    cur += (m.start() - last) + len(rep)
+    last = m.end()
+```
+
+还原时 `for pos, old, new in reversed(recs)`，先断言 `txt[pos:pos+len(new)] == new` 再替换。
+**前提：所有 `old` 在原文里都存在**（本轮的都成立，先验一遍再跑）。
+
+#### 1.13.5 探针同步
+
+`probe_blockstyle` 新增 `out.tbl_br = cs(tb,'border-right-width')` + 断言 `0px` ——
+把「右边框取消」这条用户令钉成回归项，别只靠肉眼。
+期望值：`EXP_LINE='rgb(235, 169, 162)'`；th/td 的 `border-bottom` 断言宽度 `2px`、容器上边框 `1px`。
+
+#### 1.13.6 验收与脚本
+
+`build/_white_lightred.py`（线上 → 新文件，16 条 × 19 处）+ `build/_sync_src_white.py [--go]`
+（block_style.css 12 条 / report_theme.css 4 条，按 `old` 是否存在于该文件自动分派）。
+
+实测：背景 7 条 + 表格 9 条；`#fcfcfd`/`.42`/`.32`/`.38`/`.26`/`#b8322a` 全 0；`#eba9a2` 13 处。
+回归全绿：偏黄 0/0/0（3760 元素）、三色条 35 根（蓝 `rgb(64,132,202)`）、直角 44 圆 / 0 矩形、
+来源折叠 8 项、0 轴 6 张偏差 0、blockstyle 两模块全绿。
+
 ---
 
 ## 2. 样式注入顺序（改 CSS 前必须知道）
