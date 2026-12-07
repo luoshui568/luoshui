@@ -65,7 +65,10 @@ TOP_Y = 14
 RGHT_X, RGHT_W = 570, 300  # 主链最后一个方块（右侧、更宽）
 BAR_H = 56
 BAR_DY = 96              # 公司主条 y = 左列最后一个方块 y + 96
-CHILD_W, CHILD_H = 100, 212
+CHILD_GAP = 16           # 子公司盒间距
+CHILD_MAX_W = 224        # 单盒最大宽（4 个时约 218，正好铺满 920 的可用宽）
+CHILD_MIN_H = 56
+CHILD_LH_K = 1.42        # 行距 = 字号 × 1.42
 CHILD_DROP = 66          # 子公司盒顶 y = 主条底 + 66
 CHILD_PILL_CY = 29       # 比例药丸中心 = 主条底 + 29
 ARR = 10                 # 箭头高
@@ -73,14 +76,94 @@ BOTTOM_PAD = 30          # SVG 底部留白
 
 
 # ================================================================ 小工具
-def _tspan_text(cx, top, text, lh, boxh, color='#ffffff', fs=14, weight=700):
-    """竖排文字：每字一行，整块在盒子内垂直居中（子公司名用）。"""
-    block = len(text) * lh
-    y0 = top + (boxh - block) / 2.0 + lh * 0.78
-    out = ['<tspan x="%.1f" y="%.1f">%s</tspan>' % (cx, y0 + i * lh, ch)
-           for i, ch in enumerate(text)]
-    return ('<text text-anchor="middle" fill="%s" font-size="%.1f" font-weight="%d" '
-            'letter-spacing="0">%s</text>' % (color, fs, weight, ''.join(out)))
+def _tokens(s):
+    """切成「不可再分」的排版单元：连续 ASCII 词一个单元，CJK 一字一个单元。
+
+    ★ 不能按字硬切：`Adama Solutions`、`90MW`、`180.4 万亩` 切开就成了断词。
+    """
+    return re.findall(r'[A-Za-z0-9][A-Za-z0-9\.\,\-\+%/]*|.', s)
+
+
+def _wrap_tokens(label, w, fs):
+    """按估宽贪心折行（宽度 w 已扣除内边距）。"""
+    lines, cur = [], ''
+    for tk in _tokens(label):
+        cand = cur + tk
+        if cur and _est_w(cand, fs) > w:
+            lines.append(cur)
+            cur = tk
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _fit_label(label, w, maxlines=4, hi=13.2, lo=9.6):
+    """横向多行排子公司名：先保证 ≤maxlines 行，再尽量用大字号。"""
+    fs = hi
+    while fs > lo:
+        ls = _wrap_tokens(label, w, fs)
+        if len(ls) <= maxlines:
+            return fs, ls
+        fs = round(fs - 0.3, 1)
+    return lo, _wrap_tokens(label, w, lo)
+
+
+def _clean_label(lb, pct):
+    """标签尾巴上重复的比例去掉（`中钢集团郑州金属制品 7.21%` + 药丸 `7.21%`）。
+
+    ★ 002057 这类老规格把比例写进了名字，改了横向排版后变成「名字里有 7.21%、
+      上面药丸又是 7.21%」的重复。只在**与 pct 完全相同**时删，不猜。
+    """
+    if not pct:
+        return lb
+    p = re.escape((pct or '').strip())
+    out = re.sub(r'\s*[（(]?\s*' + p + r'\s*[)）]?\s*$', '', lb).strip()
+    return out if len(out) >= 2 else lb
+
+
+def _kids_layout(kids):
+    """子公司一排的几何：盒宽按个数均分（不再写死 100），名字横向折行。
+
+    ★ 2026-12-07 第 32 轮：原来 `CHILD_W=100` + `_tspan_text` 一字一行竖排 ——
+      4 个子公司只占 4×100，名字一长（`湖南骏泰生物基新材料（纸浆 40 万吨…）`）
+      就变成一根细红柱、字从盒底漏出去（600963 实锤，用户截图）。改成
+      「宽度铺满 920 的可用宽 + 横向折行 + 按行数定盒高」，名字再长也只是多一行。
+    """
+    n = len(kids)
+    cw = CHILD_MAX_W if n == 1 else min(
+        CHILD_MAX_W, (TW - 2.0 * MARGIN - (n - 1) * CHILD_GAP) / n)
+    total = n * cw + (n - 1) * CHILD_GAP
+    x0 = (TW - total) / 2.0
+    centers = [x0 + cw / 2.0 + i * (cw + CHILD_GAP) for i in range(n)]
+    items = []
+    for cx, k in zip(centers, kids):
+        lb = _clean_label(k.get('label') or '', k.get('pct'))
+        fs, lines = _fit_label(lb, cw - 16)
+        lh = fs * CHILD_LH_K
+        items.append({'cx': cx, 'fs': fs, 'lines': lines, 'lh': lh,
+                      'block': len(lines) * lh})
+    box_h = max([it['block'] for it in items] or [0]) + 26
+    box_h = max(CHILD_MIN_H, min(box_h, 190))
+    return cw, items, box_h
+
+
+def _kids_text(it, top, box_h):
+    """子公司名：横向多行，整块在盒内垂直居中。"""
+    y0 = top + (box_h - it['block']) / 2.0 + it['fs'] * 0.36
+    spans = ''.join('<tspan x="%.1f" y="%.1f">%s</tspan>'
+                    % (it['cx'], y0 + i * it['lh'], s)
+                    for i, s in enumerate(it['lines']))
+    return ('<text text-anchor="middle" fill="#ffffff" font-size="%.1f" '
+            'font-weight="700">%s</text>' % (it['fs'], spans))
+
+
+def _pill_fit(cx, cy, text, maxw, fs=9.5):
+    """比例卡片：字号收到盒宽以内（8 个子公司的窄盒也不会把卡片撑出去）。"""
+    while fs > 7.4 and _pill_w(text, fs, 20, 42) > maxw:
+        fs = round(fs - 0.3, 1)
+    return _pill(cx, cy, min(maxw, _pill_w(text, fs, 20, 42)), text, fs)
 
 
 def _est_w(s, f):
@@ -448,16 +531,10 @@ def _tree(t, svg_hint):
     y_last = ys[-1]
     bar_y = y_last + BAR_DY
     bar_bot = bar_y + BAR_H
-    # ★ 2026-12-07 第 28 轮：子公司盒高**按最长名字自动算**，不再写死 212。
-    #   竖排文字每字一行（CHILD_LH），原来固定 212 而名字长达 26 字（≈395px）
-    #   ⇒ 文字从盒子里溢出去、被 SVG viewBox 裁掉半截（600963 实锤）。
-    #   「名字简化」是数据层的事，这里再兜一道，防以后又塞长名字。
-    child_lh = 15.2
-    max_len = max([len(k.get('label') or '') for k in kids] or [0])
-    # 上下各留 22px；下限 150（名字短时别拉成一根空长条）。
-    # ★ 上限只做「防疯」兜底（22 字 = 378px），不要压到 320 —— 压了就等于又把
-    #   长名字裁掉半截，正是这一轮要修的毛病。全站最长名字实测 22 字。
-    child_h = min(max(150, int(max_len * child_lh) + 44), 460)
+    # ★ 2026-12-07 第 32 轮：子公司一排改为「宽度均分 + 横向折行」，盒高按行数算。
+    #   第 28 轮只是把竖排盒高自适应（治了溢出），但盒子仍固定 100 宽 ⇒ 名字稍长
+    #   就是一根细红柱，用户 2026-12-07 截图判为「还有部分是这样的」。
+    child_w, kid_items, child_h = (_kids_layout(kids) if kids else (0, [], 0))
     th = (bar_bot + CHILD_DROP + child_h + BOTTOM_PAD) if kids else (bar_bot + 24)
 
     parts = ["""<defs>
@@ -506,33 +583,28 @@ def _tree(t, svg_hint):
                        'url(#sh3g2)', fs=17, weight=800, shadow=True))
     # 子公司一排
     if kids:
-        n = len(kids)
-        if n == 1:
-            centers = [TW / 2.0]
-        else:
-            bgap = (TW - 2.0 * MARGIN - n * CHILD_W) / (n - 1.0)
-            centers = [MARGIN + CHILD_W / 2.0 + i * (CHILD_W + bgap) for i in range(n)]
-        for cx, k in zip(centers, kids):
+        for it, k in zip(kid_items, kids):
+            cx = it['cx']
             by = bar_bot + CHILD_DROP
             # pct 为 None / '' → 比例未披露：只画一根完整竖线，药丸处留空（不编造、不写「未披露」字样）
             if k.get('pct'):
-                pw = k.get('pct_w') or _pill_w(k['pct'], 9.5, 20, 42)
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot, cx, bar_bot + CHILD_PILL_CY - 9))
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot + CHILD_PILL_CY + 9, cx, bar_bot + CHILD_DROP - ARR))
                 parts.append('<path d="M%.1f,%d L%.1f,%d L%.1f,%d Z" fill="#c8102e"/>'
                              % (cx - 5.5, by - ARR, cx + 5.5, by - ARR, cx, by))
-                parts.append(_pill(cx, bar_bot + CHILD_PILL_CY, pw, k['pct'], 9.5))
+                pw = min(child_w - 6, k.get('pct_w') or _pill_w(k['pct'], 9.5, 20, 42))
+                parts.append(_pill_fit(cx, bar_bot + CHILD_PILL_CY, k['pct'], pw))
             else:
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" '
                              'stroke-width="2" stroke-dasharray="4 3"/>'
                              % (cx, bar_bot, cx, bar_bot + CHILD_DROP - ARR))
                 parts.append('<path d="M%.1f,%d L%.1f,%d L%.1f,%d Z" fill="#c8102e"/>'
                              % (cx - 5.5, by - ARR, cx + 5.5, by - ARR, cx, by))
-            parts.append('<rect x="%.1f" y="%d" width="%d" height="%d" rx="8" fill="url(#sh3g3)"/>'
-                         % (cx - CHILD_W / 2.0, by, CHILD_W, child_h))
-            parts.append(_tspan_text(cx, by, k['label'], child_lh, child_h))
+            parts.append('<rect x="%.1f" y="%d" width="%.1f" height="%d" rx="8" fill="url(#sh3g3)"/>'
+                         % (cx - child_w / 2.0, by, child_w, child_h))
+            parts.append(_kids_text(it, by, child_h))
 
     return ('<div class="sh3-tree">\n      '
             '<svg viewBox="0 0 %d %d" role="img" aria-label="%s">\n        %s\n      '
