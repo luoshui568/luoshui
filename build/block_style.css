@@ -1,3 +1,4 @@
+
 /* ================================================================
      模块视觉升级：堆叠文本分块 + 表格「宣纸 · 墨金」
      （2026-10-14 建 · 2026-10-15 四度改版 · 2026-10-19 整站转宣纸）
@@ -156,10 +157,11 @@
   .card table{
     border-collapse:separate !important;border-spacing:0;
     /* 2026-12-07 第 21 轮：用户令「右边框取消，下边框加粗用浅红色」 */
-    border:1px solid #eba9a2 !important;
-    border-top:1px solid #eba9a2 !important;
+    border:1px solid #bd152b !important;
+    border-top:1px solid #bd152b !important;
+    border-left:none !important;
     border-right:none !important;
-    border-bottom:2px solid #eba9a2 !important;
+    border-bottom:2px solid #bd152b !important;
     border-radius:0 !important;overflow:hidden;
     background:#fff !important;background-image:none !important;
     box-shadow:
@@ -177,16 +179,17 @@
     background:transparent !important;background-image:none !important;
     box-shadow:none !important;
     color:#faf9f5 !important;
-    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif !important;
-    font-weight:600 !important;font-size:11.4px !important;letter-spacing:.12em;
+    font-family:"Alibaba PuHuiTi","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif !important;
+    /* 2026-12-07 第 25 轮：用户令「表格的标题行字体加大加粗」 11.4/600 → 13.2/700 */
+    font-weight:700 !important;font-size:13.2px !important;letter-spacing:.06em;
     padding:14px 16px 12px !important;text-align:left;
     border:none !important;
-    border-bottom:2px solid #eba9a2 !important;
+    border-bottom:2px solid #bd152b !important;
     text-shadow:none !important;white-space:nowrap;
   }
   /* 兜底：第一行没有 th（少数表直接是 td）的，补一条暗红压边 */
   .card table tr:first-child:not(:has(> th)) > td:first-child{
-    box-shadow:inset 3px 0 0 0 #9e2a1f;
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
   }
   /* 其它行的 th（少数表有第二行也用 th）给回纸色底，避免裸白 */
   .card table th{
@@ -195,7 +198,7 @@
   /* 单元格：暖灰分隔线（#e4e0d6 系）+ 墨色正文 */
   .card table td{
     padding:12px 16px !important;
-    border:none !important;border-bottom:2px solid #eba9a2 !important;
+    border:none !important;border-bottom:2px solid #bd152b !important;
     vertical-align:middle !important;line-height:1.72;
     background:transparent !important;background-image:none !important;
     color:#2a2422;
@@ -240,14 +243,15 @@
     background:#fff !important;background-image:none !important;
   }
   .card table tbody tr:nth-child(even) > td:not(:first-child){
-    background:#fff !important;background-image:none !important;
+    /* 2026-12-07 第 25 轮：用户令「一行白色一行 #f9f8f4」 */
+    background:#f9f8f4 !important;background-image:none !important;
   }
   .card table tbody tr:last-child > td{
     border-bottom:none !important;
     box-shadow:none;
   }
   .card table tbody tr:last-child > td:first-child{
-    box-shadow:inset 3px 0 0 0 rgba(139,26,26,.3);
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
   }
   /* 首列 = 行标签列：宣纸渐变 + 墨色粗体 + 左侧淡红柱。
      特异度必须压得住斑马纹：这里是 `tbody tr > td:first-child`（0,2,4）。 */
@@ -255,8 +259,17 @@
     background:#fff !important;
     background-image:none !important;
     font-weight:700 !important;color:#14100e !important;
-    font-family:"Songti SC","SimSun","Noto Serif SC",Georgia,serif !important;
-    box-shadow:inset 3px 0 0 0 rgba(139,26,26,.3);
+    font-family:"Alibaba PuHuiTi","PingFang SC","Microsoft YaHei",sans-serif !important;
+    /* 2026-12-07 第 25 轮：用户令「表格左边加一个卡片那种突出的线条，用这个颜色」
+       —— 3px 内阴影竖条，与 .kv / #kpis>.stat 的 border-left 同一种视觉语言。
+       ★ 用 inset box-shadow 而不是 border-left：表格是 border-collapse:separate，
+         给 td 加真 border 会让整列右移 3px、且与行线交接处出现断口。 */
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
+  }
+  /* 偶数行首列同样跟随暖白，否则左边会突出一条白带、和斑马纹错位 */
+  .card table tbody tr:nth-child(even) > td:first-child{
+    background:#f9f8f4 !important;background-image:none !important;
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
   }
   /* hover：整行提亮到纸白，首列红柱加深 —— 一眼看出是哪一行 */
   .card table tbody tr{transition:background .16s ease;}
@@ -267,10 +280,11 @@
   .card table tbody tr:hover > td:first-child{
     background:rgba(192,57,43,.045) !important;
     background-image:none !important;
-    box-shadow:inset 3px 0 0 0 #9e2a1f !important;
+    /* 第 25 轮：hover 底色保持原样，色条不再跳成深红（否则鼠标一过就闪一条红线） */
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
   }
   .card table tbody tr:last-child:hover > td:first-child{
-    box-shadow:inset 3px 0 0 0 #9e2a1f !important;
+    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
   }
   /* 数字列：等宽数字（is-num 由渲染层脚本按「整格都是数字/百分比/单位」打标，
      见 script id=rpt-blockscript；打标失败也不影响可读性）。
@@ -508,10 +522,10 @@
      ★ 光球必须 `fixed + z-index:0`，且 `.wrap` 要 z-index ≥ 1；
        页面原有的 .bg-orbs 就是 z-index:0，这里只改配色不改定位，风险最小。 */
   html{
-    background-color:#ffffff !important;
+    background-color:#f9f8f4 !important;
   }
   body{
-    background-color:#ffffff !important;
+    background-color:#f9f8f4 !important;
     /* 2026-12-07 第 21 轮：用户令「背景改单纯白色」—— 四层渐变全部关掉；
        那颗 rgba(64,132,202,.10) 蓝光斑就是截图里右下角的淡蓝团。 */
     background-image:none !important;
@@ -580,7 +594,10 @@
   /* 卡片与壳块：从纯白改成纸面（白卡压在米黄底上会像贴纸） */
   .card{
     background:#ffffff !important;background-image:none !important;
-    border:1px solid rgba(196,199,204,.85) !important;
+    /* 2026-12-07 第 23 轮：用户令「研报的这个大的边框线去掉」
+       —— 纸底回到 #f9f8f4 暖白后，白卡自己就能分层，边框反而成了「画框」。
+       保留 box-shadow 做轻浮起，不要边框。 */
+    border:none !important;
     box-shadow:
       0 1px 2px rgba(20,16,14,.04),
       0 14px 34px -22px rgba(20,16,14,.18) !important;

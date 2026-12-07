@@ -72,9 +72,11 @@ EXP_TH_ROW_BG = 'rgb(192, 57, 43)'           # 表头整行纯朱红 #c0392b（�
 EXP_TD_BB = EXP_LINE                         # 行分隔线 2px 浅红（原 1px @32%）
 EXP_TBL_BORDER = EXP_LINE                    # 上/左/下三边 1px 浅红
 EXP_RADIUS = '0px'          # ★ 2026-12-07 全站直角：表格容器 12px → 0
-EXP_ROW1_BG = 'rgb(255, 255, 255)'           # 斑马纹已废：奇偶全白
-EXP_ROW2_BG = 'rgb(255, 255, 255)'
-EXP_FIRSTCOL_SHADOW_RGB = '139, 26, 26'      # 首列左侧淡红小柱 #8b1a1a
+EXP_ROW1_BG = 'rgb(255, 255, 255)'           # 奇数行纯白
+EXP_ROW2_BG = 'rgb(249, 248, 244)'           # 偶数行暖白 #f9f8f4（第 25 轮恢复斑马纹）
+EXP_FIRSTCOL_SHADOW_RGB = '249, 248, 244'    # 首列左侧 3px 米色突出条 #f9f8f4（第 25 轮）
+EXP_TH_FS = '13.2px'                         # 表头字号（第 25 轮 11.4 → 13.2）
+EXP_TH_FW = '700'                            # 表头字重（第 25 轮 600 → 700）
 EXP_FIRSTCOL_FW = '700'
 # 斑马纹色阶差上限（实测 rgb 通道差 16 + 两档 alpha 不同；设 14 会误报）
 # 下限恒为 >0：差 0 等于没上色
@@ -147,6 +149,8 @@ setTimeout(function(){
     /* ★ 金线在 th 的 border-bottom 上（不画 tr 的 box-shadow：
        那玩意儿在 border-collapse:separate 下没法跨单元格连成整行）。 */
     out.th_bb    = th ? cs(th, 'border-bottom-color') + ' ' + cs(th, 'border-bottom-width') : '';
+    out.th_fs    = th ? cs(th, 'font-size') : '';
+    out.th_fw    = th ? cs(th, 'font-weight') : '';
     /* ★ 表头**行**：底色画在 tr:first-child 上；金线在 th 的 border-bottom（本站是裸 <tr><th>） */
     var thr = tb.querySelector('tr');
     out.throw_bg      = thr ? rgb(thr) : '';
@@ -366,11 +370,16 @@ def check_table(d):
     #     ★ 特异度错就会「隔行颠倒」（首列底色时有时无）=> 这三条一起红即是那个 bug ---
     if 'linear-gradient' in (d.get('firstcol_bgimg') or ''):
         red.append('首列底仍有渐变 %s ⇒ 第 19 轮已改白底' % (d.get('firstcol_bgimg') or '')[:60])
-    if (d.get('firstcol_shadow') or '') != 'none':
-        red.append('首列左柱=%s（期望 none：2026-12-07 第 24 轮连同左边框一起去掉，否则剩一条浅粉带）'
-                   % ((d.get('firstcol_shadow') or '')[:60],))
+    fcs = d.get('firstcol_shadow') or ''
+    if 'inset' not in fcs or EXP_FIRSTCOL_SHADOW_RGB not in fcs:
+        red.append('首列左柱=%s（期望 inset 3px %s：第 25 轮用户令加「卡片那种突出线条」）'
+                   % (fcs[:60], EXP_FIRSTCOL_SHADOW_RGB))
     if d.get('td_fw') != EXP_FIRSTCOL_FW:
         red.append('首列字重=%s（期望 %s）' % (d.get('td_fw'), EXP_FIRSTCOL_FW))
+    if d.get('th_fs') != EXP_TH_FS:
+        red.append('表头字号=%s（期望 %s：第 25 轮「标题行字体加大」）' % (d.get('th_fs'), EXP_TH_FS))
+    if d.get('th_fw') != EXP_TH_FW:
+        red.append('表头字重=%s（期望 %s：第 25 轮「标题行字体加粗」）' % (d.get('th_fw'), EXP_TH_FW))
     # --- 斑马纹：奇数行极淡蓝 <-> 偶数行纯白，色阶差 0 < d <= 8 ---
     if d.get('row1_bg') != EXP_ROW1_BG:
         red.append('奇数行底色=%s（期望 %s）' % (d.get('row1_bg'), EXP_ROW1_BG))
@@ -380,8 +389,10 @@ def check_table(d):
     if p1 and p2:
         delta = max(abs(p1[i] - p2[i]) for i in range(3))
         if delta > EXP_ROW_DELTA_MAX:
-            red.append('斑马纹色阶差=%d（期望 0~%d；第 19 轮起表格底全白，允许 0）'
+            red.append('斑马纹色阶差=%d（期望 1~%d；第 25 轮恢复一行白一行暖白）'
                        % (delta, EXP_ROW_DELTA_MAX))
+        elif delta == 0:
+            red.append('斑马纹色阶差=0（奇偶行同色 ⇒ 斑马纹没生效，第 25 轮应差 6）')
     for k in ('row1_bgimg', 'row2_bgimg'):
         if (d.get(k) or 'none') != 'none':
             red.append('%s 残留渐变底图：%s' % (k, d.get(k)))

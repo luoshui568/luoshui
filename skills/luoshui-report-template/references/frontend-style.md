@@ -1213,6 +1213,101 @@ function scTone(v){ if(v<60) return SC_COLORS.low; if(v>68) return SC_COLORS.hig
 - 字体实测：`th_ff` / `td1_ff` / `body_ff` 均为 `"Alibaba PuHuiTi"`。
 
 
+### 1.16 ★ 表格斑马纹 白↔暖白 · 首列 3px 米色突出条 · 表头 13.2/700（2026-12-07 第七轮，线上 md5 `a997496c`）
+
+用户令（三条）：
+
+> ① 表格颜色改成一行白色一行 `#f9f8f4` ② 表格左边加一个卡片那种突出的线条，也用 `#f9f8f4`，
+> 悬浮显示的颜色不改 ③ 表格的标题行字体加大加粗
+
+#### 1.16.1 斑马纹：奇白 / 偶暖白，首列必须跟着走
+
+```css
+.card table tbody tr:nth-child(odd)  > td:not(:first-child){background:#fff    !important;}
+.card table tbody tr:nth-child(even) > td:not(:first-child){background:#f9f8f4 !important;}
+/* ★ 首列单独一条：不加它，首列整列纯白，左边会突出一条白带、和斑马纹错位 */
+.card table tbody tr:nth-child(even) > td:first-child{background:#f9f8f4 !important;}
+```
+
+特异度：斑马纹 `(0,3,4)` > 首列基础规则 `(0,2,4)`，所以首列那条**必须写 `nth-child(even)` 抬到同档**。
+
+★ 表头是 `tbody` 的第 1 个子元素（没有 `<thead>`），所以**第一条数据行落在 `nth-child(2)` = 偶数 = 暖白**。
+若希望首行是白，把奇偶两条对调即可 —— 两种都符合「一行白一行米」。
+
+#### 1.16.2 首列突出条：inset box-shadow，不是 border-left
+
+```css
+.card table tbody tr > td:first-child{
+  box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
+}
+```
+
+为什么不写 `border-left:3px solid`：
+
+| 写法 | 后果 |
+|---|---|
+| `border-left` | `border-collapse:separate` 下每格各加 3px ⇒ 整列右移、与横向行线的交接处出现断口 |
+| `inset box-shadow` | 画在格子内部，不占布局、不打断行线，与 `.kv` 的 `border-left:3px` 视觉等价 |
+
+#### 1.16.3 四处红色小柱要一起清（漏一处就闪红线）
+
+| 位置 | 原值 | 现值 |
+|---|---|---|
+| `tr > td:first-child`（常态） | `rgba(139,26,26,.3)` | `#f9f8f4` |
+| `tr:last-child > td:first-child`（末行） | `rgba(139,26,26,.3)` | `#f9f8f4` |
+| `tr:first-child:not(:has(> th)) > td:first-child`（无 th 兜底） | `#9e2a1f` | `#f9f8f4` |
+| `tr:hover > td:first-child` + 末行 hover | `#9e2a1f` | `#f9f8f4` |
+
+第 24 轮只清了第一条，末行与 hover 两条一直留着 —— 所以「表格左边还有条淡粉带」这类反馈要四处一起查。
+
+#### 1.16.4 hover：只改色条、不改底色
+
+用户令「悬浮显示的颜色不改」⇒ `tr:hover > td{background:rgba(192,57,43,.045)}` 原样保留。
+但 hover 时首列柱要从 `#9e2a1f` 收回米色，否则鼠标一过就跳一条深红竖线、和常态断档。
+
+#### 1.16.5 表头：11.4px/600 → 13.2px/700
+
+```css
+.card table tr:first-child > th{
+  font-weight:700 !important; font-size:13.2px !important; letter-spacing:.06em;
+}
+```
+
+`letter-spacing` 从 `.12em` 收到 `.06em`：字号一放大，原来那点字距会显得松散。
+表体 `13.6px`，表头 `13.2px` —— 略小一档 + 700 字重 + 白字压红底，层次靠粗细而不是靠大小。
+
+#### 1.16.6 ★ 米色条在白行上只差 6 个色阶
+
+`#f9f8f4` = `rgb(249,248,244)`，白行 = `rgb(255,255,255)` ⇒ 每通道只差 6~11。
+3px 宽度上这个差**肉眼基本不可辨**，在暖白行上更是完全融合。这是「用户指定纸色做线条」的必然结果，
+**不是没生效**。判定只能靠探针读 `box-shadow` 字符串：
+
+```
+首列 左柱=rgb(249, 248, 244) 3px 0px 0px 0px inset
+```
+
+想让它真的「突出」，同色系深一档用 `#ece7db`（差 ~20），或干脆用朱红 `#c0392b`（与卡片色条同族）。
+
+#### 1.16.7 ★★ 源文件漂移：`build/block_style.css` 落后线上四轮
+
+第 21–24 轮都只改 `deploy/report.html` 里那份 `<style id="rpt-blockstyle">`，
+`build/block_style.css` 仍停在 `#eba9a2` + 宋体 + 淡红小柱 ⇒ **一旦跑 `_patch_blockstyle.py` 就会把四轮改动全 revert**。
+
+本轮已把页面里的样式块**整块反写回源文件**（选择器零丢失，52955 字节），此后：
+
+> 改 `deploy/report.html` 的 `rpt-blockstyle` 块 ⇒ **必须同时改 `build/block_style.css`**，
+> 或改完源再跑一次 `_patch_blockstyle.py` 注入。
+
+自检：`页面块内容 == 源文件内容`（`re.search(r'<style id="rpt-blockstyle"[^>]*>([\s\S]*?)</style>')` 后比字符串）。
+
+#### 1.16.8 验收
+
+- 探针 `probe_blockstyle.py` 新增/更新四条：`row2_bg` 期望 `rgb(249,248,244)`；
+  首列 `box-shadow` 必须含 `inset` + `249, 248, 244`；`th_fs` `13.2px`；`th_fw` `700`。
+  斑马纹色阶差断言从「允许 0」改为「必须 > 0」。
+- 本地与线上各跑一次全绿；线上两次 `no-cache` 回读 md5 `a997496c`。
+
+
 ## 2. 样式注入顺序（改 CSS 前必须知道）
 
 
