@@ -1015,6 +1015,105 @@ for m in pat.finditer(src):
 
 ---
 
+### 1.14 ★ 暖白纸底 + 徽标金框 + 表格线深红 + 股东卡色条 + 卡片去框（2026-12-07 第五轮，线上 md5 `926a6c2d`）
+
+用户令（六条，来自六张截图）：
+
+> ① 纸底色改成这个颜色（暖白块 `#f9f8f4`）② 这个边框改成金色（首屏徽标）③ 表格下边线改成这个红色
+> （环图国资扇区 `#bd152b`）④ 股东结构里面的卡片也要做左边的色条，股权特点解读这块内容也做成卡片条的形式
+> ⑤ 研报的这个大的边框线去掉
+
+#### 1.14.1 纸底：纯白 → 暖白 `#f9f8f4`
+
+第 21 轮把纸底刷成纯白（`#ffffff`），这一轮又调回暖白。**只改 `html` / `body` 两处**，
+卡片继续 `#ffffff` —— 白卡压暖白纸，层次自己就出来了，不需要边框辅助。
+
+```css
+html{background-color:#f9f8f4 !important;}
+body{background-color:#f9f8f4 !important;background-image:none !important;}
+```
+
+★ **`html` 与 `body` 必须同色**：`body` 带 `overflow-x:hidden`，长页滚到底时露出来的是 `html` 的底色。
+只刷一边 ⇒ 页面尾部出现一条白边断层。
+
+#### 1.14.2 首屏徽标边框：浅蓝 → 金
+
+`.badge` 原边框 `rgba(143,189,232,.55)`（半透明浅蓝）。**在红横幅上叠出来的实际颜色是灰紫 `#ae8b9a`**
+—— 直接采样截图会以为那是「粉灰」，别被误导。
+
+```css
+.badge{ ... border:1px solid rgba(242,209,140,.80); ... }
+```
+
+`.80` 而不是实色：保留原设计的半透明质感 + `backdrop-filter:blur(4px)`，
+在 `#bd3f31` 红底上呈现香槟金 `#e7b178` 左右。
+
+#### 1.14.3 表格线：浅红 `#eba9a2` → 深红 `#bd152b`
+
+`#bd152b` 取自股东结构环图国资扇区（原图 `#b91027`~`#c82238` 渐变的中位）。
+
+**必须一次全换**（`report.html` 13 处 / `report_theme.css` 4 处）：
+
+| 位置 | 改法 |
+|---|---|
+| 容器三边 | `border:1px solid #bd152b` + `border-right:none` + `border-bottom:2px solid #bd152b` |
+| 表头下沿 | `.card table tr:first-child>th{border-bottom:2px solid #bd152b}` |
+| 行分隔 | `.card table td{border-bottom:2px solid #bd152b}` |
+
+★ 只换行线、留容器浅红 ⇒ 同一个表格出现两种红，比原来的浅红更难看。
+
+#### 1.14.4 股东结构：卡片左色条 + 解读改卡片条
+
+```css
+.sh3-leg .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b; ...}
+.sh3-leg .it:nth-child(2){border-left-color:#2f6fb5;}     /* 其他流通股东 */
+.sh3-stats .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b; ...}
+.sh3-stats .it.gold{...;border-color:#f4f1e9;border-left-color:#2f6da8;}
+/* 股权特点解读：去圆点，每条独立成卡 */
+.sh3-ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.72;}
+.sh3-ul li{background:linear-gradient(160deg,#fff,#fcfcfc);border:1px solid #e8e7e5;
+  border-left:3px solid #c0392b;border-radius:0;padding:9px 13px;margin-bottom:8px;}
+```
+
+★★ **`.it.gold` 的 `border-color` 会把左边条一起覆盖** —— 必须补一行 `border-left-color`
+（顺序不能反，`border-left-color` 要写在 `border-color` 之后，或用 `border-left` 简写重设）。
+色条颜色跟语义走，不轮转：国资红、其他流通蓝、gold 格（蓝字）蓝。
+
+#### 1.14.5 卡片大边框去掉 —— **有两处，漏一处等于没改**
+
+```css
+/* ① 主题原始定义 */
+.card{ border:none; border-radius:0; padding:22px 24px; margin-bottom:20px; }
+
+/* ② 第 21 轮补的覆盖块（这条才是截图里那条 #cdcfd3 的「画框」） */
+.card{ background:#ffffff !important; background-image:none !important; border:none !important; }
+```
+
+`rgba(196,199,204,.85)` 叠白底 = `#c6c9cd`，与用户截图里的 `#cdcfd3` 对得上。
+
+★ 去掉边框后**只留 `box-shadow`** 做轻浮起：
+`0 1px 2px rgba(20,16,14,.04), 0 14px 34px -22px rgba(20,16,14,.18)`。
+不要用「半透明白框」替代 —— 在暖纸底上会变成一圈脏边。
+
+#### 1.14.6 排查：截图看着「还有框」时先跑 computed-style
+
+改完 `.card{border:none}` 截图仍像有框，**别急着再加规则**。写个探针读 `getComputedStyle`：
+
+```
+data-probe=[{"bw":"0px","bc":"rgb(33, 31, 34)","bl":"0px","bg":"rgb(255,255,255)"}]
+```
+
+`bw=0px` 就说明边框真没了，看到的是 `box-shadow` + 暖纸底对比形成的视觉边界。
+放大到 4 倍看像素，也能确认中间是米色→白色的直接过渡，没有灰线。
+
+#### 1.14.7 验收
+
+- 探针 `probe_blockstyle.py` 的 `EXP_LINE` 改 `'rgb(189, 21, 43)'`（`#bd152b`），
+  th/td 的 `border-bottom` 仍断言 `2px`、容器 `1px`、右边框 `0px` —— 全绿。
+- 线上两次 `no-cache` 回读 md5 一致（`926a6c2d`）。
+- 视觉核对四点：纸底米白 / 徽标金框 / 表格深红 / 卡片无框；股东结构看左色条与解读卡条。
+
+
 ## 2. 样式注入顺序（改 CSS 前必须知道）
 
 

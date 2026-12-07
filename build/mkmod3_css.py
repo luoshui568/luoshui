@@ -15,33 +15,38 @@ BLOCK = MARK + """
   .sh3-hole{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     width:47%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
   .sh3-hole img{width:60%;max-width:78px;height:auto;display:block;margin:0 0 2px;}
-  .sh3-hole .nm{font-size:14.5px;font-weight:800;color:#2b161a;letter-spacing:.6px;line-height:1.12;}
-  .sh3-hole .cd{font-size:10.5px;color:#9a7d82;letter-spacing:.9px;margin-top:2px;}
+  .sh3-hole .nm{font-size:14.5px;font-weight:800;color:#232326;letter-spacing:.6px;line-height:1.12;}
+  .sh3-hole .cd{font-size:10.5px;color:#85858a;letter-spacing:.9px;margin-top:2px;}
   /* 图例 */
   .sh3-leg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
-  .sh3-leg .it{border:1px solid #f2dfe2;border-radius:12px;padding:9px 12px;
-    background:linear-gradient(160deg,#fff,#fffafb);}
-  .sh3-leg .hd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#5b3a40;line-height:1.3;}
-  .sh3-leg .dot{width:10px;height:10px;border-radius:3px;flex:none;}
+  .sh3-leg .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b;border-radius:0;padding:9px 12px;
+    background:linear-gradient(160deg,#fff,#fcfcfc);}
+  /* 第 23 轮：图例卡按语义配色条 —— 国资朱红、其他流通宝蓝（与环图/圆点同色） */
+  .sh3-leg .it:nth-child(2){border-left-color:#2f6fb5;}
+  .sh3-leg .hd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#46464b;line-height:1.3;}
+  .sh3-leg .dot{width:10px;height:10px;border-radius:0;flex:none;}
   .sh3-leg .big{font-size:19px;font-weight:800;margin-top:4px;letter-spacing:.5px;}
-  .sh3-leg .big small{font-size:11.5px;font-weight:600;color:#9a7d82;margin-left:3px;}
-  .sh3-leg .sub{font-size:11.5px;color:#9a7d82;margin-top:1px;}
+  .sh3-leg .big small{font-size:11.5px;font-weight:600;color:#85858a;margin-left:3px;}
+  .sh3-leg .sub{font-size:11.5px;color:#85858a;margin-top:1px;}
   /* 关键持股指标 */
   .sh3-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px;}
-  .sh3-stats .it{border:1px solid #f2dfe2;border-radius:12px;padding:10px 12px;
-    background:linear-gradient(160deg,#fff,#fffafb);}
-  .sh3-stats .it .k{font-size:12px;color:#9a7d82;}
-  .sh3-stats .it .v{font-size:17px;font-weight:800;color:#2b161a;margin-top:3px;letter-spacing:.3px;}
-  .sh3-stats .it .v small{font-size:11.5px;font-weight:600;color:#9a7d82;margin-left:2px;}
-  .sh3-stats .it.gold{background:linear-gradient(160deg,#fffdf6,#fdf5e4);border-color:#f0e0b8;}
-  .sh3-stats .it.gold .v{color:#8a6a12;}
-  .sh3-ul{margin:2px 0 0 18px;font-size:13.5px;line-height:1.85;}
-  .sh3-ul li{margin-bottom:3px;}
+  .sh3-stats .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b;border-radius:0;padding:10px 12px;
+    background:linear-gradient(160deg,#fff,#fcfcfc);}
+  .sh3-stats .it .k{font-size:12px;color:#85858a;}
+  .sh3-stats .it .v{font-size:17px;font-weight:800;color:#232326;margin-top:3px;letter-spacing:.3px;}
+  .sh3-stats .it .v small{font-size:11.5px;font-weight:600;color:#85858a;margin-left:2px;}
+  .sh3-stats .it.gold{background:linear-gradient(160deg,#fffdf6,#fbfaf6);border-color:#f4f1e9;border-left-color:#2f6da8;}
+  .sh3-stats .it.gold .v{color:#2f6da8;}
+  /* 第 23 轮（2026-12-07）：用户令「股权特点解读这块内容也做成卡片条的形式」
+     —— 去掉圆点，每条独立成卡：白底 + 1px 浅框 + 左侧 3px 朱红条，与上方图例卡同族。 */
+  .sh3-ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.72;}
+  .sh3-ul li{background:linear-gradient(160deg,#fff,#fcfcfc);border:1px solid #e8e7e5;
+    border-left:3px solid #c0392b;border-radius:0;padding:9px 13px;margin-bottom:8px;}
   /* 股权结构树 */
-  .sh3-tree{margin:12px 0 6px;border:1px solid #f7eaec;border-radius:14px;
-    padding:16px 12px 10px;background:linear-gradient(180deg,#fffbfc,#fff);}
+  .sh3-tree{margin:12px 0 6px;border:1px solid #f0f0f0;border-radius:0;
+    padding:16px 12px 10px;background:linear-gradient(180deg,#fdfdfd,#fff);}
   .sh3-tree svg{display:block;width:100%;height:auto;}
-  .sh3-tree .cap{margin:6px 0 0;text-align:center;font-size:11.5px;color:#9a7d82;line-height:1.7;}
+  .sh3-tree .cap{margin:6px 0 0;text-align:center;font-size:11.5px;color:#85858a;line-height:1.7;}
   @media(max-width:860px){ .sh3-top{grid-template-columns:1fr;} }
 """
 

@@ -70,7 +70,7 @@
   header.hero .sub{font-size:14px;opacity:.95;max-width:950px;}
   header.hero .meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;font-size:13px;opacity:.95;}
   .badge{
-    display:inline-block;background:rgba(255,255,255,.10);border:1px solid rgba(143,189,232,.55);color:#fbfaf6;
+    display:inline-block;background:rgba(255,255,255,.10);border:1px solid rgba(242,209,140,.80);color:#fbfaf6;
     /* ★ 徽标同改方角（2026-12-07）：20px → 0 */
     padding:2px 12px;border-radius:0;backdrop-filter:blur(4px);
     animation:badgePulse 3.2s ease-in-out infinite;
@@ -80,7 +80,7 @@
   .card{
     position:relative;
     background:linear-gradient(180deg,#ffffff,#fefefe);
-    border:1px solid var(--line);border-radius:0;padding:22px 24px;margin-bottom:20px;
+    border:none;border-radius:0;padding:22px 24px;margin-bottom:20px;
     box-shadow:0 2px 6px rgba(40,38,42,.05), 0 1px 2px rgba(40,38,42,.03);
     transition:transform .28s cubic-bezier(.22,.8,.36,1),box-shadow .28s ease,border-color .28s ease;
   }
@@ -159,18 +159,18 @@
     width:100%;border-collapse:separate;border-spacing:0;
     font-size:13.5px;margin:10px 0;
     border-radius:0;overflow:hidden;
-    border:1px solid #eba9a2;border-right:none;border-bottom:2px solid #eba9a2;background:#fff;
+    border:1px solid #bd152b;border-right:none;border-bottom:2px solid #bd152b;background:#fff;
     box-shadow:0 4px 18px rgba(40,38,42,.06);
   }
   th{
     background:#c0392b;
     color:#fff;text-align:left;padding:10px 12px;border:none;font-weight:700;white-space:nowrap;
-    border-bottom:2px solid #eba9a2;
+    border-bottom:2px solid #bd152b;
     text-shadow:0 1px 1px rgba(0,0,0,.15);
   }
   th:first-child{border-top-left-radius:0;}
   th:last-child{border-top-right-radius:0;}
-  td{padding:9px 12px;border:none;border-bottom:2px solid #eba9a2;vertical-align:top;}
+  td{padding:9px 12px;border:none;border-bottom:2px solid #bd152b;vertical-align:top;}
   tr:nth-child(even) td{background:#fff;}
   tr:nth-child(odd) td{background:#fff;}
   tr:last-child td{border-bottom:none;}
@@ -1196,8 +1196,10 @@
   .sh3-hole .cd{font-size:10.5px;color:#85858a;letter-spacing:.9px;margin-top:2px;}
   /* 图例 */
   .sh3-leg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
-  .sh3-leg .it{border:1px solid #e8e7e5;border-radius:0;padding:9px 12px;
+  .sh3-leg .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b;border-radius:0;padding:9px 12px;
     background:linear-gradient(160deg,#fff,#fcfcfc);}
+  /* 第 23 轮：图例卡按语义配色条 —— 国资朱红、其他流通宝蓝（与环图/圆点同色） */
+  .sh3-leg .it:nth-child(2){border-left-color:#2f6fb5;}
   .sh3-leg .hd{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#46464b;line-height:1.3;}
   .sh3-leg .dot{width:10px;height:10px;border-radius:0;flex:none;}
   .sh3-leg .big{font-size:19px;font-weight:800;margin-top:4px;letter-spacing:.5px;}
@@ -1205,15 +1207,18 @@
   .sh3-leg .sub{font-size:11.5px;color:#85858a;margin-top:1px;}
   /* 关键持股指标 */
   .sh3-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px;}
-  .sh3-stats .it{border:1px solid #e8e7e5;border-radius:0;padding:10px 12px;
+  .sh3-stats .it{border:1px solid #e8e7e5;border-left:3px solid #c0392b;border-radius:0;padding:10px 12px;
     background:linear-gradient(160deg,#fff,#fcfcfc);}
   .sh3-stats .it .k{font-size:12px;color:#85858a;}
   .sh3-stats .it .v{font-size:17px;font-weight:800;color:#232326;margin-top:3px;letter-spacing:.3px;}
   .sh3-stats .it .v small{font-size:11.5px;font-weight:600;color:#85858a;margin-left:2px;}
-  .sh3-stats .it.gold{background:linear-gradient(160deg,#fffdf6,#fbfaf6);border-color:#f4f1e9;}
+  .sh3-stats .it.gold{background:linear-gradient(160deg,#fffdf6,#fbfaf6);border-color:#f4f1e9;border-left-color:#2f6da8;}
   .sh3-stats .it.gold .v{color:#2f6da8;}
-  .sh3-ul{margin:2px 0 0 18px;font-size:13.5px;line-height:1.85;}
-  .sh3-ul li{margin-bottom:3px;}
+  /* 第 23 轮（2026-12-07）：用户令「股权特点解读这块内容也做成卡片条的形式」
+     —— 去掉圆点，每条独立成卡：白底 + 1px 浅框 + 左侧 3px 朱红条，与上方图例卡同族。 */
+  .sh3-ul{list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.72;}
+  .sh3-ul li{background:linear-gradient(160deg,#fff,#fcfcfc);border:1px solid #e8e7e5;
+    border-left:3px solid #c0392b;border-radius:0;padding:9px 13px;margin-bottom:8px;}
   /* 股权结构树 */
   .sh3-tree{margin:12px 0 6px;border:1px solid #f0f0f0;border-radius:0;
     padding:16px 12px 10px;background:linear-gradient(180deg,#fdfdfd,#fff);}
@@ -1843,3 +1848,21 @@
   [style*="border-radius"]:not([style*="border-radius:50%"]):not([style*="border-radius: 50%"]){
     border-radius:0 !important;
   }
+
+/* ================================================================
+   第 23 轮（2026-12-07）：暖白纸底 + 卡片去框 + 徽标金框
+   ----------------------------------------------------------------
+   用户令（六条，逐条对应）：
+     ① 纸底色 → #f9f8f4（比第 21 轮的纯白 #ffffff 暖一档，白卡压上去才成「纸」）
+     ② 首屏徽标边框 → 金（原 rgba(143,189,232,.55) 半透明浅蓝，红底上发灰紫）
+     ③ 表格下边线 → #bd152b（取自股东结构环图国资扇区的红）
+     ④ 股东结构卡片加左色条；股权特点解读改成卡片条
+     ⑤ 卡片大边框去掉（纸底暖白后，白卡自己就能分层，边框成了「画框」）
+   ★ html 与 body 必须同色：body 有 overflow-x:hidden，长页滚到底露出的是
+     html 的底色，只刷一边会出现白边断层。
+   ★ 卡片去框只保留 box-shadow 做轻浮起 —— 不要用 border:0 的「半透明白框」，
+     那在暖纸底上会变成一圈脏边。
+   ================================================================ */
+  html{background-color:#f9f8f4 !important;}
+  body{background-color:#f9f8f4 !important;background-image:none !important;}
+  .card{border:none !important;}
