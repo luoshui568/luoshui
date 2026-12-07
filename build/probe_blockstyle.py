@@ -4,7 +4,7 @@
 量的是**真实渲染结果**，不是字符串存在性：
   A. `<style id="rpt-blockstyle">` 是否真的上了线、`rpt-txtstyle` 有没有被顺带动过
   B. `.card > ul` 是否变成了 grid、行距是否 10px
-  C. `.card > ul > li` 是否拿到了「4px 金→红渐变左柱 + 宣纸渐变底 + 右侧 13px 圆角」
+  C. `.card > ul > li` 是否拿到了「4px 纯色左柱（红/蓝/紫）+ 宣纸渐变底 + 直角」
   D. 表格装饰：表头深酒红渐变 + 金色下边框、容器 12px 圆角 + 暖灰描边、
      首列宣纸渐变 + 700 墨色 + 淡红小柱、斑马 米纸↔纸白、行分隔线 #d8d0bf
   E. 渲染层：`**` 星号是否已清零、数字列是否右对齐
@@ -113,6 +113,7 @@ setTimeout(function(){
     var pf = getComputedStyle(l0, '::before');
     out.li_pf_content = pf.content;
     out.li_pf_bgimage = (pf.backgroundImage || '').slice(0, 46);
+    out.li_pf_bgcolor = pf.backgroundColor;
     out.li_pf_width   = pf.width;
     out.li_pf_pos     = pf.position;
     if(lis.length > 1){
@@ -264,13 +265,15 @@ def run(src, code, mod, w=1100, h=2400):
                       .replace('&lt;', '<').replace('&gt;', '>'))
 
 
-EXP_LI_PF_W = '4px'                    # 列表左条 = 4px 渐变伪元素
+EXP_LI_PF_W = '4px'                    # 列表左条 = 4px 伪元素
 EXP_LI_RADIUS_R = '0px'                 # ★ 2026-12-07 全站直角：原 13px → 0
 EXP_LI_RADIUS_L = '0px'
+# ★ 2026-12-07 用户令：渐变左柱 → 纯色（红/蓝/紫三色按模块序号轮转）
+EXP_ACC = ('rgb(168, 32, 32)', 'rgb(31, 78, 121)', 'rgb(92, 58, 110)')
 
 
 def check_list(d):
-    """宣纸口径：分块卡片 = 宣纸米渐变底 + 4px 金→红渐变伪元素左柱。"""
+    """宣纸口径：分块卡片 = 宣纸米渐变底 + 4px 纯色伪元素左柱（红/蓝/紫之一）。"""
     red = []
     if not d.get('card_found'):
         return ['#m%s 不存在（数据没拉到？）' % d['mod']]
@@ -293,8 +296,10 @@ def check_list(d):
         red.append('li 伪元素 position=%s（期望 absolute）' % d.get('li_pf_pos'))
     if d.get('li_pf_width') != EXP_LI_PF_W:
         red.append('li 左柱宽=%s（期望 %s）' % (d.get('li_pf_width'), EXP_LI_PF_W))
-    if 'linear-gradient' not in (d.get('li_pf_bgimage') or ''):
-        red.append('li 左柱=%s（期望 linear-gradient 蓝色柱）' % d.get('li_pf_bgimage'))
+    if (d.get('li_pf_bgimage') or 'none') != 'none':
+        red.append('li 左柱仍有渐变=%s（期望纯色）' % d.get('li_pf_bgimage'))
+    if d.get('li_pf_bgcolor') not in EXP_ACC:
+        red.append('li 左柱色=%s（期望红/蓝/紫之一）' % d.get('li_pf_bgcolor'))
     if d.get('li_count', 0) > 1:
         g = d.get('li_gap_px')
         if g is None or not (9.5 <= g <= 10.5):
@@ -430,7 +435,7 @@ def main():
             print('  列表: %d 条  display=%s  row-gap=%s  border-left=%s  左柱=%s/%s  %s'
                   % (d.get('li_count'), d.get('ul_display'), d.get('ul_rowgap'),
                      d.get('li_border_left_w'), d.get('li_pf_width'),
-                     (d.get('li_pf_bgimage') or 'none')[:30],
+                     (d.get('li_pf_bgcolor') or '?'),
                      '渐变' if (d.get('li_bg_image') or '').startswith('linear-gradient') else d.get('li_bg_image')))
             print('        圆角 左%s/右%s  边框色=%s  行高=%s'
                   % (d.get('li_radius_l'), d.get('li_radius_r'),

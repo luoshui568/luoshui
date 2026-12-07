@@ -286,3 +286,74 @@ Edge --headless=new
 - [ ] 内容抽查：新记号**在**、旧记号**不在**
 - [ ] 若改了图表/环图/时间轴 ⇒ **确认 report.html 也发了**
 - [ ] 若写了库 ⇒ **seed 与库已同步**；改结论 ⇒ **单独回读 `wb_reports.verdict_html` 断言特征词**
+
+
+## 编辑器工具栏扩展（字号 / 字色 / 底色 / 编号样式）
+
+**源文件**：`build/rte_tools.css` + `build/rte_tools.js`（**不要直接改 template 里那份 rteBar**）。
+**注入器**：`build/_patch_rte_tools.py`
+
+```bash
+python3 build/_patch_rte_tools.py --template                 # 写回 deploy/report.template.html
+curl -sS -o /tmp/live.html https://liuchaowang.cn/report.html
+python3 build/_patch_rte_tools.py --base /tmp/live.html --out /tmp/rte/report.html
+~/.workbuddy/binaries/node/cli-connector-packages/bin/tcb hosting deploy /tmp/rte/report.html /report.html -e fdels568-d7g1d8o3y90a80cd7
+```
+
+- 标记：`<style id="rte-tools-css">` / `<script id="rte-tools-js">`，重跑=整块替换（幂等）。
+- 实现方式是**包装** `window.rteBar`：先存原函数，调用后往返回的 HTML 里插控件，模板原文零改动。
+- 四个入口一律「**按钮 + 悬浮面板**」（不是 select，原因见下面坑 1）：
+  字色 / 底色（`styleWithCSS` + `foreColor`/`hiliteColor`，不支持时自己包 span，10 + 7 个色块）、
+  字号（12—28px，用 Range 包 span）、编号样式（decimal / 01. / a. / A. / i. / I. / 一、 / • / ▪ / 无）。
+- ★ 所有按钮必须 `onmousedown="return false"`，否则抢走编辑区选区，`execCommand` 全部失效。
+- ★ 色板内的点击不能被「点空白收起」逻辑吃掉：handler 里要先 `closest('.rte-pal')` 排除，
+  否则 mousedown 就把面板隐藏，mouseup 落在隐藏元素上 ⇒ click 不触发（「点了没反应」）。
+- **自测（改完必跑，10 秒）**：`python3 build/test_rte_tools.py` —— 用桩件模拟 rteBar，
+  断言「4 个触发器 + 4 块面板 + 17 个色块 + select 的 return false 已替换」全绿。
+  它会直接抓住「只注入面板、忘了注入按钮」这类错误（2026-10-20 就栽在这）。
+- 发布后必须 `curl` 带时间戳复验：`rte-tools-js`、`palBtn(id, 'fg'`、`palBtn(id, 'bg'`、`cjk-ideographic` 都在。
+  再想稳一层：把线上字节 + 一段探针脚本存成 `/tmp` 离线页，Edge `--headless --dump-dom` 读回
+  `rteBar('h-vc',false).length` 和 `class="rte-col"` 的次数（实测 8558 / 17，脚本见 `build/test_rte_tools.py` 尾部写法）。
+
+### ★★ 五个坑（2026-10-20 实测）
+
+1. **原生 `<select>` 不能写 `onmousedown="return false"`** —— 那会连下拉一起禁掉，用户看到「点了没反应」。
+   字号 / 编号因此改成「按钮 + 面板」（面板里每个按钮都是普通 `button`，可以安全地 `return false` 保住选区）。
+   顺带把模板原有的「图表」下拉也修了（它一直打不开）。
+2. **Chrome 在 contenteditable 里编辑块级元素会剥掉 class** —— 实测 600328 保存后
+   `<div class="vbox">`、`<p class="vlead">` 全没了，页面上的「导语 + 编号卡片」直接退化成普通段落。
+   两道保险：① 前端 `rteSave` 前 `fixVBox()` 自动补回；② 后端 `_debold.fix_vbox()` /
+   `fix_essence_wrap()` 做一次性修复（2026-10-20 修了 29 篇，备份在 `build/backup/vbox_fix_*.json`）。
+   ⇒ **凡是给编辑器加「靠 class 生效」的版式，都要在保存链路里补回，不能指望浏览器保留。**
+3. **「面板」和「打开面板的按钮」必须成对注入** —— 上一版只 `palette(id,'fg')`、`palette(id,'bg')`
+   把两块色板塞进了 HTML，却没有对应的触发器 ⇒ 面板永远 `display:none`，
+   用户看到的就是「文字色和填充色没了」。写这类「按钮 + 面板」控件时，
+   把「触发器」和「面板」写在同一个函数里（如 `palBtn(id,kind,label)`），或干脆让自测脚本按对子断言。
+4. **线上颜色是「类」，不是内联样式 ⇒ 编辑区必须自己补一套 .rte 色规**（2026-10-20 用户「颜色改不进去，
+   编辑里也获取不到，颜色不一致」）。库里的 HTML 是裸 `<b>`（朱砂）/ `<b class="hl2">`（靛蓝）/
+   `<b class="hl3">`（黛紫），而色规只写在 `#mods b.hl2`、`.card b.hl2`、`.essence b.hl2` 这些
+   **页面作用域**里 ⇒ 编辑弹层的 `.rte` 一条都不匹配，整块变黑字。三件套一起改才有效：
+   - CSS：给 `.rte b` / `.rte b.hl2` / `.rte b.hl3` 写三色（见 `rte_tools.css` 末段）；
+   - JS：`Rpt.rteColor` 命中加粗短语时**换 class**（`_paintB`），不再用 `execCommand('foreColor')`；
+   - 任意色（三色之外）才包 `span[data-c]` 并写**行内 `!important`** —— 行内 important 才能压过
+     线上那条 `#mods b{color:#c0392b !important}`（实测成品页 `rgb(15,123,108)` 生效，见下）。
+   ★ 选区顺序也有坑：`focus()` 会丢 Range，但**绝不能无脑 `rteRestoreSel`** —— `selectionchange` 是异步的，
+     记忆里的 Range 可能还停在上一步，一还原就把新选区顶掉（表现：颜色落到「没选中的那块」）。
+     正确写法 `_ensureSel()`：当前选区已经在框里就不动，不在才回填。
+   ★ 验证口令（两条都要）：`mock` 里 `.rte b/.hl2/.hl3` 的 `getComputedStyle().color` 分别为
+     `rgb(192,57,43)/rgb(31,95,168)/rgb(107,63,160)`；成品页往 `#mods` 塞一个
+     `<b style="color:rgb(15,123,108) !important">` 读回来必须还是 `rgb(15,123,108)`。
+
+5. **「只改一个模块」的写库，会连带把其他 30 个模块刷回 seed**（2026-10-20 真事故）。
+   `push_reports_v31.py <code>` 是**整份 upsert**，不是单模块 PATCH。只要 seed 落后于库
+   （`_debold --db`、`_paint*` 这类**只写库**的脚本跑过而没 `sync_seed_full`），一次 push 就会
+   把其他模块的 `hl2/hl3` 全部降级：实测 600328 库 514 → push 后 336，**静默丢 178 处**，终端全 ✓。
+   **正确姿势（改单模块时）**：
+   ```bash
+   # 1. 先备份（push 会自动备份，但自己要有一份）
+   # 2. 只 PATCH 目标行，别碰 wb_reports / 其他模块
+   #    PATCH wb_report_mods?id=eq.<row_id>  {"html": "<新 html>"}
+   # 3. 回读：目标模块 == 新 html；其余 30 个 == 备份原样；hl 总数 == 备份
+   ```
+   已在 `stale_check()` 加了「高亮类差值」判据做兜底（库比 seed 多 ≥5 且 ≥5% ⇒ 阻断），
+   但**兜底不如不走整份 push**。事故回滚用写库前备份，逐行 PATCH 回去（规则 #0）。

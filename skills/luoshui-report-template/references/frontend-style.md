@@ -601,6 +601,67 @@ if(!pre) continue;          /* 不是「来源」类 ⇒ 原样留着 */
 
 ---
 
+### 1.9 ★ 三色强调条：红 / 蓝 / 紫（2026-12-07，线上 md5 `04636020`）
+
+用户令：「@image#1 这种方框左边都加个红色/蓝色/紫色条用于突出显示；
+@image#3 这种渐变色也都改成红/蓝/紫，突出条分开用，协调整体色彩」。
+
+**两件事，一件是加法、一件是减法**
+
+| 动作 | 对象 | 原来 | 现在 |
+|---|---|---|---|
+| 加 | 页首 KPI 八格 `#kpis > .stat` | 无左条 | `::before` 4px 纯色条 |
+| 减 | 7 处渐变左条 | 金→红 / 红→金 渐变 | 同一条纯色 |
+
+渐变条清单（**只换 `background`，位置/宽度/动画原样不动**）：
+`.card > ul > li::before`（4px，金→红）、`.card > ul + p::before`（4px，红→金）、
+`.dcards .dcard::before`（3px，金→暗红）、`.hist .h-card::before`（3px，红→红）、
+`.sc-total::after`（4px，金→透明）、`.peer-wrap::before`（4px，红→金→红）、
+`.grid2.gr-stack > .gr-txt::before`（3px，红→金）、`.essence .et::before`（4×13px，红→金）。
+
+**配色（与「宣纸·墨金」同族深色，压得住米纸又不抢正文）**
+
+```css
+:root{ --acc-r:#a82020; --acc-b:#1f4e79; --acc-p:#5c3a6e; --acc:var(--acc-r); }
+```
+
+红 `#a82020` 与表头深酒红**同源**（不是另起一个红），蓝 `#1f4e79` 靛、紫 `#5c3a6e` 黛。
+★ 别用亮蓝/亮紫：米纸底上会「跳出纸面」，与 §1.1 的暖纸口径打架。
+
+**「分开用」= 容器级轮转，不是随机撒**
+
+| 容器 | 规则 | 效果 |
+|---|---|---|
+| `#kpis > .stat` | `nth-child(3n+1/3n+2/3n)` 三色轮转 | 八格成对角波：R B P R / B P R B |
+| `.dcards .dcard` | 同上 | 一排小卡 R B P R |
+| `#mods > .card` | 按模块序号定 `--acc`，**卡内所有条同色** | 一个模块一种身份色，扫页面能靠颜色认模块 |
+
+```css
+#mods > .card{--acc:var(--acc-r);}
+#mods > .card:nth-child(3n+2){--acc:var(--acc-b);}
+#mods > .card:nth-child(3n){--acc:var(--acc-p);}
+```
+
+★★ **模块内的条必须同色，不能一行一个彩虹**：`.card > ul > li` 动辄 6 条，
+逐条轮转会让整页变成彩带。轮转只放在「成排的同类卡」（KPI / dcards）上。
+
+★ 特异度：`.dcards .dcard:nth-child(3n+2)::before` 是 (0,3,0)，压得住原 `.dcards .dcard::before` (0,2,0)，
+不需要像 §1.7 那样重复类名；但**必须带 `!important`** —— 原规则写在 `block_style.css` 里带 `!important`。
+
+★ 位置：这段**追加在 `build/block_style.css` 末尾**（该文件是页面里最后一个含模块样式的块），
+不要再放进 `report_theme.css`（位置在它之前，会被 `rpt-blockstyle` 压回去）。
+线上定点注入用 `<style id="rpt-accent">` 插在 `</head>` 前，只发 `report.html` 一个文件。
+
+**验收**：`python build/_acc_probe.py 000792`
+判据：竖条总数 > 0、`background-image` 全为 `none`、颜色集合含三种。
+实测 000792 / 600456 均 **35 根、渐变 0 根、三色齐**（R10/B16/P9 与 R8/B14/P13）。
+
+★ 同时要改 `probe_blockstyle.py` 的 C 项断言（原来写「期望 linear-gradient 蓝色柱」）：
+换成 `li_pf_bgcolor ∈ EXP_ACC` 且 `li_pf_bgimage === 'none'`，并补采 `li_pf_bgcolor` 字段。
+—— 这正是该文件开头那句「换配色要三处一起改（常量区 / JS 采集段 / 断言）」的又一次实例。
+
+---
+
 ## 2. 样式注入顺序（改 CSS 前必须知道）
 
 

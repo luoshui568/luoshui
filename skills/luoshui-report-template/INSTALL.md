@@ -12,10 +12,14 @@
 
 | 文件 | 给谁看 | 说明 |
 |---|---|---|
-| `SKILL.md` | **AI（也建议人扫一眼）** | 主入口：**按任务找文档**路由表 + **★ 环境配置** + 骨架流程 + 四条最易忽略的硬性要求 |
+| `SKILL.md` | **AI（也建议人扫一眼）** | 主入口：**按任务找文档**路由表 + **★ 环境配置** + 骨架流程 + 六条最易忽略的硬性要求 |
 | `INSTALL.md` | **人** | 本文件：安装 + 首次配置 + 自检 + 常见问题 |
 | `scripts/check_env.py` | 人 / AI | 环境体检：变量是否就位、项目关键文件是否齐全 |
-| `references/hard-rules.md` | AI | **用户硬性要求 71 条**（分七组，逐条带出处）+ 开头「定稿速查」表 |
+| **`scripts/preflight.py`** | **人 / AI** | **交付前体检（2026-10-21 新增，最重要的一条）**：23 项一次查完（`--live` 25 项）—— 地图 / EPS / 图槽 / 符号 / **字段 repr 泄漏** / 版式 / seed↔库 / 线上探针，红了直接给命令 |
+| `build/_std_m1_cards.py` / `_std_m1_sections.py` | AI | **模块 1 标准化两个脚本**（补四格 / 补主营概要·地位·折叠），纯加法、幂等、单行 PATCH |
+| `build/_audit_m1.py` | AI | 全库 m1 版式体检：四格 / 主营概要 / 折叠 / 来源 / 标签配对，一屏看完 |
+| `scripts/check_rules.py` | 人 / AI | **规则台账自检**：条号连续 / 台账引用有效 / 废弃项没被当终版 / SKILL 条数一致 |
+| `references/hard-rules.md` | AI | **用户硬性要求 97 条**（分七组，逐条带出处）+ 开头「定稿速查」表 + **「裁定台账」**（同一议题反复改只认最后一次确认） |
 | `references/modules-31.md` | AI | 31 模块 / 十节蓝图（逐字） |
 | `references/module-standards.md` | AI | 各模块版式标准（含 **§9 数据形状契约**，往 json 填数据前必读） |
 | `references/chart-specs.md` | AI | 图表专项（渲染层补丁 / 双轴图范式 / 面积置顶 / 地图合规） |
@@ -137,6 +141,17 @@ unzip luoshui-report-template.zip -d ~/.workbuddy/skills/
 ```bash
 python3 scripts/check_env.py
 ```
+
+装好之后**再跑一次交付闸门**（它有项目才能跑，会读 `build/seed`）：
+
+```bash
+python3 scripts/preflight.py --all           # 全库离线扫描，秒级
+python3 scripts/preflight.py <code> --live    # 单份 + 线上探针
+```
+
+`preflight.py` 是 2026-10-21 加的那道闸门：**「写完了」＝它退出码 0**。
+环境刚装好就跑 `--all`，能立刻看出「数据在不在、图全不全」，
+比人工翻页面快得多（规则 #97 / `pipeline.md` §7）。
 
 常用参数：
 

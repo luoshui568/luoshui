@@ -47,6 +47,16 @@ OPTIONAL = [
     ("build/lib/world-cn.js", "国标世界地图底图"),
     ("build/probe_report_mac.py", "线上真字节探针（mac）"),
     ("build/check_map_compliance.py", "地图合规自检"),
+    ("build/rte_tools.js", "编辑器工具栏扩展源（字号/字色/底色/编号）"),
+    ("build/rte_tools.css", "编辑器工具栏扩展样式"),
+    ("build/test_rte_tools.py", "工具栏自测（改完必跑）"),
+    ("build/_std_m1_cards.py", "m1 补关键建档指标四格"),
+    ("build/_std_m1_sections.py", "m1 补主营概要 / 行业地位 / 折叠块"),
+    ("build/_audit_m1.py", "全库 m1 版式体检"),
+    ("build/_mk_ctype_report.py", "发 report.html 前的定点注入生成器（线上字节 + 增量）"),
+    ("build/probe_ctype.py", "图表类型切换（柱/线/面）交互探针"),
+    ("build/probe_ctype_db.py", "图表类型入库 / 跨设备可见探针"),
+    ("build/probe_tablefold.py", "长表格折叠（10 行 / +10 / 收起）探针"),
 ]
 
 FAILS, WARNS = [], []

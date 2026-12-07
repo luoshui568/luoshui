@@ -820,3 +820,104 @@ tbody.tf-rest{ display:none; }
   .tbl-fold{ display:none !important; }
   tbody.tf-rest{ display:table-row-group !important; }
 }
+
+/* ================================================================
+   ⑦ 三色强调条：红 / 蓝 / 紫（2026-12-07 用户令）
+   ----------------------------------------------------------------
+   用户口径：「@image#1 这种方框左边都加个红色/蓝色/紫色条用于突出显示；
+   @image#3 这种渐变色也都改成红/蓝/紫，突出条分开用，协调整体色彩」
+   ★ 为什么废掉渐变：金→红渐变条在米纸底上会把视线拉回金色系，跟表头的
+     深酒红抢焦点；纯色条只做「定位」，不做「装饰」。渐变条共 7 处
+     （列表块 / 小结块 / dcards / 时间轴 / 评分总表 / 同行对比 / 图文分栏），
+     全部压成纯色。
+   ★ 「分开用」的分配规则（不是随机撒，是容器级轮转）：
+     · 页首 KPI 八格、模块内 dcards 行 → nth-child 三色轮转
+       （成排的同类卡，轮转才看得出「分开」）
+     · 模块卡 `#mods > .card` → 按序号定 `--acc`，卡内所有条同色
+       （一个模块一种身份色，扫页面时能靠颜色认模块，不会一行一个彩虹）
+   ★ 色值取「宣纸·墨金」同族深色，压得住纸底又不抢正文：
+     红 #a82020（与表头 #a82020 同源）/ 蓝 #1f4e79（靛）/ 紫 #5c3a6e（黛）
+   ★ 特异度：`.dcards .dcard:nth-child(3n+2)::before` 是 (0,3,0)，
+     压得住上面 `.dcards .dcard::before` 的 (0,2,0)，不需要重复类名。
+   ================================================================ */
+:root{
+  --acc-r:#a82020;   /* 红：与表头深酒红同源 */
+  --acc-b:#1f4e79;   /* 蓝：靛 */
+  --acc-p:#5c3a6e;   /* 紫：黛 */
+  --acc:var(--acc-r);
+}
+/* 页首 KPI 八格：左强调条（三色轮转，对角成波） */
+#kpis > .stat::before{
+  content:"" !important;
+  position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--acc-r) !important;
+  pointer-events:none;
+}
+#kpis > .stat:nth-child(3n+2)::before{background:var(--acc-b) !important;}
+#kpis > .stat:nth-child(3n)::before{background:var(--acc-p) !important;}
+/* 模块卡：按序号定身份色，卡内所有条同色 */
+#mods > .card{--acc:var(--acc-r);}
+#mods > .card:nth-child(3n+2){--acc:var(--acc-b);}
+#mods > .card:nth-child(3n){--acc:var(--acc-p);}
+/* dcards 关键指标卡：行内三色轮转 */
+.dcards .dcard::before{background:var(--acc-r) !important;}
+.dcards .dcard:nth-child(3n+2)::before{background:var(--acc-b) !important;}
+.dcards .dcard:nth-child(3n)::before{background:var(--acc-p) !important;}
+/* 渐变条 → 纯色（只换 background，位置/宽度/动画原样保留） */
+.card > ul > li::before,
+.card > ul + p:not(.src):not(.muted)::before,
+.hist .h-card::before,
+.sc-total::after,
+.peer-wrap::before,
+.grid2.gr-stack > .gr-txt::before,
+.essence .et::before{
+  background:var(--acc) !important;
+  background-image:none !important;
+}
+
+/* ================================================================
+   ⑧ 要点卡 kp：把「一大段」拆成「一条条」（2026-12-07 用户令）
+   ----------------------------------------------------------------
+   用户口径：「很多研报里的文字简简单单就能说清楚却堆积了一大堆文字…
+     先简化，然后做成一条条的块状体，参考这种样式（左竖条 + 四字标题 +
+     一句话说明）」。
+   ★ 形态照抄用户给的参考图：一条一张白卡、左侧 4px 纯色竖条、
+     标题固定列宽 118px（四字，色同竖条）、说明右侧一句话、行高 1.75。
+   ★ 色彩不另起体系：直接复用 ⑦ 的 --acc-r / --acc-b / --acc-p，
+     只补一个松绿 --acc-g（第 5 张参考图第三条就是绿）。
+   ★ 全站直角：无 border-radius（#101）。
+   ★ 特异度：卡片在 .card 内，正文规则 `.card > p` 不作用于 div，
+     不需要抬特异度；但 `.kps .kp-d b` 要压住全局 b 的朱砂，故写全路径。
+   ================================================================ */
+:root{ --acc-g:#3f6b4a; }
+.kps{
+  display:grid;gap:9px;margin:14px 0 18px;
+}
+.kps > .kp{
+  display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:baseline;
+  background:#fdfaf3;
+  border:1px solid rgba(196,185,163,.8);
+  border-left:4px solid var(--kp-c,#a82020);
+  padding:11px 16px 11px 14px;
+}
+.kps > .kp > .kp-t{
+  font-size:14.5px;font-weight:700;color:var(--kp-c,#a82020);
+  letter-spacing:.5px;line-height:1.6;
+}
+.kps > .kp > .kp-d{
+  font-size:13.5px;line-height:1.78;color:#4a423e;
+}
+.kps > .kp > .kp-d b{color:#c0392b;font-weight:700;}
+.kps > .kp.r{--kp-c:var(--acc-r);}
+.kps > .kp.b{--kp-c:var(--acc-b);}
+.kps > .kp.p{--kp-c:var(--acc-p);}
+.kps > .kp.g{--kp-c:var(--acc-g);}
+/* 组标题：沿用批注签的金字，不做装饰 */
+.kps > .kps-h{
+  font-size:12.5px;font-weight:700;letter-spacing:2px;color:#8a5a12;
+  padding:0 0 1px 2px;
+}
+@media (max-width:760px){
+  .kps > .kp{grid-template-columns:1fr;gap:3px;padding:10px 12px 10px 11px;}
+  .kps > .kp > .kp-t{font-size:14px;}
+}

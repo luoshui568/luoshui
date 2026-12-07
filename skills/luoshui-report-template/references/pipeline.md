@@ -114,6 +114,13 @@ python3 verdict_std.py --dry               # 核心结论版式（零丢失 + �
 #    ★ 模块 25 的两张地图（世界 + 中国）也是**必配**（2026-10-14 锁死）：
 #      在 data_v31_<code>.json 的 resource.world_map / resource.cn_map 里给数据，
 #      report_build_v31.py 会自动出图（矿企储量 + 产量都要；化工农企用产量分布）
+#      ⇒ 存量补图走「只重出 m25」的通道（别重跑 build，会刷回 m3/m22/m29）：
+#        _mk_m25_maps*.py --go → _push_maps_batch.py <code> --go
+#        → _norm_bold --go → _strip_star --seed --db → sync_seed_full --go
+#        细节见 module-standards.md §8.5（含五条必踩的坑：脏字符回流 / 量纲错位 /
+#        世界图没有独立标题 / 只改标题别重推 / 图表 opt 里的 ** 没人管）
+#    ★ 收尾若发现图上有字面量星号（`**全球合计**` 印在坐标轴上）：
+#      _fix_opt_star.py <code>... --go   （递归删 opt 里的 ★「」**，只删符号保留文字）
 ```
 
 各自的规格文件：
@@ -128,6 +135,36 @@ python3 verdict_std.py --dry               # 核心结论版式（零丢失 + �
 **新研报的做法**：复制一份**最接近的**规格 JSON → 改数据 → `--check` → 目视 →
 `--write`（随报告一起入库）/ `--push --go`（单模块补写）。
 
+### ★★ 模块 29 的「EPS 与股价」双轴图 —— 新研报必做（2026-10-21 固化）
+
+⚠️ **`report_build_v31.py` 不产 `chart_eps` 槽**。这个槽是 `apply_eps_to_11.py` **前插**进 m29 的，
+而且要三份本机数据文件才建得出来。**只跑 build + push ⇒ 线上 m29 只剩一张评分表**
+（2026-10-21 本批 7 份全部踩了这个坑，`probe_report_mac` 全绿也照样看不出来，只有 `probe_eps11` 会红）。
+
+```bash
+# ① 后复权周线 320 根（≈6 年）：period=5 / tqFlag=2；超 token 会自动落盘到 tool-results
+#    mcp__tdx-connector__tdx_kline(code=<code>, setcode=<1沪/0深>, period="5", tqFlag="2", wantNum=320)
+# ② 用「完整 19 位时间戳」当前缀并盘（只给 7 位会把别的标的文件一起并进来）
+python3 _merge_tdx_code.py <code> <19位时间戳>        # → seed/_tdx_<code>_hfq.json
+#    自检：末根日期必须是最新交易日（_eps_opt.py 里 assert 卡这个）
+# ③ EPS(TTM) 阶跃：westock data_finance(type=income, fields=core, num=80)
+#    ⚠️ 单只标的的返回**不落盘**（体积不够）⇒ 必须一次 codes= 拉 5—6 只把结果撑大
+python3 _build_eps_one.py <code> <tool-results 目录>   # → seed/_eps_steps_<code>.json
+# ④ 构建 opt：先在 _eps_opt.py 的 LAST_DATE 登记 '<code>': '<YYYYMMDD>'，否则 assert
+python3 _eps_opt.py <code>                            # → seed/_eps_opt_<code>.json
+# ⑤ 前插槽位 + upsert 图行（幂等，可重跑）
+python3 apply_eps_to_11.py --go <code>
+python3 sync_seed_full.py <code> --go                  # ★ 不 sync ⇒ 下次 push 把槽冲掉
+```
+
+验收：`probe_eps11.py <code>` 全绿（`m29sl=1 / epsinst=1 / p2sl=0 / y0p==y1p`），
+且图里价格末点 == 首页四格的「最新股价」。
+
+三个坑：
+- `data_finance` 只给 `start` 不给 `end` 时 `num` 默认 1 ⇒ 只回 1 期；
+- `_merge_tdx_code.py` 的前缀是**文件名字符串前缀**，同一秒内两次调用会命中两个文件；
+- 周线口径下 EPS 能拉到 20 年、**价格只有 6 年** ⇒ 图从 2020 年起，属正常（要全历史就按 `chart-specs.md` §3.1 拉日线翻页）。
+
 > 骨架与顺序**不要改**（见 `module-standards.md`），否则宝钛冻结范例就不再逐字节一致。
 
 ### ★★ 新研报的完整入库链路（2026-10-16 雪峰科技 603227 走通，照抄这套）
@@ -136,6 +173,7 @@ python3 verdict_std.py --dry               # 核心结论版式（零丢失 + �
 cd build
 python3 report_build_v31.py <code>       # 1) 渲染 31 模块 → seed/report_<code>.json
 python3 mkmod3_std.py   <code> --write   # 2) 模块 3  股东结构   ← 规格 seed/m3std/m3_<code>.json
+                                        #    ★ 右栏解读自动折成「首句 + 展开全文」（规则 #100）
 python3 mkchain_std.py  <code> --write   # 3) 模块 22 产业链全景图 ← 规格 seed/chainstd/chain_<code>.json
 python3 push_reports_v31.py <code>       # 4) 写库 + 备份 + 回读核对
 python3 mkmod11_ring.py --only <code>    # 5) 模块 11 收入/毛利双环（先往 SPEC 里加条目）
@@ -144,6 +182,26 @@ python3 _norm_bold.py <code> --go        # 7) ★ `**` → <b> 归一（不跑�
 python3 sync_seed_full.py <code> --go    # 8) ★ 收尾必跑：库 → seed
 python3 build_report_single.py <code>    # 9) 离线单文件 → deliver/<名>-<code>-深度研究报告.html
 ```
+
+★ **第 3 步会拦人**：`mkchain_std.py` 的自检不通过（例如「压泳道横幅」「节点越出泳道」）
+会**直接 `sys.exit`、不写盘不推库**。改规格坐标看 `module-standards.md` §2 与规则 #74 ——
+泳道横幅占 y 12—52，**首节点 `y` 必须 ≥ 58（惯例 90）**，调坐标只做整体平移并 `h += dy`。
+
+★ **成品前的「归一三件套」**（`build_report_single` / `push_reports_v31` 已自动调用，手工重建时也别漏）：
+
+| 工具 | 作用 | 不跑会怎样 |
+|---|---|---|
+| `_strip_star.strip()` | 删装饰符号 `★ ☆ 「 」 『 』 【 】` | 正文里出现星号与括号 |
+| `_debold.trim()` / `cap()` | 长加粗收成短语；壳文案三色分级 | 整段连成一片朱砂红 |
+| `_debold.card_lead()` | m31「一句话结论」→ 导语 + 编号卡 | 模块 31 是一整段红字 |
+
+★ **凡是「从源重建」（用事实包重新生成 seed）之后，必须重跑这三步** ——
+2026-10-20 就因为重生成壳文案绕过了 `_strip_star`，746 个 ★ 又回到正文。
+
+★ **第 9 步之前若改过结论 / 一句话本质 / 正文**：跑一次
+`python3 _debold.py <code>`（只改「粗/不粗」，把整句加粗收成短语）——
+`build_report_single.py` 注入前也会自动做一次，但 seed 里留着长粗体会让 `sync_seed_full` 之后的
+「库 = seed」校验看着没问题、下次重建又漏出来。存量批量：`_debold.py --all --seed --db`。
 
 **顺序铁律**
 
@@ -396,6 +454,102 @@ done
 
 **只改研报内容（写库）时不需要部署** —— 直接 `push_reports_v31.py`，
 或跑 `verdict_std.py` / `mkmod3_std.py --push --go` 这类"只 PATCH 一行"的工具。
+
+---
+
+## 7. 交付闸门 · preflight（2026-10-21 起强制，规则 #97）
+
+用户令原话：「洛水研报 skill 老是出问题总是少写地图或者 eps 等等，帮我重新梳理一遍检查更新修复一下」。
+
+复盘结论**不是「文档写得不够细」**，而是：必做项散在 `pipeline` / `module-standards` /
+`chart-specs` / `hard-rules` 四份文件里，每写一份研报都得靠人记住十几件事；
+而唯一的"全能探针" `probe_report_mac` **只数槽位（cards / slots / chartmiss），
+它不认「该有的图有没有」** —— 漏掉 `mapcharts` 与 `chart_eps` 时它**照样全绿**。
+这就是这两件事反复漏的机制性原因：**验收工具比交付要求弱**。
+
+修法：把清单变成闸门。一条命令、退出码判定、缺什么直接给命令。
+
+```bash
+python3 scripts/preflight.py <code>              # 离线 23 项（seed + 库）
+python3 scripts/preflight.py <code> --live       # 再跑线上两个探针（约 20 s/份）
+python3 scripts/preflight.py --all               # 全库 47 份（只读 seed，秒级）
+python3 scripts/preflight.py --all --only-map    # 定向：只看两张地图
+python3 scripts/preflight.py --all --only-eps    # 定向：只看 m29 EPS
+python3 scripts/preflight.py --all --only-star   # 定向：只看装饰符号
+```
+
+退出码 `0` = 可交付 / `1` = 有 ❌（**禁止说「已完成」**）/ `2` = 只有 ⚠️。
+
+### 7.1 二十三项判据（红了会对号给命令）
+
+| 组 | 检查项 | 判据（写死的门槛） |
+|---|---|---|
+| A 数据 | `data_v31` 存在 | 文件在 |
+| A | `data_v31` 顶层键 ≥30 | 少于 30 ⇒ **薄文件，不能重跑 build**（会刷回 m3/m22/m29），只 ⚠️ 不 ❌ |
+| A | report 存在 / 31 模块齐全 | `mods` 长度 31，且首末为 1 与 31 |
+| A | 壳三格 | `verdict_html` 非空、`essence_html` 非空、`kpis` ≥4 |
+| B 图 | **m25 两张地图** | `charts` 里 `*Map` ≥ 2 张（世界 + 分省）；data 侧 `world_map`/`cn_map` 的 `slot`+`values` 只作提示 |
+| B | **m29 EPS 与股价** | `chart_eps` **图行 + 槽位 + 小节 h3** 三者齐 |
+| B | 图槽 ↔ 图行配对 | 页面里每个 `data-chart` 都有对应图行（缺则灰框） |
+| B | 无孤儿图行 | 图行都被页面引用（白占库） |
+| B | m3 / m11 / m22 规格 | `seed/m3std/m3_<code>.json`、`seed/chainstd/chain_<code>.json`、`seed/_spec<code>.py` |
+| B | 无全空数据系列 | `series[].data` 里既无数字也无 `{value:…}` ⇒ 空图（⚠️） |
+| B2 版式 | m1 标准版式（规则 #87） | m1 有 `dcards` + 「主营概要」；「行业地位一句话」只显示不判定（全库多数没写） |
+| B2 | m30 来源脚注（规则 #88） | m30 有 `class="src"` |
+| B2 | HTML 标签开闭配对 | `b/strong/p/div/h4/table` 六类标签逐个开闭相等（不配对会让整段发白） |
+| B2 | **无 Python repr 泄漏**（规则 #98） | 31 模块 HTML 里 `[{'` / `['` / `{'label'` 命中数 = 0（字段是 list/dict 却被裸插值，见 `module-standards.md` §9.7） |
+| B2 | m24 标题未被撑长 | 标题 ≤60 字（`industry_short` 写成长段会撑成几百字） |
+| C 文本 | 无 ★「」【】 | 全文 0 |
+| C | 无字面量 `**` | 全文 0（`_norm_bold` 未过） |
+| C | 图表 opt 无装饰符号 | `opt` 序列化后 0（**`_norm_bold`/`_strip_star` 都看不到 opt**） |
+| D 同步 | seed ↔ 库 模块一致 | 31 个模块逐字节比 |
+| D | seed ↔ 库 图表一致 | `opt` 按解析后 dict 比（jsonb 会重排键序） |
+| D 线上 | `probe_report_mac` | `cards=31 / chartmiss=0 / card-overflow=0 / mapcharts=2 / slotgone=0` |
+| D 线上 | `probe_eps11` | `m29sl=1 / epsinst=1 / p2sl=0 / y0p==y1p` |
+
+### 7.2 两个必须记住的「假信号」
+
+1. ★★ **判据要落在交付物（`report_<code>.json` 的 `charts`），不能落在 `data_v31`**。
+   `600456` `000731` `000830` 是从老版搬来的薄 data 文件（12—25 个键、没有 `resource`），
+   但它们的 report 里**早就有两张地图** —— 拿 data 当判据会假红（2026-10-21 第一版就踩了）。
+2. ★★ **`seed/report_<code>.json` 的结构是 `{report:{壳字段}, mods:[], charts:[]}`**，
+   壳字段在 `report["report"]` 里。直接 `report.get("verdict_html")` 会永远读空，
+   三格壳检查全部假红（同一轮踩的）。
+3. ★★ **「装饰符号 / `**`」两项读的是 seed 文件，不是库** ⇒ 库已干净但 seed 陈旧时**假红**
+   （2026-10-22 实测：25 份 `preflight --all` 报 `**`，`_norm_bold` 查库却是 0 —— 库早被
+   `_final_fix` 洗过，seed 停在旧版本）。判据：`_norm_bold.py <code>` 干跑说「需改 0」而
+   `preflight` 报红 ⇒ **就是 seed 旧了**，把库里那份回写 seed 即可（逐模块比对后只替换
+   文本相同的模块，`strip(html)` 必须相等才算安全）。
+4. ★ **`_norm_bold.py --go` 一次别塞超过 20 份**：每份要拉 31 个模块全文 + PATCH + 回读，
+   25 份会撞前台 120 s 超时被 SIGTERM（`rc=137`，**stdout 全丢**，看不出做到哪了）。
+   分两批跑，或看 `build/_bak_bold/` 的最新时间戳判断进度 —— 备份是 PATCH 前写的，
+   **有备份 ≠ 写成功**，必须回查库里 `*` 是否归零。
+
+### 7.3 写进日常动作
+
+- **开工前**：`preflight <code>` 先看一眼差什么（新报告一开工就会红一片，那是路线图，不是失败）。
+- **写完后**：`preflight <code>` 必须 0。
+- **上线后**：`preflight <code> --live` 必须 0。
+- **每批交付完**：`preflight --all` 必须全绿（47 份）。
+- **说「已完成」之前**：把判定行（`判定：✅ 可以交付`）贴出来。
+
+---
+
+## 修订类需求：先查台账，再动手（规则 #82）
+
+用户第二次、第三次就同一处提要求时，**默认「上一轮没做对」，不是「重开一场方案会」**。四步：
+
+1. 打开 `hard-rules.md` 开头的**「裁定台账」**，找到议题 → 拿到「终版条号」和「已废弃（勿复活）」列；
+2. **按终版执行**。如果用户这次的说法与现有终版**相反** ⇒ 那是新一轮口径，**以这次为准**，
+   并立刻改台账（新条号进「终版」，旧条号搬进「已废弃」）—— 没登记等于没做完；
+3. 连带检查**伴生项** + 跑该议题的验收口令（台账对应小节里写了「验证」口令）；
+4. 交付只给**一个结果**，不要把两个版本并排让用户挑（用户已明确不要反复选）。
+
+★ 最常见的误判：把「用户重复描述同一个问题」当成「来了个新需求」⇒ 又换一套做法，越改越远。
+★ 反例记牢：2026-10-20 「编辑器颜色」连改三轮，前两轮都在换实现方式（`select`→按钮、`execCommand`→换类），
+  真正的原因是**色规只写在页面作用域**；第三轮先查了「颜色到底存在哪儿」才一次到位。
+  ⇒ **反复改同一处时，先花 30 秒确认「事实是什么」（色彩存在 class？坐标谁算的？哪一层在覆盖？），
+  再动手** —— 这比再改一版省得多。
 
 ---
 

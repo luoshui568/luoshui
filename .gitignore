@@ -41,6 +41,7 @@ build/src/
 !build/_mk_*.py
 !build/_radius_probe.py
 !build/_chart_radius_probe.py
+!build/_acc_probe.py
 !build/_zeroaxis_probe.py
 !build/_srcfold_probe.py
 !build/_fill*.py
