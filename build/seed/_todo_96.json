@@ -1,0 +1,772 @@
+{
+ "todo": [
+  {
+   "code": "000519",
+   "name": "中兵红箭",
+   "sub_industry": "地面装备",
+   "region": "河南",
+   "mkt_cap": 20471000000.0,
+   "pe_ttm": 171.15
+  },
+  {
+   "code": "000553",
+   "name": "安道麦A",
+   "sub_industry": "农药",
+   "region": "湖北",
+   "mkt_cap": 12022000000.0,
+   "pe_ttm": -22.56
+  },
+  {
+   "code": "000655",
+   "name": "金岭矿业",
+   "sub_industry": "铁矿石",
+   "region": "山东",
+   "mkt_cap": 3977000000.0,
+   "pe_ttm": 18.54
+  },
+  {
+   "code": "000657",
+   "name": "中钨高新",
+   "sub_industry": "钨",
+   "region": "海南",
+   "mkt_cap": 99825000000.0,
+   "pe_ttm": 35.51
+  },
+  {
+   "code": "000707",
+   "name": "双环科技",
+   "sub_industry": "纯碱",
+   "region": "湖北",
+   "mkt_cap": 2631000000.0,
+   "pe_ttm": -14.85
+  },
+  {
+   "code": "000731",
+   "name": "四川美丰",
+   "sub_industry": "氮肥",
+   "region": "四川",
+   "mkt_cap": 4012000000.0,
+   "pe_ttm": -21.88
+  },
+  {
+   "code": "000758",
+   "name": "中色股份",
+   "sub_industry": "铅锌",
+   "region": "北京",
+   "mkt_cap": 10964000000.0,
+   "pe_ttm": 17.13
+  },
+  {
+   "code": "000762",
+   "name": "西藏矿业",
+   "sub_industry": "其他稀有小金属",
+   "region": "西藏",
+   "mkt_cap": 10052000000.0,
+   "pe_ttm": 222.58
+  },
+  {
+   "code": "000792",
+   "name": "盐湖股份",
+   "sub_industry": "钾肥",
+   "region": "青海",
+   "mkt_cap": 122447000000.0,
+   "pe_ttm": 10.16
+  },
+  {
+   "code": "000830",
+   "name": "鲁西化工",
+   "sub_industry": "化学新材料",
+   "region": "山东",
+   "mkt_cap": 21481000000.0,
+   "pe_ttm": 19.22
+  },
+  {
+   "code": "000831",
+   "name": "中国稀土",
+   "sub_industry": "稀土",
+   "region": "江西",
+   "mkt_cap": 52255000000.0,
+   "pe_ttm": 210.86
+  },
+  {
+   "code": "000833",
+   "name": "粤桂股份",
+   "sub_industry": "综合",
+   "region": "广西",
+   "mkt_cap": 15520000000.0,
+   "pe_ttm": 17.09
+  },
+  {
+   "code": "000859",
+   "name": "国风新材",
+   "sub_industry": "塑料制品",
+   "region": "安徽",
+   "mkt_cap": 7562000000.0,
+   "pe_ttm": -117.77
+  },
+  {
+   "code": "000920",
+   "name": "沃顿科技",
+   "sub_industry": "其他化学制品",
+   "region": "贵州",
+   "mkt_cap": 5208000000.0,
+   "pe_ttm": 22.76
+  },
+  {
+   "code": "000923",
+   "name": "河钢资源",
+   "sub_industry": "铁矿石",
+   "region": "河北",
+   "mkt_cap": 9797000000.0,
+   "pe_ttm": 55.65
+  },
+  {
+   "code": "000928",
+   "name": "中钢国际",
+   "sub_industry": "专业工程",
+   "region": "吉林",
+   "mkt_cap": 7718000000.0,
+   "pe_ttm": 16.81
+  },
+  {
+   "code": "000960",
+   "name": "锡业股份",
+   "sub_industry": "锡",
+   "region": "云南",
+   "mkt_cap": 42271000000.0,
+   "pe_ttm": 17.55
+  },
+  {
+   "code": "000962",
+   "name": "东方钽业",
+   "sub_industry": "其他稀有小金属",
+   "region": "宁夏",
+   "mkt_cap": 22651000000.0,
+   "pe_ttm": 96.06
+  },
+  {
+   "code": "000969",
+   "name": "安泰科技",
+   "sub_industry": "其他金属新材料",
+   "region": "北京",
+   "mkt_cap": 15758000000.0,
+   "pe_ttm": 37.41
+  },
+  {
+   "code": "000970",
+   "name": "中科三环",
+   "sub_industry": "磁性材料",
+   "region": "北京",
+   "mkt_cap": 13093000000.0,
+   "pe_ttm": 135.63
+  },
+  {
+   "code": "000973",
+   "name": "佛塑科技",
+   "sub_industry": "塑料制品",
+   "region": "广东",
+   "mkt_cap": 27975000000.0,
+   "pe_ttm": 29.14
+  },
+  {
+   "code": "002037",
+   "name": "保利联合",
+   "sub_industry": "民爆用品",
+   "region": "贵州",
+   "mkt_cap": 3198000000.0,
+   "pe_ttm": -3.41
+  },
+  {
+   "code": "002057",
+   "name": "中钢天源",
+   "sub_industry": "磁性材料",
+   "region": "安徽",
+   "mkt_cap": 6370000000.0,
+   "pe_ttm": 31.97
+  },
+  {
+   "code": "002092",
+   "name": "中泰化学",
+   "sub_industry": "氯碱",
+   "region": "新疆",
+   "mkt_cap": 10870000000.0,
+   "pe_ttm": -549.6
+  },
+  {
+   "code": "002096",
+   "name": "易普力",
+   "sub_industry": "民爆用品",
+   "region": "湖南",
+   "mkt_cap": 11350000000.0,
+   "pe_ttm": 15.95
+  },
+  {
+   "code": "002100",
+   "name": "天康生物",
+   "sub_industry": "饲料",
+   "region": "新疆",
+   "mkt_cap": 10471000000.0,
+   "pe_ttm": -18.4
+  },
+  {
+   "code": "002109",
+   "name": "ST兴化",
+   "sub_industry": "其他化学原料",
+   "region": "陕西",
+   "mkt_cap": 3484000000.0,
+   "pe_ttm": -9.94
+  },
+  {
+   "code": "002136",
+   "name": "安 纳 达",
+   "sub_industry": "其他化学制品",
+   "region": "安徽",
+   "mkt_cap": 2382000000.0,
+   "pe_ttm": -134.51
+  },
+  {
+   "code": "002149",
+   "name": "西部材料",
+   "sub_industry": "其他金属新材料",
+   "region": "陕西",
+   "mkt_cap": 14773000000.0,
+   "pe_ttm": 169.82
+  },
+  {
+   "code": "002155",
+   "name": "湖南黄金",
+   "sub_industry": "黄金",
+   "region": "湖南",
+   "mkt_cap": 33941000000.0,
+   "pe_ttm": 18.97
+  },
+  {
+   "code": "002182",
+   "name": "宝武镁业",
+   "sub_industry": "其他金属新材料",
+   "region": "江苏",
+   "mkt_cap": 10791000000.0,
+   "pe_ttm": -106.81
+  },
+  {
+   "code": "002226",
+   "name": "江南化工",
+   "sub_industry": "民爆用品",
+   "region": "安徽",
+   "mkt_cap": 13907000000.0,
+   "pe_ttm": 24.83
+  },
+  {
+   "code": "002237",
+   "name": "恒邦股份",
+   "sub_industry": "黄金",
+   "region": "山东",
+   "mkt_cap": 17045000000.0,
+   "pe_ttm": 17.15
+  },
+  {
+   "code": "002258",
+   "name": "利尔化学",
+   "sub_industry": "农药",
+   "region": "四川",
+   "mkt_cap": 11935000000.0,
+   "pe_ttm": 26.07
+  },
+  {
+   "code": "002312",
+   "name": "川发龙蟒",
+   "sub_industry": "磷化工",
+   "region": "四川",
+   "mkt_cap": 14649000000.0,
+   "pe_ttm": 36.52
+  },
+  {
+   "code": "002408",
+   "name": "齐翔腾达",
+   "sub_industry": "其他化学原料",
+   "region": "山东",
+   "mkt_cap": 14019000000.0,
+   "pe_ttm": -29.13
+  },
+  {
+   "code": "002683",
+   "name": "广东宏大",
+   "sub_industry": "民爆用品",
+   "region": "广东",
+   "mkt_cap": 22926000000.0,
+   "pe_ttm": 23.55
+  },
+  {
+   "code": "002716",
+   "name": "湖南白银",
+   "sub_industry": "其他稀有小金属",
+   "region": "湖南",
+   "mkt_cap": 22754000000.0,
+   "pe_ttm": 51.0
+  },
+  {
+   "code": "002827",
+   "name": "高争民爆",
+   "sub_industry": "民爆用品",
+   "region": "西藏",
+   "mkt_cap": 14797000000.0,
+   "pe_ttm": 96.5
+  },
+  {
+   "code": "003042",
+   "name": "中农联合",
+   "sub_industry": "农药",
+   "region": "山东",
+   "mkt_cap": 1905000000.0,
+   "pe_ttm": -10.46
+  },
+  {
+   "code": "300034",
+   "name": "钢研高纳",
+   "sub_industry": "金属制品",
+   "region": "北京",
+   "mkt_cap": 12194000000.0,
+   "pe_ttm": 96.38
+  },
+  {
+   "code": "300073",
+   "name": "当升科技",
+   "sub_industry": "电池材料",
+   "region": "北京",
+   "mkt_cap": 20068000000.0,
+   "pe_ttm": 23.85
+  },
+  {
+   "code": "300402",
+   "name": "宝色股份",
+   "sub_industry": "金属制品",
+   "region": "江苏",
+   "mkt_cap": 3484000000.0,
+   "pe_ttm": 69.26
+  },
+  {
+   "code": "300446",
+   "name": "航天智造",
+   "sub_industry": "汽车零部件",
+   "region": "河北",
+   "mkt_cap": 10052000000.0,
+   "pe_ttm": 13.72
+  },
+  {
+   "code": "301090",
+   "name": "华润材料",
+   "sub_industry": "聚氨酯",
+   "region": "江苏",
+   "mkt_cap": 10076000000.0,
+   "pe_ttm": 35.0
+  },
+  {
+   "code": "301217",
+   "name": "铜冠铜箔",
+   "sub_industry": "电子元件",
+   "region": "安徽",
+   "mkt_cap": 71677000000.0,
+   "pe_ttm": 295.48
+  },
+  {
+   "code": "301526",
+   "name": "国际复材",
+   "sub_industry": "玻纤",
+   "region": "重庆",
+   "mkt_cap": 82167000000.0,
+   "pe_ttm": 120.68
+  },
+  {
+   "code": "600063",
+   "name": "皖维高新",
+   "sub_industry": "维纶",
+   "region": "安徽",
+   "mkt_cap": 10490000000.0,
+   "pe_ttm": 21.35
+  },
+  {
+   "code": "600075",
+   "name": "新疆天业",
+   "sub_industry": "氯碱",
+   "region": "新疆",
+   "mkt_cap": 7361000000.0,
+   "pe_ttm": -280.12
+  },
+  {
+   "code": "600096",
+   "name": "云天化",
+   "sub_industry": "磷肥",
+   "region": "云南",
+   "mkt_cap": 49604000000.0,
+   "pe_ttm": 9.31
+  },
+  {
+   "code": "600111",
+   "name": "北方稀土",
+   "sub_industry": "稀土",
+   "region": "内蒙古",
+   "mkt_cap": 128624000000.0,
+   "pe_ttm": 38.13
+  },
+  {
+   "code": "600195",
+   "name": "中牧股份",
+   "sub_industry": "动物用药",
+   "region": "北京",
+   "mkt_cap": 6760000000.0,
+   "pe_ttm": 48.49
+  },
+  {
+   "code": "600206",
+   "name": "有研新材",
+   "sub_industry": "其他稀有小金属",
+   "region": "北京",
+   "mkt_cap": 33828000000.0,
+   "pe_ttm": 119.65
+  },
+  {
+   "code": "600230",
+   "name": "沧州大化",
+   "sub_industry": "聚氨酯",
+   "region": "河北",
+   "mkt_cap": 5059000000.0,
+   "pe_ttm": 46.75
+  },
+  {
+   "code": "600299",
+   "name": "安迪苏",
+   "sub_industry": "饲料",
+   "region": "北京",
+   "mkt_cap": 24885000000.0,
+   "pe_ttm": 18.86
+  },
+  {
+   "code": "600301",
+   "name": "华锡有色",
+   "sub_industry": "锡",
+   "region": "广西",
+   "mkt_cap": 29301000000.0,
+   "pe_ttm": 30.75
+  },
+  {
+   "code": "600328",
+   "name": "中盐化工",
+   "sub_industry": "无机盐",
+   "region": "内蒙古",
+   "mkt_cap": 8182000000.0,
+   "pe_ttm": -32.6
+  },
+  {
+   "code": "600378",
+   "name": "昊华科技",
+   "sub_industry": "其他化学制品",
+   "region": "四川",
+   "mkt_cap": 47562000000.0,
+   "pe_ttm": 27.96
+  },
+  {
+   "code": "600392",
+   "name": "盛和资源",
+   "sub_industry": "稀土",
+   "region": "四川",
+   "mkt_cap": 29202000000.0,
+   "pe_ttm": 21.65
+  },
+  {
+   "code": "600426",
+   "name": "华鲁恒升",
+   "sub_industry": "氮肥",
+   "region": "山东",
+   "mkt_cap": 53321000000.0,
+   "pe_ttm": 13.01
+  },
+  {
+   "code": "600433",
+   "name": "冠豪高新",
+   "sub_industry": "造纸",
+   "region": "广东",
+   "mkt_cap": 5496000000.0,
+   "pe_ttm": -166.51
+  },
+  {
+   "code": "600456",
+   "name": "宝钛股份",
+   "sub_industry": "其他稀有小金属",
+   "region": "陕西",
+   "mkt_cap": 11639000000.0,
+   "pe_ttm": 34.12
+  },
+  {
+   "code": "600459",
+   "name": "贵研铂业",
+   "sub_industry": "其他稀有小金属",
+   "region": "云南",
+   "mkt_cap": 13903000000.0,
+   "pe_ttm": 20.9
+  },
+  {
+   "code": "600500",
+   "name": "中化国际",
+   "sub_industry": "其他化学原料",
+   "region": "上海",
+   "mkt_cap": 16434000000.0,
+   "pe_ttm": -10.16
+  },
+  {
+   "code": "600549",
+   "name": "厦门钨业",
+   "sub_industry": "钨",
+   "region": "福建",
+   "mkt_cap": 58645000000.0,
+   "pe_ttm": 16.56
+  },
+  {
+   "code": "600618",
+   "name": "氯碱化工",
+   "sub_industry": "氯碱",
+   "region": "上海",
+   "mkt_cap": 10997000000.0,
+   "pe_ttm": 13.87
+  },
+  {
+   "code": "600688",
+   "name": "上海石化",
+   "sub_industry": "石油加工",
+   "region": "上海",
+   "mkt_cap": 29308000000.0,
+   "pe_ttm": -43.74
+  },
+  {
+   "code": "600714",
+   "name": "金瑞矿业",
+   "sub_industry": "无机盐",
+   "region": "青海",
+   "mkt_cap": 4475000000.0,
+   "pe_ttm": 402.33
+  },
+  {
+   "code": "600731",
+   "name": "湖南海利",
+   "sub_industry": "农药",
+   "region": "湖南",
+   "mkt_cap": 3223000000.0,
+   "pe_ttm": 18.0
+  },
+  {
+   "code": "600737",
+   "name": "中粮糖业",
+   "sub_industry": "农产品加工",
+   "region": "新疆",
+   "mkt_cap": 28639000000.0,
+   "pe_ttm": 25.69
+  },
+  {
+   "code": "600819",
+   "name": "耀皮玻璃",
+   "sub_industry": "玻璃",
+   "region": "上海",
+   "mkt_cap": 5148000000.0,
+   "pe_ttm": 61.85
+  },
+  {
+   "code": "600866",
+   "name": "星湖科技",
+   "sub_industry": "农产品加工",
+   "region": "广东",
+   "mkt_cap": 6829000000.0,
+   "pe_ttm": 32.01
+  },
+  {
+   "code": "600876",
+   "name": "凯盛新能",
+   "sub_industry": "玻璃",
+   "region": "河南",
+   "mkt_cap": 4642000000.0,
+   "pe_ttm": -3.56
+  },
+  {
+   "code": "600929",
+   "name": "雪天盐业",
+   "sub_industry": "无机盐",
+   "region": "湖南",
+   "mkt_cap": 8857000000.0,
+   "pe_ttm": 128.42
+  },
+  {
+   "code": "600961",
+   "name": "株冶集团",
+   "sub_industry": "铅锌",
+   "region": "湖南",
+   "mkt_cap": 21468000000.0,
+   "pe_ttm": 8.63
+  },
+  {
+   "code": "600963",
+   "name": "岳阳林纸",
+   "sub_industry": "造纸",
+   "region": "湖南",
+   "mkt_cap": 5888000000.0,
+   "pe_ttm": -15.2
+  },
+  {
+   "code": "601061",
+   "name": "中信金属",
+   "sub_industry": "贸易",
+   "region": "北京",
+   "mkt_cap": 49686000000.0,
+   "pe_ttm": 12.69
+  },
+  {
+   "code": "601065",
+   "name": "江盐集团",
+   "sub_industry": "纯碱",
+   "region": "江西",
+   "mkt_cap": 4242000000.0,
+   "pe_ttm": 28.85
+  },
+  {
+   "code": "601118",
+   "name": "海南橡胶",
+   "sub_industry": "种植业",
+   "region": "海南",
+   "mkt_cap": 27517000000.0,
+   "pe_ttm": -478.86
+  },
+  {
+   "code": "601121",
+   "name": "宝地矿业",
+   "sub_industry": "铁矿石",
+   "region": "新疆",
+   "mkt_cap": 6378000000.0,
+   "pe_ttm": 23.79
+  },
+  {
+   "code": "601568",
+   "name": "北元化工",
+   "sub_industry": "氯碱",
+   "region": "陕西",
+   "mkt_cap": 14221000000.0,
+   "pe_ttm": 331.14
+  },
+  {
+   "code": "601958",
+   "name": "金钼股份",
+   "sub_industry": "其他稀有小金属",
+   "region": "陕西",
+   "mkt_cap": 57724000000.0,
+   "pe_ttm": 14.95
+  },
+  {
+   "code": "603213",
+   "name": "镇洋发展",
+   "sub_industry": "氯碱",
+   "region": "浙江",
+   "mkt_cap": 6015000000.0,
+   "pe_ttm": 216.82
+  },
+  {
+   "code": "603227",
+   "name": "雪峰科技",
+   "sub_industry": "民爆用品",
+   "region": "新疆",
+   "mkt_cap": 7309000000.0,
+   "pe_ttm": 15.32
+  },
+  {
+   "code": "603698",
+   "name": "航天工程",
+   "sub_industry": "其他专用机械",
+   "region": "北京",
+   "mkt_cap": 10280000000.0,
+   "pe_ttm": 50.42
+  },
+  {
+   "code": "603970",
+   "name": "中农立华",
+   "sub_industry": "农药",
+   "region": "北京",
+   "mkt_cap": 2914000000.0,
+   "pe_ttm": 18.86
+  },
+  {
+   "code": "603977",
+   "name": "国泰集团",
+   "sub_industry": "民爆用品",
+   "region": "江西",
+   "mkt_cap": 6287000000.0,
+   "pe_ttm": 27.46
+  },
+  {
+   "code": "605006",
+   "name": "山东玻纤",
+   "sub_industry": "玻纤",
+   "region": "山东",
+   "mkt_cap": 8556000000.0,
+   "pe_ttm": 1210.49
+  },
+  {
+   "code": "688122",
+   "name": "西部超导",
+   "sub_industry": "其他金属新材料",
+   "region": "陕西",
+   "mkt_cap": 35991000000.0,
+   "pe_ttm": 56.38
+  },
+  {
+   "code": "688146",
+   "name": "中船特气",
+   "sub_industry": "化学新材料",
+   "region": "河北",
+   "mkt_cap": 81429000000.0,
+   "pe_ttm": 107.0
+  },
+  {
+   "code": "688295",
+   "name": "中复神鹰",
+   "sub_industry": "其他纤维",
+   "region": "江苏",
+   "mkt_cap": 30312000000.0,
+   "pe_ttm": 196.3
+  },
+  {
+   "code": "688456",
+   "name": "有研粉材",
+   "sub_industry": "其他金属新材料",
+   "region": "北京",
+   "mkt_cap": 5826000000.0,
+   "pe_ttm": 65.08
+  },
+  {
+   "code": "688563",
+   "name": "航材股份",
+   "sub_industry": "航天装备",
+   "region": "北京",
+   "mkt_cap": 24077000000.0,
+   "pe_ttm": 49.51
+  },
+  {
+   "code": "688707",
+   "name": "振华新材",
+   "sub_industry": "电池材料",
+   "region": "贵州",
+   "mkt_cap": 5215000000.0,
+   "pe_ttm": -13.4
+  },
+  {
+   "code": "688778",
+   "name": "厦钨新能",
+   "sub_industry": "电池材料",
+   "region": "福建",
+   "mkt_cap": 19178000000.0,
+   "pe_ttm": 21.05
+  },
+  {
+   "code": "688779",
+   "name": "五矿新能",
+   "sub_industry": "电池材料",
+   "region": "湖南",
+   "mkt_cap": 13138000000.0,
+   "pe_ttm": 18.51
+  }
+ ]
+}

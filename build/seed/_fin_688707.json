@@ -1,0 +1,169 @@
+{
+ "code": "688707",
+ "name": "振华新材",
+ "shares": 508740205.0,
+ "periods": {
+  "2026-06-30": {
+   "EndDate": "2026-06-30",
+   "InfoPublDate": "2026-08-22 00:00:00 +0800 CST",
+   "EPSTTM": "-0.7651",
+   "EPSTTM_RAW": "-0.7651",
+   "OperatingRevenue": "649710000.0",
+   "NPParentCompanyOwners": "-174270000.0",
+   "GrossIncomeRatio": "-6.9328"
+  },
+  "2026-03-31": {
+   "EndDate": "2026-03-31",
+   "InfoPublDate": "2026-04-25 00:00:00 +0800 CST",
+   "EPSTTM": "-0.8458",
+   "EPSTTM_RAW": "-0.8458",
+   "OperatingRevenue": "183010000.0",
+   "NPParentCompanyOwners": "-95610000.0",
+   "GrossIncomeRatio": "-20.4903"
+  },
+  "2025-12-31": {
+   "EndDate": "2025-12-31",
+   "InfoPublDate": "2026-04-25 00:00:00 +0800 CST",
+   "EPSTTM": "-0.8499",
+   "EPSTTM_RAW": "-0.8499",
+   "OperatingRevenue": "1428470000.0",
+   "NPParentCompanyOwners": "-432390000.0",
+   "GrossIncomeRatio": "-12.9156"
+  },
+  "2025-09-30": {
+   "EndDate": "2025-09-30",
+   "InfoPublDate": "2025-10-25 00:00:00 +0800 CST",
+   "EPSTTM": "-1.0404",
+   "EPSTTM_RAW": "-1.0404",
+   "OperatingRevenue": "1066740000.0",
+   "NPParentCompanyOwners": "-332870000.0",
+   "GrossIncomeRatio": "-15.1753"
+  },
+  "2025-06-30": {
+   "EndDate": "2025-06-30",
+   "InfoPublDate": "2025-08-16 00:00:00 +0800 CST",
+   "EPSTTM": "-1.0656",
+   "EPSTTM_RAW": "-1.0656",
+   "OperatingRevenue": "712810000.0",
+   "NPParentCompanyOwners": "-217430000.0",
+   "GrossIncomeRatio": "-14.6198"
+  },
+  "2025-03-31": {
+   "EndDate": "2025-03-31",
+   "InfoPublDate": "2025-04-26 00:00:00 +0800 CST",
+   "EPSTTM": "-0.9605",
+   "EPSTTM_RAW": "-0.9605",
+   "OperatingRevenue": "271650000.0",
+   "NPParentCompanyOwners": "-97690000.0",
+   "GrossIncomeRatio": "-22.2127"
+  },
+  "2024-12-31": {
+   "EndDate": "2024-12-31",
+   "InfoPublDate": "2025-04-26 00:00:00 +0800 CST",
+   "EPSTTM": "-1.0373",
+   "EPSTTM_RAW": "-1.0373",
+   "OperatingRevenue": "1961140000.0",
+   "NPParentCompanyOwners": "-527710000.0",
+   "GrossIncomeRatio": "-13.4293"
+  },
+  "2024-09-30": {
+   "EndDate": "2024-09-30",
+   "InfoPublDate": "2024-10-26 00:00:00 +0800 CST",
+   "EPSTTM": "-0.5232",
+   "EPSTTM_RAW": "-0.5232",
+   "OperatingRevenue": "1459330000.0",
+   "NPParentCompanyOwners": "-331260000.0",
+   "GrossIncomeRatio": "-11.8241"
+  },
+  "2024-06-30": {
+   "EndDate": "2024-06-30",
+   "InfoPublDate": "2024-08-24 00:00:00 +0800 CST",
+   "EPSTTM": "-0.1269",
+   "EPSTTM_RAW": "-0.1269",
+   "OperatingRevenue": "972320000.0",
+   "NPParentCompanyOwners": "-203020000.0",
+   "GrossIncomeRatio": "-10.3382"
+  },
+  "2024-03-31": {
+   "EndDate": "2024-03-31",
+   "InfoPublDate": "2024-04-20 00:00:00 +0800 CST",
+   "EPSTTM": "-0.2058",
+   "EPSTTM_RAW": "-0.2058",
+   "OperatingRevenue": "636340000.0",
+   "NPParentCompanyOwners": "-136760000.0",
+   "GrossIncomeRatio": "-14.0734"
+  },
+  "2023-12-31": {
+   "EndDate": "2023-12-31",
+   "InfoPublDate": "2024-04-20 00:00:00 +0800 CST",
+   "EPSTTM": "0.2318",
+   "EPSTTM_RAW": "0.2318",
+   "OperatingRevenue": "6875740000.0",
+   "NPParentCompanyOwners": "102680000.0",
+   "GrossIncomeRatio": "6.7745"
+  },
+  "2023-09-30": {
+   "EndDate": "2023-09-30",
+   "InfoPublDate": "2023-10-14 00:00:00 +0800 CST",
+   "EPSTTM": "0.6857",
+   "EPSTTM_RAW": "0.6857",
+   "OperatingRevenue": "5280980000.0",
+   "NPParentCompanyOwners": "37590000.0",
+   "GrossIncomeRatio": "6.06"
+  },
+  "2023-06-30": {
+   "EndDate": "2023-06-30",
+   "InfoPublDate": "2023-08-29 00:00:00 +0800 CST",
+   "EPSTTM": "1.2877",
+   "EPSTTM_RAW": "1.2877",
+   "OperatingRevenue": "3258130000.0",
+   "NPParentCompanyOwners": "-35790000.0",
+   "GrossIncomeRatio": "3.9553"
+  },
+  "2023-03-31": {
+   "EndDate": "2023-03-31",
+   "InfoPublDate": "2023-04-29 00:00:00 +0800 CST",
+   "EPSTTM": "2.2586",
+   "EPSTTM_RAW": "2.2586",
+   "OperatingRevenue": "2006160000.0",
+   "NPParentCompanyOwners": "70640000.0",
+   "GrossIncomeRatio": "9.9624"
+  },
+  "2022-12-31": {
+   "EndDate": "2022-12-31",
+   "InfoPublDate": "2023-04-28 00:00:00 +0800 CST",
+   "EPSTTM": "2.8722",
+   "EPSTTM_RAW": "2.8722",
+   "OperatingRevenue": "13935590000.0",
+   "NPParentCompanyOwners": "1272210000.0",
+   "GrossIncomeRatio": "13.6834"
+  },
+  "2022-09-30": {
+   "EndDate": "2022-09-30",
+   "InfoPublDate": "2022-10-31 00:00:00 +0800 CST",
+   "EPSTTM": "2.6147",
+   "EPSTTM_RAW": "2.6147",
+   "OperatingRevenue": "9904060000.0",
+   "NPParentCompanyOwners": "1006100000.0",
+   "GrossIncomeRatio": "15.2079"
+  },
+  "2022-06-30": {
+   "EndDate": "2022-06-30",
+   "InfoPublDate": "2022-08-27 00:00:00 +0800 CST",
+   "EPSTTM": "2.0942",
+   "EPSTTM_RAW": "2.0942",
+   "OperatingRevenue": "5440180000.0",
+   "NPParentCompanyOwners": "666060000.0",
+   "GrossIncomeRatio": "18.6871"
+  },
+  "2022-03-31": {
+   "EndDate": "2022-03-31",
+   "InfoPublDate": "2022-04-25 00:00:00 +0800 CST",
+   "EPSTTM": "1.531",
+   "EPSTTM_RAW": "1.531",
+   "OperatingRevenue": "2579080000.0",
+   "NPParentCompanyOwners": "342440000.0",
+   "GrossIncomeRatio": "19.046"
+  }
+ }
+}
