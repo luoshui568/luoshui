@@ -361,7 +361,15 @@ def auto_tiers(values, palette=None):
 
 
 def _fmt_thousand(v):
-    return "{:,}".format(int(round(float(v))))
+    """标签上的数字：整数走千分位，**带小数的保留小数**。
+
+    ★ 2026-12-07：原来是 `int(round(float(v)))` ⇒ 钾盐储量 7.5 / 2.2 / 1.5 亿吨
+      被印成 8 / 2 / 2，图上数字和表格对不上（000792 实踩）。整数仍然不带 `.0`。
+    """
+    f = float(v)
+    if abs(f - round(f)) < 1e-9:
+        return "{:,}".format(int(round(f)))
+    return "{:,.2f}".format(f).rstrip('0').rstrip('.')
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -390,8 +398,8 @@ class MapKit(object):
     tooltip_unit    单位后缀（如「万吨」）
     tooltip_total   占比前缀文案（如「占全国」/「占全球」），小数位 total_dec
     zoom_max        最大放大倍数
-    layout_center   None（世界图：铺满容器）／["50%", "42%"]（中国图：含九段线，须上移）
-    layout_size     None（世界图）／"118%"（中国图）
+    layout_center   None（世界图：走四边 = 6）／["50%", "50%"]（中国图：等比 + 完整显示）
+    layout_size     None（世界图）／"98%"（中国图：四边各留 4~5px，≥100% 就会裁掉北部）
     show_all_labels 是否给所有有值区域都打标签（False 则按 no_label 集合关掉）
     label_rich      可整体替换 rich 样式表
     """
@@ -452,11 +460,20 @@ class MapKit(object):
         # 中国图专有：无数据时的短名（壳里那句「暂无××数据」用得着长名会太啰嗦）
         self.tooltip_short = ""
         self.zoom_max = 14 if mode == "world" else 12
-        # ★★★ 世界图 = None（走「铺满容器」）／中国图 = 母本那两组固定值。
-        #   世界底图是 2:1 宽图，给 layoutSize 反而会被缩到短边尺寸、四周大片留白；
-        #   母本 600456 的世界图 opt 里**根本没有**这两个键，视觉上是铺满的。
-        self.layout_center = None if mode == "world" else ["50%", "42%"]
-        self.layout_size = None if mode == "world" else "118%"
+        # ★★★ 2026-12-07 第 35 轮（用户「把这个地图居中一下」→「让它默认这样全部显示」）：
+        #   **中国图保留 layoutCenter/layoutSize（唯一能保长宽比的写法），值改成
+        #   ["50%","50%"] + "98%"；世界图仍不给这两键。**
+        #   为什么必须留：
+        #   ① 只写 left/right/top/bottom 时，ECharts 的 geo 会把底图**拉伸铺满**矩形：
+        #      实测容器 942×446，只给四边后 viewRect 直接等于 0..942 × 0..446 ——
+        #      底图 bbox 本身长宽比 0.92 被拉到 2.11，中国被横向拉扁。
+        #      `layoutSize` 才是「等比缩放后放进方框」那条路（★ 它不能与四边共存）。
+        #   ② 旧值 118% 是相对**容器短边**算的 ⇒ 方框 554 > 槽高 446，**北部被裁 76px**
+        #      （实测旧 viewRect y=-76；手机 404 宽时左右各裁 16px）——
+        #      用户截图里黑龙江北端被切平、看着「没显示全」就是这个。98% 时四边都留 4~5px。
+        #   ★ 存量 98 张中国图已批量改库（`build/_fix_mapcenter.py`）。
+        self.layout_center = None if mode == "world" else ["50%", "50%"]
+        self.layout_size = None if mode == "world" else "98%"
         self.pos = dict(self.DEFAULT_POS.get(mode, {}))
         self.small = set(self.DEFAULT_SMALL.get(mode, ()))
         self.no_label = set(self.DEFAULT_NOLABEL.get(mode, ()))
@@ -584,19 +601,13 @@ class MapKit(object):
             "series": [dict(
                 [("type", "map"), ("map", self.map_name), ("roam", True),
                  ("scaleLimit", {"min": 1, "max": self.zoom_max})]
-                # ★★★ 世界图**不要**给 layoutCenter/layoutSize，中国图**必须**给。
-                #   为什么：底图形状不同，ECharts 的 layoutSize 是相对「容器短边」算的 ——
-                #   世界底图是 2:1 的宽图，一旦给 layoutSize 就会被缩到短边尺寸、
-                #   四周留一大片白（实测：1010×470 的槽里只画出约 520px 宽的地图，
-                #   而母本 600456 的同一张图是**铺满**的，它的 opt 里根本没有这两个键）。
-                #   中国底图（含九段线）包围盒偏方，反而必须用 layoutCenter ["50%","42%"]
-                #   + layoutSize "118%" 才不浪费下半部留白 —— 这两组值与母本逐字一致。
+                # ★★★ 中国图走 layoutCenter/layoutSize（等比 + 完整显示），**且不再给四边** ——
+                #   两套键同时存在就是「偏左 + 裁北」的病根。世界图仍走四边 = 6
+                #   （2:1 底图与 2:1 的槽比例接近，拉伸可忽略）。
                 + ([("layoutCenter", self.layout_center), ("layoutSize", self.layout_size)]
-                   if self.layout_center else [])
-                + [("left", 6 if self.mode == "world" else 0),
-                   ("right", 6 if self.mode == "world" else 0),
-                   ("top", 6 if self.mode == "world" else 0),
-                   ("bottom", 6 if self.mode == "world" else 0),
+                   if self.layout_center else
+                   [("left", 6), ("right", 6), ("top", 6), ("bottom", 6)])
+                + [
                    # ★★★ 绝不能加 geoIndex：一旦指向 geo，区域填充权交给 geo，
                    #     data[].areaColor 被整体忽略（全图变灰，坑1）。
                    ("itemStyle", {"areaColor": self.nodata_fill,
@@ -644,6 +655,26 @@ class MapKit(object):
         # 坑2 补充：roam 必须在 series 上（不是 geo 上）
         if not s[0].get("roam"):
             errs.append("坑2：series.roam 未开 ⇒ 地图不能缩放")
+
+        # 坑6（2026-12-07 第 35 轮）：布局键二选一，**绝不能与四边共存**
+        #   中国图：layoutCenter/layoutSize（等比 + 完整显示），无 left/right/top/bottom；
+        #   世界图：四边 = 6，无 layoutCenter/layoutSize。
+        #   ★ 共存 = 两套布局打架 ⇒ 偏左 + 裁北（第 35 轮之前的病）。
+        #   ★ 只给四边 = 拉伸铺满（bbox 长宽比 0.92 被拉成 2.11，中国变扁）。
+        has_lc = "layoutCenter" in s[0] or "layoutSize" in s[0]
+        has_side = any(k in s[0] for k in ("left", "right", "top", "bottom"))
+        if has_lc and has_side:
+            errs.append("坑6：layoutCenter/layoutSize 与 left/right/top/bottom 同时存在"
+                        " ⇒ 布局打架（偏左 + 北部被裁）")
+        if self.mode == "china" and not has_lc:
+            errs.append("坑6：中国图缺 layoutCenter/layoutSize ⇒ 底图会被拉伸铺满（长宽比失真）")
+        if self.mode == "china":
+            if list(s[0].get("layoutCenter") or []) != ["50%", "50%"]:
+                errs.append("坑6：中国图 layoutCenter 必须是 ['50%','50%']（完整显示 + 居中）")
+            if s[0].get("layoutSize") != "98%":
+                errs.append("坑6：中国图 layoutSize 必须是 '98%'（>100% 会裁掉北部 76px，实测）")
+        if self.mode == "world" and has_lc:
+            errs.append("坑6：世界图不该给 layoutCenter/layoutSize（会给缩到短边、四周留白）")
 
         # 标签必须内联在 data 项上（这是坑2 的正解）
         n_inline = sum(1 for d in s[0]["data"] if d.get("label"))

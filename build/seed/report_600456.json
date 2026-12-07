@@ -29345,7 +29345,6 @@
      {
       "z": 3,
       "map": "china",
-      "top": 0,
       "data": [
        {
         "name": "四川",
@@ -30088,14 +30087,11 @@
         }
        }
       ],
-      "left": 0,
       "roam": true,
       "type": "map",
       "label": {
        "show": false
       },
-      "right": 0,
-      "bottom": 0,
       "select": {
        "disabled": true
       },
@@ -30116,7 +30112,7 @@
        "borderColor": "#ffffff",
        "borderWidth": 0.7
       },
-      "layoutSize": "118%",
+      "layoutSize": "98%",
       "scaleLimit": {
        "max": 12,
        "min": 1
@@ -30126,7 +30122,7 @@
       },
       "layoutCenter": [
        "50%",
-       "42%"
+       "50%"
       ]
      }
     ],
