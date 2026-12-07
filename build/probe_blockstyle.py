@@ -75,7 +75,7 @@ EXP_RADIUS = '0px'          # ★ 2026-12-07 全站直角：表格容器 12px �
 EXP_ROW1_BG = 'rgb(255, 255, 255)'           # 奇数行纯白
 EXP_ROW2_BG = 'rgb(249, 248, 244)'           # 偶数行暖白 #f9f8f4（第 25 轮恢复斑马纹）
 EXP_FIRSTCOL_SHADOW_RGB = '249, 248, 244'    # 首列左侧 3px 米色突出条 #f9f8f4（第 25 轮）
-EXP_TH_FS = '14.8px'                         # 表头字号（第 25 轮 11.4 → 13.2 → 14.8）
+EXP_TH_FS = '16.8px'                         # 表头字号（25 轮 11.4→13.2→14.8，27 轮 +2 → 16.8）
 EXP_TH_FW = '700'                            # 表头字重（第 25 轮 600 → 700）
 EXP_FIRSTCOL_FW = '700'
 # 斑马纹色阶差上限（实测 rgb 通道差 16 + 两档 alpha 不同；设 14 会误报）
@@ -377,7 +377,7 @@ def check_table(d):
     if d.get('td_fw') != EXP_FIRSTCOL_FW:
         red.append('首列字重=%s（期望 %s）' % (d.get('td_fw'), EXP_FIRSTCOL_FW))
     if d.get('th_fs') != EXP_TH_FS:
-        red.append('表头字号=%s（期望 %s：第 25 轮「标题行字体加大」）' % (d.get('th_fs'), EXP_TH_FS))
+        red.append('表头字号=%s（期望 %s：第 27 轮「再大 2 个单位」）' % (d.get('th_fs'), EXP_TH_FS))
     if d.get('th_fw') != EXP_TH_FW:
         red.append('表头字重=%s（期望 %s：第 25 轮「标题行字体加粗」）' % (d.get('th_fw'), EXP_TH_FW))
     # --- 斑马纹：奇数行极淡蓝 <-> 偶数行纯白，色阶差 0 < d <= 8 ---

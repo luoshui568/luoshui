@@ -180,8 +180,10 @@
     box-shadow:none !important;
     color:#faf9f5 !important;
     font-family:"Alibaba PuHuiTi","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif !important;
-    /* 2026-12-07 第 25 轮：用户令「表格的标题行字体加大加粗」 11.4/600 → 13.2/700 */
-    font-weight:700 !important;font-size:14.8px !important;letter-spacing:.04em;
+    /* 2026-12-07 第 25 轮：用户令「表格的标题行字体加大加粗」 11.4/600 → 13.2/700
+       第 26 轮 → 14.8；第 27 轮用户令「再大 2 个单位」 → 16.8（比表体 13.6 大 3.2，整两档）
+       ★ 表头 nowrap + 大字号最吃宽度：改完必须逐表探针查横向溢出，宽表要给列宽让位。 */
+    font-weight:700 !important;font-size:16.8px !important;letter-spacing:.02em;
     padding:14px 16px 12px !important;text-align:left;
     border:none !important;
     border-bottom:2px solid #bd152b !important;
@@ -280,11 +282,14 @@
   .card table tbody tr:hover > td:first-child{
     background:rgba(192,57,43,.045) !important;
     background-image:none !important;
-    /* 第 25 轮：hover 底色保持原样，色条不再跳成深红（否则鼠标一过就闪一条红线） */
-    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
+    /* 第 27 轮：用户令「鼠标悬浮表格时左边的突出线条变成红色」
+       —— 常态是纸色条（几乎隐形），一悬浮才点亮成表线同款深红 #bd152b。
+       ★ 特异度 (0,3,4) 与上面 `nth-child(even)>td:first-child` 相同，靠**源码在后**取胜，
+         别把这条挪到偶数行规则之前。 */
+    box-shadow:inset 3px 0 0 0 #bd152b !important;
   }
   .card table tbody tr:last-child:hover > td:first-child{
-    box-shadow:inset 3px 0 0 0 #f9f8f4 !important;
+    box-shadow:inset 3px 0 0 0 #bd152b !important;
   }
   /* 数字列：等宽数字（is-num 由渲染层脚本按「整格都是数字/百分比/单位」打标，
      见 script id=rpt-blockscript；打标失败也不影响可读性）。
