@@ -546,6 +546,59 @@ python build/_chart_radius_probe.py <html>  # 图表层：系列级 + 逐项 + S
 ⚠️ 以后新写模块：**不要写 `border-radius`、不要写 `rx`**，写了也会被兜底压平，不如一开始就不写。
 
 
+### 1.8 ★ 来源脚注默认收起（2026-12-07，线上 md5 `5fa0e0d4`）
+
+用户令：「帮我把所有的来源全部收起来，默认收起，点击可以展开显示」。
+
+**改在渲染层，不改库**：`<p class="src"><b>来源：</b>…</p>` 是**库里的正文**（000792 共 38 段），
+逐份去改等于把历史报告全重写一遍；`btFoldSrc()` 在 `render()` 里 `renderMods()` **之后**跑一遍，
+现存 11 份 + 以后新做的每一份都自动生效。
+
+```js
+/* 折成两段：开关 + 正文 */
+p.innerHTML = '<span class="src-t">来源</span><span class="src-b">：正文…</span>';
+p.setAttribute('data-fold', '1');      /* 已折标记（幂等，重复调用不套娃） */
+p.setAttribute('data-open', '0');      /* 默认收起 */
+p.setAttribute('role', 'button');
+p.setAttribute('tabindex', '0');
+p.setAttribute('aria-expanded', 'false');
+```
+
+| 态 | 显示 | 样式 |
+|---|---|---|
+| 收起（默认） | `▸ 来源` | `.src-t` 朱砂 `#8b1a1a` + 1px 虚线底边；`::before` 三角 `▸` |
+| hover | `▸ 来源` 变亮红 | 三角转金、下划线加深 |
+| 展开 | `▾ 来源：iFinD 年度财务报表（合并口径，单位：亿元）。` | 三角翻成 `▾`，`.src-b` 由 `display:none` → `inline` |
+
+**只折「来源」类 —— 这是最容易做错的一处**
+
+`p.src` 不只放来源，**口径说明、权益乘数公式、评分说明、填写说明、免责声明都用它**。
+一律折掉等于把口径和免责声明藏起来，读者再也找不到。判据只用开头三个字：
+
+```js
+var pre = /^\s*(?:<b[^>]*>\s*)?((?:数据|资料|图表)?来源)\s*[：:]\s*(?:<\/b>)?/.exec(html);
+if(!pre) continue;          /* 不是「来源」类 ⇒ 原样留着 */
+```
+
+实测 000792：38 个 `p.src` → **折 30 / 留 8**（口径 ×5、权益乘数、评分说明、免责声明）。
+
+★★ **折叠只改 `display`，正文一个字不删**：DOM 里仍在，复制、检索、`Ctrl+F`、打印都还在。
+打印另加一条，别让 PDF 丢来源：
+
+```css
+@media print{
+  .src[data-fold="1"] .src-b{display:inline !important;}
+  .src[data-fold="1"] .src-t::before{content:none !important;}
+}
+```
+
+★ 方角：`.src-t` 不写 `border-radius`（全站直角，§1.7 / #101）；
+★ 不给 `p` 加 `title` —— 会弹浏览器原生黑底提示条（2026-10-20 目录条目踩过，#86）。
+
+**验收**：`python build/_srcfold_probe.py _work/ax1.html 000792`（八项）
+① 有来源被折 ② 默认展开数 = 0 ③ 每个都折对且 computed `display:none`
+④ 正文仍在（`kept == folded`）⑤ 非来源类误折 = 0 ⑥ 点击展开 ⑦ 再点收回 ⑧ `aria-expanded` 同步
+
 ---
 
 ## 2. 样式注入顺序（改 CSS 前必须知道）

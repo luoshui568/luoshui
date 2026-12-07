@@ -110,6 +110,29 @@
   .muted{color:var(--sub);font-size:13px;}
   .src{color:var(--sub);font-size:12px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
   .src b{color:#46464b;}
+  /* ★ 来源脚注默认收起（2026-12-07 用户令「所有的来源全部收起来，默认收起，点击可以展开」）
+     折叠只改 display，正文仍在 DOM 里（复制 / 打印 / 检索都还在）。
+     ⚠️ 方角：不加任何 border-radius（全站直角，规则 #101）。 */
+  .src[data-fold="1"]{cursor:pointer;-webkit-user-select:none;user-select:none;}
+  .src[data-fold="1"] .src-t{
+    display:inline-block;color:#8b1a1a;font-weight:700;padding:0 1px;
+    border-bottom:1px dashed rgba(139,26,26,.42);
+    transition:color .18s ease,border-bottom-color .18s ease;
+  }
+  .src[data-fold="1"] .src-t::before{
+    content:'▸';display:inline-block;width:9px;margin-right:4px;
+    font-size:10px;line-height:1;vertical-align:1px;color:#a08a5a;
+    transition:color .18s ease;
+  }
+  .src[data-fold="1"][data-open="1"] .src-t::before{content:'▾';color:#b08a1f;}
+  .src[data-fold="1"]:hover .src-t{color:#c0392b;border-bottom-color:rgba(192,57,43,.72);}
+  .src[data-fold="1"] .src-b{display:none;}
+  .src[data-fold="1"][data-open="1"] .src-b{display:inline;}
+  .src[data-fold="1"] .src-b b{color:#46464b;}
+  @media print{
+    .src[data-fold="1"] .src-b{display:inline !important;}
+    .src[data-fold="1"] .src-t::before{content:none !important;}
+  }
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}

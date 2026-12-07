@@ -715,6 +715,7 @@ function render(){
   document.title = (St.rep && (St.rep.name || St.rep.code) ? (St.rep.name || St.rep.code) + ' · ' : '') + '深度研究报告';
   renderBar(); renderHero(); renderVerdict(); renderKpis(); renderToc(); renderMods(); renderFoot();
   sqSvg();               /* 内联 SVG（股权结构图等）的 rx 圆角压平 —— CSS 管不到 */
+  btFoldSrc();           /* 来源脚注：默认收起，点一下展开（2026-12-07） */
   renderNotes();
   foldLongTables();      /* 长表格先折到 10 行，再量图表高度 */
   /* 等布局稳定后再初始化图表，否则 echarts 取到的容器宽高是 0 */
@@ -742,6 +743,46 @@ function sqSvg(){
     el.setAttribute('rx', '0');
     el.setAttribute('ry', '0');
   }
+}
+
+/* ----------------------------------------------------------------
+   来源脚注默认收起（2026-12-07 用户令）
+   「帮我把所有的来源全部收起来，默认收起，点击可以展开显示」
+
+   ★ 为什么在渲染后改 DOM、而不是改库里的 html：`<p class="src"><b>来源：</b>…</p>`
+     是**库里的正文**（35 段），逐份去改等于把历史报告全重写一遍；
+     放渲染层 ⇒ 现存 11 份 + 以后新做的每一份自动生效。
+   ★ 只折「来源」类：`评分说明：` / `填写说明：` 也是 p.src，但那是解释性文字，
+     折起来等于把评分口径藏了，不折（正则只认 来源 / 数据来源 / 资料来源 / 图表来源）。
+   ★ 折叠只改 `display`，**正文一个字节不删**：SEO / 复制 / 打印都还在
+     （打印时由 @media print 强制展开）。
+   ★ 幂等：已折过的（data-fold=1）跳过，重复调用不会套娃。
+   ---------------------------------------------------------------- */
+function btFoldSrc(root){
+  var ps = (root || document).querySelectorAll('p.src');
+  for(var i = 0; i < ps.length; i++){
+    var p = ps[i];
+    if(p.getAttribute('data-fold')) continue;
+    var html = p.innerHTML || '';
+    var pre = /^\s*(?:<b[^>]*>\s*)?((?:数据|资料|图表)?来源)\s*[：:]\s*(?:<\/b>)?/.exec(html);
+    if(!pre) continue;                       /* 不是「来源」类，原样留着 */
+    p.setAttribute('data-fold', '1');
+    p.setAttribute('data-open', '0');
+    p.setAttribute('role', 'button');
+    p.setAttribute('tabindex', '0');
+    p.setAttribute('aria-expanded', 'false');
+    p.innerHTML = '<span class="src-t">' + pre[1] + '</span>'
+                + '<span class="src-b">：' + html.slice(pre[0].length) + '</span>';
+    p.addEventListener('click', function(){ btSrcToggle(this); });
+    p.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); btSrcToggle(this); }
+    });
+  }
+}
+function btSrcToggle(p){
+  var open = p.getAttribute('data-open') === '1';
+  p.setAttribute('data-open', open ? '0' : '1');
+  p.setAttribute('aria-expanded', open ? 'false' : 'true');
 }
 
 function renderBar(){
@@ -2618,16 +2659,18 @@ function btAxis(ax, color, isX){
      各的 niceExtent —— 左轴 0~350 从画布底边起，右轴为了装下 -5.7 把范围铺成
      -10~25，0 刻度被抬到轴高 28.6% 处。同一年的红柱站在底边、金柱悬在半空，
      负值金柱还探到红柱基线下面去，读图的人找不到共同基准线。
-   ★ 做法：读回 ECharts 自己算好的 extent / interval，然后**网格搜索**一对「刻度格子」，
-     让两根轴的 0 刻度落在同一水平线上，同时**所有刻度线都是刻度的整数倍**
+   ★ 做法：读回 ECharts 自己算好的 extent / interval，求一对「刻度格子」，
+     让两根轴的 0 刻度落在同一水平线上，同时**所有刻度线都是步长的整数倍**
      （否则 min 钉成 -140、步长却还是 50，标签会变成 -140/-90/-40/10 这种怪数列）。
-     搜索变量：公共的 0 刻度占比 zf = p/q，每根轴保留/加倍/减半自己的原步长 s，
-     轴范围取 lo = -(p·t)·s、hi = (q-p)·t·s。
-     代价函数 = 各轴「量程偏离自然值」的加权和 + 换步长罚 + 刻度过密罚；
-     负数轴是基准轴（偏离权重 ×1.6，尽量别动它），没负数的轴负责下探。
-     600392/002408 实算：右轴 -10~25（步长 5）⇒ 取 zf=3/10 ⇒ 左轴 -150~350（步长 50）✓
-   ★ 只在「有柱的轴」上下探：柱靠 0 基线读图，折线不靠。所以现金流量图里
-     资产负债率（%）那根线轴不会被硬拖成 -140%（语义上是错的），整图保持原样。
+     公共的 0 刻度占比 zf = p/q（q ≤ 10）；每根轴步长 s 由
+       s ≥ dmax/n 且 s ≥ |dmin|/m（m = p，n = q − p）解析求出，再向上取「好看步长」；
+     轴范围取 lo = -m·s、hi = n·s。
+     ★ 2026-12-07 重写：旧版把 s 钉死在「原 interval ×{1,2,0.5}」，在
+       「一轴全正 + 另一轴巨亏」的组合上一个可行解都搜不出来 ⇒ 直接放弃、0 轴继续错位
+       （000792 chartResDist 就是这张：左 0~350 / 右 −500~200）。现在改成解析解。
+   ★ 一律对齐，不再看「要下探的轴有没有柱」：柱靠 0 基线读图，线不靠 ——
+     但两轴基准线错开时，同一张图里上下两组柱子会读出两种「0」，比多留一块白更误导。
+     真拉得太狠（>3.6 倍自然高度）才放弃，免得整图被压成一条线。
    ★ 下探出来的负刻度**不显示数字**：营收 / 现金流这些量本身没有负值，
      那片留白只是为对齐让位，写上 -150 反而误导（原件若自带 axisLabel.formatter，
      包一层保留它，只吞掉 <0 的数字）。
@@ -2647,6 +2690,17 @@ function btHideNeg(ax){
     if(typeof f === 'string') return f.replace('{value}', v);
     return '' + v;
   };
+}
+
+/* 步长取整到「好看的数」：1 / 1.2 / 1.4 / 1.5 / 1.6 / 1.8 / 2 / 2.5 / 3 / 3.5 / 4 / 5 / 6 / 8 × 10^k
+   （0.5 与 2.5 之间必须留 1.4/1.5/1.6/1.8 这几档：000792 的营收轴要 153.7，
+     只给到 1.5/2 的话会被抬成 200，整张图白白高 25%） */
+function btNiceUp(x){
+  if(!(x > 0)) return 0;
+  var e = Math.pow(10, Math.floor(Math.log(x) / Math.LN10));
+  var m = x / e, set = [1, 1.2, 1.4, 1.5, 1.6, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10];
+  for(var i = 0; i < set.length; i++){ if(m <= set[i] + 1e-9) return set[i] * e; }
+  return 10 * e;
 }
 
 function btAlignZero(inst, opt){
@@ -2692,42 +2746,46 @@ function btAlignZero(inst, opt){
     var f = (0 - ax[i].lo) / ax[i].span;
     if(f > zf0){ zf0 = f; pivot = i; }
   }
-  if(!(zf0 > 0.0001)) return;                            /* 两轴 0 天然都在底边 */
-  for(i = 0; i < ax.length; i++){
-    if(!ax[i].neg && !ax[i].bar) return;   /* 要下探的轴没柱 ⇒ 硬对齐反而更丑，不做 */
-  }
+  if(!(zf0 > 0.0001)) return;            /* 两轴 0 天然都在底边，没得对齐 */
 
-  /* ---- 网格搜索：zf = p/q，各轴步长 s ∈ {原值, 2×, 0.5×}，t 为公共缩放 ---- */
+  /* ---- 解析求解（2026-12-07 重写，替掉原来的网格搜索）----
+     ★ 旧版的病：每根轴的步长被钉死在「原 interval × {1, 2, 0.5}」三选一。
+       在「一轴全正 + 另一轴巨亏」的组合上，这个候选集**一个可行解都没有** ——
+       000792 chartResDist：左轴 0~350（步长 50）、右轴 −500~200（步长 100），
+       要让左轴装下 307.48 就得 s ≥ 154，而可选只有 50 / 100 / 25，
+       于是全灭 ⇒ cost 超阈值 ⇒ 原样返回 ⇒ 0 轴继续错位（用户截图那张）。
+     ★ 现在：zf = p/q 定死后，每根轴的最小步长有解析解
+          s ≥ dmax / n     且     s ≥ |dmin| / m        （m = p，n = q − p）
+       把 s 向上取到「好看步长」，各轴范围取 lo = −m·s、hi = n·s
+       ⇒ 两轴 0 刻度必然同高，且每个标签都是 s 的整数倍（不会出现 −140/−90/−40 那种怪数列）。
+     ★ 挑选准则：**相对膨胀最小** —— 各轴 span/自然span 之和最小。
+       ⚠️ 不能直接比「绝对总高度」：两根轴单位不同（每股股利 0~0.02 元 vs 分红总额
+       −18~3 亿元），把 0.15 和 21 相加毫无意义，会选出「把小轴压成一条线」的方案
+       （chartDividend 实测被压到只剩顶部 13%）。
+     ★ 不再要求「必须继承原步长」：宁可换步长，也不要两轴各画各的基准线。 */
   var best = null;
-  for(var q = 2; q <= 12; q++){
+  for(var q = 2; q <= 10; q++){
     for(var p = 1; p < q; p++){
       if(btGcd(p, q) !== 1) continue;
-      for(var t = 1; q * t <= 12; t++){
-        var plan = [], cost = 0, ok = true, m = p * t, n = (q - p) * t;
-        for(i = 0; i < ax.length; i++){
-          var g = ax[i], pick = null;
-          for(var si = 0; si < 3; si++){
-            var s = g.s * (si === 0 ? 1 : (si === 1 ? 2 : 0.5));
-            var lo = -m * s, hi = n * s;
-            if(hi < g.dmax - 1e-9) continue;                    /* 装不下最大值 */
-            if(lo > g.dmin + 1e-9) continue;                    /* 装不下最小值 */
-            if(hi - lo > g.span * 3.2) continue;                /* 拉得太狠 */
-            var c = (Math.abs(lo - g.lo) + Math.abs(hi - g.hi)) / g.span
-                  + (si === 0 ? 0 : (si === 1 ? .25 : .3))
-                  + (q * t > 9 ? (q * t - 9) * .07 : 0);
-            if(g.neg) c *= 1.6;                                 /* 基准轴尽量别动 */
-            if(!pick || c < pick.c) pick = {c:c, s:s, lo:lo, hi:hi};
-          }
-          if(!pick){ ok = false; break; }
-          plan.push(pick);
-          cost += pick.c;
-        }
-        if(!ok) continue;
-        if(!best || cost < best.cost - 1e-9) best = {cost:cost, plan:plan};
+      var m = p, n = q - p, plan = [], sum = 0, worst = 0, ok = true;
+      for(i = 0; i < ax.length; i++){
+        var g = ax[i];
+        var s = btNiceUp(Math.max(g.dmax / n, -g.dmin / m) * 1.000001);
+        if(!(s > 0)){ ok = false; break; }
+        var lo = -m * s, hi = n * s;
+        if(hi < g.dmax - 1e-9 || lo > g.dmin + 1e-9){ ok = false; break; }  /* 装不下 */
+        var rel = (m + n) * s / g.span;                 /* 相对自然量程膨胀几倍 */
+        if(rel > 3.2){ ok = false; break; }             /* 单轴膨胀超 3.2 倍 ⇒ 这张图不适合硬对齐 */
+        if(rel > worst) worst = rel;
+        plan.push({s:s, lo:lo, hi:hi});
+        sum += rel;
       }
+      if(!ok) continue;
+      var score = sum + (m + n) * 1e-3;                 /* 同分时刻度少的优先 */
+      if(!best || score < best.score - 1e-9) best = {score:score, worst:worst, plan:plan};
     }
   }
-  if(!best || best.cost > 1.35) return;   /* 格子对不上 or 代价太大 ⇒ 宁可不动 */
+  if(!best) return;
 
   var patch = [], hit = false;
   for(i = 0; i < ys.length; i++) patch.push({});

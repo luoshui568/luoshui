@@ -44,13 +44,14 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 
 ## ★ 当前视觉定稿（2026-10-19 · 改样式前先看这 8 行）
 
-线上 `report.html` md5 `d00eea4c`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
+线上 `report.html` md5 `5fa0e0d4`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
 **左侧目录要抄整段源码去 `references/toc-final-source.md`**（三段逐字取自线上快照）。
 
 | 项 | 定稿 | 细节 |
 |---|---|---|
 | 底色 | **暖纸 `#f5f1e8`**（不是白、不是冷蓝）+ 淡红网格 + 26 颗尘粒 | §1.1 背景四层 |
 | 圆角 | **全站直角（两轮）**：CSS `border-radius` = 0 + 图表 `itemStyle.borderRadius` = 0（柱头/横向条/饼块/逐项）+ 内联 SVG `<rect rx>` = 0；唯一例外＝真圆（CSS `50%` 44 个、SVG 图例点） | §1.7 / #101 |
+| 来源脚注 | **默认收起**：`p.src` 里以「来源」开头的折成 `▸ 来源`，点一下展开（正文不删，打印自动展开）；`口径：`/`评分说明：`/`免责声明：` 不折 | §1.8 / #103 |
 | 表头 | **深酒红四段渐变** `#751111→#a82020→#8b1a1a→#6e1414` + `<th>` 金色发丝线 `rgba(201,162,39,.55)` + 米白字 `#f7efe1` | §1.1 |
 | 表身 | 宣纸首列 `700` + 半透明米纸斑马 + 暖灰分隔线；**格内文字横竖都居中** | §1.1 / §1.5 |
 | 字体 | **阿里巴巴普惠体 3.0**（子集 base64 内嵌 `rpt-fontface`，1.67 MB，`*` + `!important`） | §1.4 |
@@ -71,7 +72,7 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 | **环境体检**（变量 + 项目文件 + 运行时） | **`scripts/check_env.py`** | 直接跑：`python3 scripts/check_env.py` |
 | **改完文档后自检**（文件引用 / `§N` 节引用是否失效） | **`scripts/check_refs.py`** | 直接跑：`python3 scripts/check_refs.py` |
 | **写一份新研报**（全流程） | **`pipeline.md`** | §1 取数 → §2 组装 → §3 渲染 → §4 版式统一 → §5 写库 → §6 上线 |
-| 查「用户的硬性要求」 | **`hard-rules.md`** | 开头**「定稿速查」表** → **「反复修改的收敛纪律 + 裁定台账」** → 七个分组（**101 条**） |
+| 查「用户的硬性要求」 | **`hard-rules.md`** | 开头**「定稿速查」表** → **「反复修改的收敛纪律 + 裁定台账」** → 七个分组（**103 条**） |
 | ★★★ **同一个问题改了几轮，到底以哪版为准 / 别又改回去** | **`hard-rules.md`** | **§反复修改的收敛纪律 + 裁定台账**（规则 #82）；校验 `python3 scripts/check_rules.py` |
 | 31 模块 / 十节的结构、编号契约 | **`modules-31.md`** | 全部（很短） |
 | ★★ **模块 1 版式不统一 / 要补四格、主营概要、折叠块** | **`module-standards.md`** | **§0 模块 1 标准版式**（规则 #87）；脚本 `build/_std_m1_cards.py` + `_std_m1_sections.py`（纯加法、幂等、单行 PATCH）；体检 `build/_audit_m1.py` |
@@ -87,13 +88,14 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 | **整段字变粗 / 一片朱砂** | **`frontend-style.md`** §1.5 + 规则 #75 | 加粗只包短语（单段 ≤40 字）；存量 `python build/_debold.py <code> --db` |
 | **新写 / 改产业链全景图（m22 规格坐标）** | **`module-standards.md`** §2 + 规则 #74 | ⚠️ 横幅占 y 12—52，**首节点 y ≥58（惯例 90）**；自检不过会**阻断 `--write/--push`** |
 | **往 `data_v31_*.json` 里填数据**（防版式崩） | **`module-standards.md`** | **§9 形状契约（必读）** |
-| **改图表**（opt / 渲染层 / 双轴 / 面积 / 时间轴 / **区间按钮**） | **`chart-specs.md`** | §1 渲染层补丁 · §3 模块29 双轴图范式 · **§5 区间按钮组** |
+| **改图表**（opt / 渲染层 / 双轴 / 面积 / 时间轴 / **区间按钮**） | **`chart-specs.md`** | §1 渲染层补丁 · §3 模块29 双轴图范式 · **§5 区间按钮组**；双轴 0 轴验收 `build/_zeroaxis_probe.py`（#102） |
 | ★ **给图表加「柱 / 线 / 面」切换**（或改它的按钮/记忆/发版方式） | **`chart-specs.md`** | **§7 图表类型切换** · `build/_mk_ctype_report.py` · `build/probe_ctype.py` |
 | ★★ **修「图是空白」/「图画错了」** | **`chart-specs.md`** | **§6 空图 vs 错图 · 两道语义闸 · 摘槽位 `drop_chart_slot.py`** |
 | ★★ **seed 与库不同步 / 担心「一 push 就退化」** | **`pipeline.md`** | **§5 的「seed ↔ 库 双向纪律」**（含两道自动防线 + 哪些脚本只写库） |
 | ★ **定期体检全库 13 份** | **`build/audit_reports.py`** | 直接跑：`python3 audit_reports.py`（一次查 8 类问题） |
 | **改表格 / 文字 / 配色 / 字体 / 加粗 / 小数 / 居中** | **`frontend-style.md`** | §1.1 宣纸墨金表格 · §1.4 阿里普惠体内嵌 · §1.5 加粗朱砂 + 横竖居中 + 两位小数 · §7 表格溢出 |
 | ★ **长表格太长 / 要折叠**（默认 10 行、每次 +10、可收起） | **`frontend-style.md`** | **§9 长表格折叠** · `build/probe_tablefold.py` |
+| **改来源脚注 / 折叠展开** | **`frontend-style.md`** §1.8 + 规则 #103 | `btFoldSrc()`（`render()` 里 `renderMods()` 之后）+ `report_theme.css` 的 `.src[data-fold]`；验收 `build/_srcfold_probe.py`（默认展开 0、非来源类误折 0） |
 | **改圆角 / 全站直角** | **`frontend-style.md`** §1.7 + 规则 #101 | ① CSS 三份逐条改 + 内联兜底；② 图表在 `beauty()` 末尾统一扫（逐项圆角藏在 `data[i]`）；③ SVG 靠 `sqSvg()` 改 `rx`；验收 `build/_radius_probe.py` + `build/_chart_radius_probe.py`（都必须 0） |
 | **改左侧竖排目录 / 目录选中态 / 下划线 / hover 动效** | **`frontend-style.md`** §1.6 + 规则 #86；**抄整段代码看 `references/toc-final-source.md`** | 源在 **`build/report_theme.css`** 的 `nav.toc` 段（不在 `block_style.css`）；竖线已下线（别再复活）；每行下划线＝`nav.toc a` 第一层背景（双层 size 不能并成一条）；hover＝第二层 `background-size` 光带；验收 `build/_toc5_mk.py` → `_toc5_probe.py`（34 项）→ `_toc5_shot.py` |
 | ★ **换机器后页面字体变成系统字体 / 页面突然变小 1.67 MB** | **`frontend-style.md`** | **§1.4**（`build/font/` 与 `block_font.css` 是 `.gitignore` 派生物 ⇒ 先跑 `build/make_font_css.py --fetch`） |

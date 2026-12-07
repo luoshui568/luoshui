@@ -13,7 +13,7 @@
 
 | 函数 / 口子 | 作用 | 触发条件 / 用法 | 探针 |
 |---|---|---|---|
-| `btAlignZero(inst, opt)` | 双轴 **0 刻度对齐**（自动） | ⚠️ **只认 `{value:…}` 与**纯数字 **，认不出 `[x, y]` 数组** —— `if(v && typeof v==='object') v = v.value` ⇒ 数组取到 `undefined` ⇒ `dmax` 停在 `-Infinity` ⇒ 在 `if(!isFinite(dmax)) return;` 处**提前放弃，一个字段都没改**。**`type:'time'` 的图必然中招** ⇒ 见 §3.2 自己写 | `probe_axis_zero.py` |
+| `btAlignZero(inst, opt)` | 双轴 **0 刻度对齐**（自动，2026-12-07 改为**解析求解**） | `zf = p/q`（q≤10）定死后，每轴步长 `s ≥ dmax/n` 且 `s ≥ |dmin|/m`（m=p、n=q−p），向上取「好看步长」`btNiceUp`，范围 `lo=−m·s / hi=n·s` ⇒ 两轴 0 同高、标签全是 s 的整数倍；挑「相对膨胀最小」的方案，单轴 >3.2 倍则放弃。**三种情况本来就不适用**：① `grid.length>1` 或 `xAxis.length>1`（上下分栏，各有自己的 0）；② 某轴 extent 不含 0（如 IRR 轴 5~10）；③ **`type:'time'` 轴** —— 它认不出 `[x, y]` 数组 （`v && typeof v==='object'` ⇒ `v = v.value` 取到 `undefined` ⇒ `dmax` 停在 `-Infinity` ⇒ `if(!isFinite(dmax)) return;` **提前放弃，一个字段都没改**）⇒ 见 §3.2 自己写 | `build/_zeroaxis_probe.py` |
 | `btFixNegBar(s, opt)` | 负值柱**圆角朝向** | **只有逐项 `data[i].itemStyle.borderRadius` 生效**（系列级 / 写函数都被忽略）；横向条形图跳过 | `probe_negr.py` |
 | `ringTip` | 环图 tooltip | 环图专用 | `probe_ring_m11.py` |
 | ★ **`{{fn:hideNeg}}`（FNS 新增）** | **吞掉「假负刻度」** | 为对齐 0 而被迫下探到负数的轴上，写 `"formatter": "{{fn:hideNeg}}"` 把负刻度藏掉（与 `btAlignZero` 内部 `btHideNeg` **同口径**） | — |
@@ -65,6 +65,8 @@
 （落盘字节数也是旁证：满页约 295k~307k 字符，200~600 行的终页会骤降到 87k~287k。）
 
 ### 3.2 双轴 0 对齐：**自己在 opt 里写死**（别指望 `btAlignZero`，那是结构性失效）
+
+> 2026-12-07 起 `btAlignZero` 已改成**解析求解**（`zf=p/q` + 步长解析解，见 §1 表格），普通双轴图（cat 轴 + 两个 value 轴）**不用再手写**；本节只剩 **`type:'time'` 轴**这一种例外。
 
 - `type:'time'` 的图 `btAlignZero` **必然提前 return**（见 §1）⇒ 必须自己定 min/max。
 - 口径：0 刻度的相对高度 **`p = e/(e+f)`**，**两轴 p 相等才齐平**；等价说法 =「**同格数、0 落同一格**」。
@@ -136,8 +138,37 @@
 
 ---
 
-## 4. ★★ 把这张图铺到其余 11 份研报 + 摘掉 m28 的「收盘价+成交额」图（2026-10-15 已完成）
+### 3.8 ★★ 新标的接入（2026-10-21 固化，本批 7 份的教训）
 
+**症状**：新研报 `probe_report_mac` 全绿（31 卡 / 0 缺图 / iflow 有），但 `probe_eps11` 报
+`m29sl=0 epsinst=0 card29=none`，线上 m29 只有评分表 —— 因为 **`chart_eps` 槽不是 build 产出的**，
+它靠 `apply_eps_to_11.py` 前插，而那个脚本要 `seed/_eps_opt_<code>.json` 才跑得起来。
+`slots` 数量看着只差 1（19 → 20），很容易被忽略。
+
+**四份数据、五条命令**（按顺序，缺一步就不出图）：
+
+| 步 | 做什么 | 产物 | 命令 / 参数 |
+|---|---|---|---|
+| ① | 抓**后复权周线 320 根**（≈6 年，够画趋势） | `tool-results/mcp-tdx-connector-tdx_kline-<19位>-<hash>.txt` | `tdx_kline(code, setcode, period="5", tqFlag="2", wantNum=320)`；超 token 自动落盘 |
+| ② | 并盘（★ 前缀给**完整 19 位时间戳**） | `seed/_tdx_<code>_hfq.json` | `_merge_tdx_code.py <code> <19位时间戳>` |
+| ③ | 抓 **EPS(TTM) + 公告日**（80 期） | `tool-results/mcp-westock-mcp-data_finance-*.txt` | `data_finance(type="income", fields="core", num=80)`；**必须 `codes=` 一次 5—6 只** |
+| ④ | 抽阶跃序列 | `seed/_eps_steps_<code>.json` | `_build_eps_one.py <code> <tool-results 目录>` |
+| ⑤ | 算双轴 opt（0 对齐写死在这里） | `seed/_eps_opt_<code>.json` | 先登记 `_eps_opt.py::LAST_DATE`，再 `_eps_opt.py <code>` |
+| ⑥ | 前插槽 + 建图行 + 同步 seed | 库 + `seed/report_<code>.json` | `apply_eps_to_11.py --go <code>` → `sync_seed_full.py <code> --go` |
+
+**为什么第 ③ 步要 `codes=` 拉多只**：单只标的的返回体积小，**不落盘**（直接进上下文），
+`_build_eps_one.py` 只认磁盘上的 `mcp-westock-mcp-data_finance-*.txt`；一次拉 5—6 只就会超限落盘，
+之后再一只一只 `_build_eps_one` 从同一个文件里抽（它按代码过滤，多出来的标的无副作用）。
+
+**判据自查**（跑完立刻验，别等探针）：
+- `_tdx_<code>_hfq.json` 的 `rows[-1][0]` == 最新交易日（`_eps_opt.py` 里硬 assert）；
+- 价格末点 == 首页四格「最新股价」；
+- `probe_eps11.py <code>` → `m29sl=1 / epsinst=1 / p2sl=0 / y0p==y1p`（0 轴像素级对齐）。
+
+**坑**：`data_finance` 只给 `start` 不给 `end` 时 `num` 默认 1 ⇒ 只回 1 期；
+同秒两次 `tdx_kline` 的时间戳前缀前 7 位相同 ⇒ 并盘必须用**完整 19 位**。
+
+## 4. ★★ 把这张图铺到其余 11 份研报 + 摘掉 m28 的「收盘价+成交额」图（2026-10-15 已完成）
 
 用户令原话：
 > 「**全部 11 份都加，并且把成交额加收盘价那块全部去掉**」
@@ -357,3 +388,137 @@ python3 sync_seed_full.py 600459 601958 --go       # ★ 记得收回 seed
 （分板块收入与毛利表 + 整体毛利率趋势表，图槽只有 `chartMargin`），**刻意不给它上双环** ——
 强上会把 2025 年报（分产品）与模块里的 2026H1（分板块）两个口径并排，读者会以为图与表同源。
 `mkmod11_ring.py` 的 SPEC 里已就地留注释与数据留档。
+
+## 7. ★★ 图表类型切换（柱 / 线 / 面 / 原）—— 2026-10-20
+
+用户令两版（**第二版覆盖第一版**，别做回去）：
+1. 「图表都做一个可以更改图表样式，比如可以选定其中一个改成折线图或者面积图」
+2. **「多图的可以选择其中一个进行更改而不去全部一起改」** ← 当前终版
+
+⇒ 每张图右上角是**两段**：`全部 ▾`（作用范围）+ `柱 线 面 原`（类型）。
+先点 `全部 ▾` 选出要改的那一条，再点类型，**只改它，其余不动**（可以做成「柱 + 面积」混图）。
+
+### 7.1 在哪、怎么生效
+
+| 东西 | 位置 | 说明 |
+|---|---|---|
+| 切换函数 | **`deploy/report.template.html`**（与 `renderCharts` 同域） | `ctypeMap / ctypeOf / ctypeSet / ctypeOk / ctypeKeyOf / applyKind / applyCType / switchCType / markCTypes / renderCTypes` |
+| 样式 | **`build/block_style.css`**（`rpt-blockstyle` 块） | `.chart-box .rpt-ctype` + `.ct-scope` / `.ct-sep` / `.ct-menu` |
+| 生成待发字节 | **`build/_mk_ctype_report.py`** | 以**线上字节**为基线定点注入**全部前端增量**（图表类型 + 长表格折叠，共 6 处；见 7.5） |
+| 验收 | **`build/probe_ctype.py <code>`** | 真点菜单与按钮，回读 `getOption().series[i]` 的 type 与 areaStyle |
+
+`renderCharts` 里的三个钩子：
+1. `var opt = revive(...)` 之后 → `applyCType(opt, key);`（**必须在 `beauty` 之前**）
+2. 函数末尾 `window.__RPT_CHARTS = ...` 之前 → `renderCTypes();`
+3. `function optEmpty(opt){` 之前 → 整段函数块
+
+### 7.2 三层来源：库 > 本机 > 默认（2026-10-20 用户令「改完要直接入库，在别的电脑上看的是改完后的」）
+
+| 层 | 位置 | 作用 |
+|---|---|---|
+| ① **库** | `wb_report_charts.ctype`（jsonb，默认 `{}`） | **权威**。换电脑 / 换浏览器 / 清缓存都看它 |
+| ② 本机 | `localStorage.rpt_ctype_v2` | 仅作兜底：没有库行（离线单文件）、或 PATCH 失败时的当前会话 |
+| ③ 默认 | 库内 `opt` 原样 | 什么都没设 ⇒ 原图 |
+
+结构：`{ "<系列名>|<"*">": "bar|line|area" }`，二级键是**系列名**（无名字用 `#索引`），`*` = 整张图。
+**具体系列优先于 `*`**：`m[seriesName] ?? m['*']`。
+
+`ctypeOf(key)` 的判定顺序（**顺序错了会出「别人恢复了、我这边还是旧的」**）：
+1. `St.charts[key].ctype` 非空 ⇒ 用它；
+2. 有这一行但 `ctype === {}` ⇒ **就是原图，故意不回落本机**；
+3. 压根没有库行（离线单文件）⇒ 用 localStorage。
+
+写库：`ctypePersist(key, one)` —— 节流 **420ms**（连点只发最后一次），
+`PATCH wb_report_charts?id=eq.<code>_<chartKey>` body `{ctype: one}`，
+`Prefer: return=minimal`；**只有 `St.src === 'cloud'` 才写**（离线单文件只本机）。
+失败不打断交互：先把 `rec.ctype` 镜像好，当前会话照样正确，只是刷新后回到库存值。
+恢复原图时 body 就是 `{}`（= 清空）。
+
+`ctl` 的几个前提（查过才敢写）：
+- `anon` 对 `wb_report_charts` 有 `SELECT/INSERT/UPDATE`（`information_schema.role_table_grants`）；
+- `push_reports_v31.py` 的 charts payload **只含** `id/report_id/code/seq/name/opt/up`
+  ⇒ `on_conflict=id` + `merge-duplicates` **不会覆盖 ctype**；
+- 表加列走 migration `20261020195943_add_chart_ctype`（`ADD COLUMN IF NOT EXISTS ... DEFAULT '{}'`）。
+
+### 7.3 三种形态的差别（探针判据）
+
+| 点 | series.type | areaStyle | 探针读数 |
+|---|---|---|---|
+| 柱 | `bar` | 无 | `营业收入:bar` |
+| 线 | `line` | `{__keep:true, opacity:0}` ⇒ **纯线** | `line@0` |
+| 面 | `line` | `{__keep:true, opacity:0.26}` | `line@0.26` |
+| 原 | 库内原样 | beauty 兜底（渐变 `.30→.02`） | 该系列回到 `bar`、`on-btn=(none)` |
+
+★★ **「线」必须显式写 `opacity:0`**：beauty 会给「第一条折线」铺 `.30→.02` 的渐变面积，
+不写浓度的话「线」和「面」看起来几乎一样（2026-10-20 实测返工一次）。
+`__keep` 是 beauty 的豁免标记（「别覆盖我」），它会删掉标记、保留其余属性。
+
+### 7.4 四个必须守住的边界
+
+1. **只对「全部 series 都是 bar / line」的图开切换器**（`ctypeOk`）。地图 / 饼环 / 散点 / 树图不给。
+   600961 实测：22 个图槽 → 18 个有切换器、2 张地图正确跳过。
+2. **不能按 chartKey 去重挂载**。同一 key 可能挂**多处槽位**（`chartMargin` 在 m11 与 m13 各一块），
+   去重会让第二处永远没按钮（首次发版就是这个 bug）。
+3. ★★ **`var u` 是函数作用域，闭包必须把元素本身一起捕获**：
+   `u.onclick = (function(k, self){ ... })(sl.key, u);`
+   只捕获 `k` 的话，所有图的处理器都指向**最后一个** box ——
+   症状是「点 A 图的系列名，`data-scope` 写到了 B 图身上，A 图的按钮文字与选中态永远不动，
+   但图确实换了」（2026-10-20 实测，探针第一版就是这么被绕过去的）。
+4. **切换只重绘该 key 的实例**，不要整页 `renderCharts()`（会对已 init 的 dom 二次 init）。
+   `switchCType` 里那段 `dataZoom` 判断是**与主流程同源的副本**，改主流程记得同步。
+   `.chart-box` 是 `overflow:hidden`（圆角裁切用），下拉菜单展开时要临时改成 `visible`，关闭还原。
+
+### 7.5 ★★ 为什么不能直发 `build.py` 的产物
+
+2026-10-20 实测：线上 `report.html` 的 `<style>` 里有 **177 行本地已经没有了的内容**
+（`header.hero` 整套动画 · 8 组 keyframes · `.reveal` 入场 · `.wrap` 还是 1100）。
+本地 `report_theme.css` 被并发会话重写过一轮，产物比线上**更短** ——
+直接发产物 = 把 hero 动画和入场效果删掉。
+
+所以走 `build/_mk_ctype_report.py`（线上字节 + 定点四处）：
+```bash
+curl -s https://liuchaowang.cn/report.html -o /tmp/live_rpt.html
+python3 build/_mk_ctype_report.py --base /tmp/live_rpt.html --out /tmp/blkpatch/report2.html
+RPT_SRC=/tmp/blkpatch/report2.html python3 build/probe_ctype.py 600961     # 本地先验
+python3 build/probe_ctype.py 600961                                       # 发完验线上
+```
+判据：11 个 script/style 块里**只有 2 块变**（`rpt-blockstyle`、主 script），其余 9 块 md5 逐字节一致，
+**没有任何块收缩**。★ 基线要用「首版切换器上线前」那份快照；若拿当前线上做基线，
+`--mk` 的钩子 A（`var opt = revive(...)\n      beauty(opt, key);`）已经插过一行 ⇒ 断言失败。
+★ 换新基线前先比一次「旧基线 vs 当前线上」，确认差异**只有**切换器那两块。
+
+### 7.6 跨设备验收（`build/probe_ctype_db.py`，这才叫验到点上）
+
+`probe_ctype.py` 只看「本机点下去有没有变」，靠的是 `rec.ctype` 镜像 ——
+**哪怕 PATCH 全失败它也照样绿**。要证「别的电脑看到的是改后的」，必须验三步：
+
+```bash
+python3 build/probe_ctype_db.py 600961 --key chartRev --series 归母净利
+python3 build/probe_ctype_db.py 600961 --key chartRev --reset     # 验完清掉
+```
+
+| 阶段 | 做什么 | 判据 |
+|---|---|---|
+| 1 | profile A 点「归母净利 → 面」 | `picked=归母净利`、`ls={"chartRev":{"归母净利":"area"}}` |
+| 2 | 直查 REST `wb_report_charts?select=ctype` | `{"归母净利": "area"}` |
+| 3 | **全新 profile B**（localStorage 必空）只读 | `src=cloud`、`ls=(empty)`、`series=营业收入:bar \| 归母净利:line@0.26` |
+
+三条全绿才算过。踩过的坑：探针里 `setTimeout` 太晚（9s+2.4s）在
+`--virtual-time-budget` 下会跑不完 ⇒ DOM 里只有脚本源码、没有 `#probeout`；
+把延时收到 7s+1.6s 并用 `try/catch` 把异常也写进 DOM，才看得见问题。
+
+### 7.7 验收读数（600961 / 2026-10-20 线上，md5 `6a8e93a2`）
+
+```
+ctype-box=18  chart-slots=22  map-charts=2  ctype-map-skip=ok
+target=chartRev  target-series=2  base-types=bar,bar
+
+选「归母净利」→ 点「面」：
+  menu-open=true  menu-items=3  scope-label=归母净利▾  box-attr-scope=归母净利
+  single-detail=营业收入:bar | 归母净利:line@0.26
+  changed-count=1  others-kept=1  single-only=ok  single-area=ok  on-btn=area
+
+点「原」→ restore-ok=ok
+点「全部」→ 点「柱」→ after-all-bar=bar,bar  all-bar-ok=ok
+verdict=OK
+```
