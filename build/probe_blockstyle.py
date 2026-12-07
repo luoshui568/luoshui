@@ -154,6 +154,7 @@ setTimeout(function(){
     out.throw_shadow  = thr ? cs(thr, 'box-shadow') : '';
     out.tbl_bb   = cs(tb, 'border-top-color') + ' ' + cs(tb, 'border-top-width');
     out.tbl_br   = cs(tb, 'border-right-width');   /* 第 21 轮：右边框必须 0 */
+    out.tbl_bl   = cs(tb, 'border-left-width');    /* 第 24 轮：左边框也必须 0（用户令去掉那条细红线） */
     out.tbl_rad  = cs(tb, 'border-top-left-radius');
     var td0 = tb.querySelector('tbody td');
     out.td_bb   = td0 ? cs(td0, 'border-bottom-color') + ' ' + cs(td0, 'border-bottom-width') : '';
@@ -359,13 +360,15 @@ def check_table(d):
         red.append('行分隔线=%s（期望 %s 2px 浅红）' % (d.get('td_bb'), EXP_TD_BB))
     if d.get('tbl_br') not in ('0px', '0'):
         red.append('表格右边框=%s（期望 0px：2026-12-07 第 21 轮已取消）' % d.get('tbl_br'))
+    if d.get('tbl_bl') not in ('0px', '0'):
+        red.append('表格左边框=%s（期望 0px：2026-12-07 第 24 轮已取消）' % d.get('tbl_bl'))
     # --- 首列：渐变 + 700 + 淡红小柱
     #     ★ 特异度错就会「隔行颠倒」（首列底色时有时无）=> 这三条一起红即是那个 bug ---
     if 'linear-gradient' in (d.get('firstcol_bgimg') or ''):
         red.append('首列底仍有渐变 %s ⇒ 第 19 轮已改白底' % (d.get('firstcol_bgimg') or '')[:60])
-    if EXP_FIRSTCOL_SHADOW_RGB not in (d.get('firstcol_shadow') or ''):
-        red.append('首列左柱=%s（期望含淡红 %s）'
-                   % ((d.get('firstcol_shadow') or '')[:60], EXP_FIRSTCOL_SHADOW_RGB))
+    if (d.get('firstcol_shadow') or '') != 'none':
+        red.append('首列左柱=%s（期望 none：2026-12-07 第 24 轮连同左边框一起去掉，否则剩一条浅粉带）'
+                   % ((d.get('firstcol_shadow') or '')[:60],))
     if d.get('td_fw') != EXP_FIRSTCOL_FW:
         red.append('首列字重=%s（期望 %s）' % (d.get('td_fw'), EXP_FIRSTCOL_FW))
     # --- 斑马纹：奇数行极淡蓝 <-> 偶数行纯白，色阶差 0 < d <= 8 ---

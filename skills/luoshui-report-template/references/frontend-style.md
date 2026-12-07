@@ -1114,6 +1114,105 @@ data-probe=[{"bw":"0px","bc":"rgb(33, 31, 34)","bl":"0px","bg":"rgb(255,255,255)
 - 视觉核对四点：纸底米白 / 徽标金框 / 表格深红 / 卡片无框；股东结构看左色条与解读卡条。
 
 
+### 1.15 ★ 表格去左边框 · 全站阿里巴巴字体 · KPI 间距 · kv 色条 · 评分三色（2026-12-07 第六轮，线上 md5 `070f1f47`）
+
+用户令（六条）：
+
+> ① 表格左边框细的红色线条去掉 ② 研报所有字体改成阿里巴巴字体 ③ KPI 下面那块留得和上面一样宽，别紧贴
+> ④ 这里的卡片也加突出线条 ⑤ 蓝色块小一点、有点溢出 ⑥ 评分 <60 绿 · >68 红 · 60~68 蓝
+
+#### 1.15.1 表格左边框：两处 border + 一处 inset
+
+```css
+/* 通用 table{} 与 .card table{} 各一句，都要补 */
+border:1px solid #bd152b; border-left:none; border-right:none; border-bottom:2px solid #bd152b;
+
+/* 首列那条浅粉带（容易被当成「没改干净」） */
+.card table tbody tr > td:first-child{
+  box-shadow:none !important;   /* 原 inset 3px 0 0 0 rgba(139,26,26,.3) */
+}
+```
+
+★ 只去 `border-left` 不去 inset ⇒ 表格左边还是一条 3px 浅粉带，和深红 1px 并排看着更脏。
+★ 行线左端会「悬空」（没有左框收口），这是正常的 —— 用户要的就是这个干净效果。
+
+#### 1.15.2 字体：`*` 的 `!important` 压不住高特异性
+
+```css
+/* 全局（3967 行，特异性 0） */
+*,*::before,*::after{font-family:"Alibaba PuHuiTi",… !important;}
+
+/* 但这两条特异性更高，各自带 !important，全局那条压不住 ↓ */
+.card table tr:first-child > th{ … font-family:"PingFang SC",… !important; }   /* 表头 */
+.card table tbody tr > td:first-child{ … font-family:"Songti SC",… !important; } /* 首列宋体 */
+```
+
+改法：把这两处的 font-family 换成 `"Alibaba PuHuiTi","PingFang SC",…` 打头。
+
+★ 排查口径：`getComputedStyle(el).fontFamily.split(',')[0]` 必须是 `"Alibaba PuHuiTi"`。
+页面里另有 2 处 `monospace`（`.rtxt` 编辑框、`.rpt-vbox pre` 预览），**只在编辑弹层，不进成品页**，不用动。
+
+#### 1.15.3 KPI 八格与下方卡片的间距
+
+`.grid4` 没有下边距 ⇒ KPI 八格紧贴下一张卡（用户截图 2 位置明显窄于 1 位置）。
+
+```css
+#kpis{margin:0 0 20px;}   /* 与 .card 的 margin-bottom:20px 对齐 */
+```
+
+#### 1.15.4 `.kv` 小卡加左色条
+
+```css
+.kv{…; border-left:3px solid var(--acc-r);}
+.kv:nth-child(3n+2){border-left-color:var(--acc-b);}
+.kv:nth-child(3n){border-left-color:var(--acc-p);}
+```
+
+与 `#kpis > .stat::before` 同一套三色（`--acc-r/#a82020`、`--acc-b/#4084ca`、`--acc-p/#5c3a6e`）。
+
+#### 1.15.5 `.gauge-badge` 收小
+
+环 168px、`::before` inset 13px ⇒ 内圈 142px。原 badge `font-size:12.5 / padding:4px 15px / letter-spacing:1`
+实测宽 ~100px，视觉上顶到环。改 `11px / 3px 9px / .4px` ⇒ 74px，留出两侧余量。
+
+#### 1.15.6 评分三色（核心）
+
+规则：**< 60 绿 · 60~68 蓝 · > 68 红**。
+
+```js
+var SC_COLORS = {
+  low:  { c:'#2f8f5b', c2:'#6fbf90', bg:'rgba(47,143,91,.13)'  },
+  mid:  { c:'#2f6da8', c2:'#7cb6de', bg:'rgba(47,109,168,.13)' },
+  high: { c:'#c0392b', c2:'#e0684f', bg:'rgba(192,57,43,.12)'  }
+};
+function scTone(v){ if(v<60) return SC_COLORS.low; if(v>68) return SC_COLORS.high; return SC_COLORS.mid; }
+```
+
+一处定义、四处生效：
+
+| 位置 | 写法 |
+|---|---|
+| 环形刻度 `.gauge` | `conic-gradient(c 0 X%, bg X% 100%)` |
+| 环内数字 `.gauge-num` | `backgroundImage = linear-gradient(180deg,c2,c)` |
+| 环内徽标 `.gauge-badge` | `backgroundImage = linear-gradient(135deg,c,c2)` |
+| 总分条 `.tn` / `.tt` | 数字同渐变；评级框 `borderColor/color = c` |
+
+★★ **绝对不能用 `style.background` 简写**：它会重置 `background-clip:text` 为 `border-box`，
+而 `.gauge-num` / `.sc-total .tn` 正是靠 `-webkit-text-fill-color:transparent` + `background-clip:text` 做渐变字的
+⇒ 渐变铺满整块、文字全透明，环中间变成一个**白方块**（本轮实测踩中）。只能写 `style.backgroundImage`。
+
+★ 剩余弧的底色用各档自己的 `bg`，不要沿用 `#f6e6e9` 浅粉 —— 绿档会拖一条粉尾巴。
+
+挂载：`scoreLive(box)` 之后 `scPaintAll(box)`（模块渲染完才有点分卡）；再挂 `window.load` 兜一次（异步取库会二次渲染）。
+写库路径 `scCopyScore()` 里的 conic-gradient 字符串也要同步用 `scTone`，否则「复制到模块」写回去的还是红色。
+
+#### 1.15.7 验收
+
+- 探针 `probe_blockstyle.py`：新增 `tbl_bl` 断言 `0px`；首列 `firstcol_shadow` 期望从「含 139,26,26」改为 `none`。全绿。
+- 三档实测：70.5 红 / 65.4 蓝 / 55.0 绿（把 `.gauge-num` 文本改值后调 `scPaintAll()` 复验）。
+- 字体实测：`th_ff` / `td1_ff` / `body_ff` 均为 `"Alibaba PuHuiTi"`。
+
+
 ## 2. 样式注入顺序（改 CSS 前必须知道）
 
 
