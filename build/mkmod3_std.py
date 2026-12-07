@@ -162,19 +162,23 @@ def _pill_w(s, fs=12.5, pad=20, minw=50):
     return max(minw, int(w + pad))
 
 
-def _pill(cx, cy, w, text, fs=12.5):
-    """白底比例卡片：**红色虚线边框** + 文字，几何中心 = (cx, cy)。
+def _pill(cx, cy, w, text, fs=11.5):
+    """白底比例卡片：**金色圆点虚线边框** + 细体文字，几何中心 = (cx, cy)。
 
     ★ 2026-12-07 第 28 轮用户令「持股比例卡片边框用红色虚线，位置和箭头线
       水平垂直居中对齐」。三处调用（横向、纵向、子公司）统一走这一个函数，
       以后改样式只改这里 —— 别再各写一份 rect。
+    ★ 2026-12-07 第 29 轮用户令「改成金色点点虚线，里面的字小一点，不要加粗」：
+      红虚线 `5 3` → **金圆点**（`dasharray="0.1 3.2"` + `linecap="round"`，
+      线宽 1.7 就是点径）；字号 12.5→11.5 / 11.5→10.5；`font-weight` 700→500。
     ★ 调用方负责「在卡片处把线断开」（白色填充会盖住线，但虚线边框透出来
       会看到线从卡片中间穿过，所以纵向箭头要分段画）。
     """
     return ('<rect x="%.1f" y="%.1f" width="%d" height="18" rx="9" fill="#ffffff" '
-            'stroke="#c8102e" stroke-width="1.3" stroke-dasharray="5 3"/>'
+            'stroke="#b8860b" stroke-width="1.7" stroke-linecap="round" '
+            'stroke-dasharray="0.1 3.2"/>'
             '<text x="%.1f" y="%.1f" text-anchor="middle" fill="#8c0a20" font-size:%.1f" '
-            'font-weight="700">%s</text>'
+            'font-weight="500">%s</text>'
             % (cx - w / 2.0, cy - 9, w, cx, cy + fs * 0.36, fs, text))
 
 
@@ -189,7 +193,7 @@ def _varrow(cx, y_from, y_to, pct, pill):
     if not pct:
         return ('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                 % (cx, y_from, cx, y_to - 6)) + ''.join(head)
-    w = _pill_w(pct, 12.5, 24, 76)
+    w = _pill_w(pct, 11.5, 24, 70)
     cy = (y_from + y_to) // 2
     return ''.join([
         '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
@@ -482,7 +486,7 @@ def _tree(t, svg_hint):
     hy = y_last + BOX_H / 2.0
     hx0, hx1 = 125 + BOX_W, RGHT_X - 8
     hpct = last.get('pct') or ''
-    hw = _pill_w(hpct, 12.5, 28, 82)
+    hw = _pill_w(hpct, 11.5, 28, 76)
     # ★ 卡片水平中心取**画出来的那段线**的中点（hx0..hx1），不是「两盒之间的空隙」中点
     #   —— 箭头尖占了 8px，按空隙算会整体偏右 3~4px，用户 2026-12-07 判为「没对齐」。
     hcx = last.get('pill_x') or ((hx0 + hx1) // 2)
@@ -512,14 +516,14 @@ def _tree(t, svg_hint):
             by = bar_bot + CHILD_DROP
             # pct 为 None / '' → 比例未披露：只画一根完整竖线，药丸处留空（不编造、不写「未披露」字样）
             if k.get('pct'):
-                pw = k.get('pct_w') or _pill_w(k['pct'], 11.5, 20, 50)
+                pw = k.get('pct_w') or _pill_w(k['pct'], 10.5, 20, 46)
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot, cx, bar_bot + CHILD_PILL_CY - 9))
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot + CHILD_PILL_CY + 9, cx, bar_bot + CHILD_DROP - ARR))
                 parts.append('<path d="M%.1f,%d L%.1f,%d L%.1f,%d Z" fill="#c8102e"/>'
                              % (cx - 5.5, by - ARR, cx + 5.5, by - ARR, cx, by))
-                parts.append(_pill(cx, bar_bot + CHILD_PILL_CY, pw, k['pct'], 11.5))
+                parts.append(_pill(cx, bar_bot + CHILD_PILL_CY, pw, k['pct'], 10.5))
             else:
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" '
                              'stroke-width="2" stroke-dasharray="4 3"/>'
