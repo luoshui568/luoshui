@@ -22,6 +22,15 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 > ★ **第一次拿到这个 skill（换机器 / 别人使用）**：先读 **`INSTALL.md`**（安装 + 首次配置），
 > 再把下面「★ 环境配置」的变量换成自己机器的；跑一次 `python3 scripts/check_env.py` 可自动体检。
 
+> ★★★ **「写完了」只认一条：`python3 scripts/preflight.py <code>` 退出码 = 0**
+> （2026-10-21 用户令「skill 老是出问题，总是少写地图或者 eps」，规则 #97）。
+> 这个脚本是**闸门，不是清单** —— 一次查完 **23 项**（`--live` 25 项）：31 模块 / m25 两张地图 / m29 EPS 图 /
+> 图槽配对 / m3·m11·m22 规格 / 空系列 / 装饰符号 / **字段 repr 泄漏**（`[{'label': …}]` 印上页面）/ 图表 opt 符号 / seed↔库 同步 / 线上探针，
+> **哪项红了直接打印「该跑哪条命令」**。
+> ★★ `probe_report_mac` 全绿 **不等于** 完整 —— 它只数槽位，不认「该有的图有没有」；
+> 漏掉 `mapcharts` 与 `chart_eps` 时它**照样全绿**，这就是这两件事老是漏的机制性原因。
+> 交付前 `preflight <code> --live`；批量核查 `preflight --all`；说「已完成」必须贴判定行。
+
 > ★★★ **同一议题反复修改 ⇒ 只认用户「最后一次确认」的那一版**（2026-10-20 用户令，规则 #82）。
 > 动手前先读 `hard-rules.md` 开头的**「裁定台账」**：议题已有终版 ⇒ **直接按终版执行**，不重新权衡、
 > 不端出已被否决的方案；用户口径前后矛盾 ⇒ **以时间更晚的那次为准**；每轮修订必须把旧条号标进
@@ -35,12 +44,13 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 
 ## ★ 当前视觉定稿（2026-10-19 · 改样式前先看这 8 行）
 
-线上 `report.html` md5 `7c92809c`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
+线上 `report.html` md5 `67da85d5`。**只记结论，细节以 `frontend-style.md` 为准**（§1.1 / §1.4 / §1.5 / §1.6）；
 **左侧目录要抄整段源码去 `references/toc-final-source.md`**（三段逐字取自线上快照）。
 
 | 项 | 定稿 | 细节 |
 |---|---|---|
 | 底色 | **暖纸 `#f5f1e8`**（不是白、不是冷蓝）+ 淡红网格 + 26 颗尘粒 | §1.1 背景四层 |
+| 圆角 | **全站直角**：所有 `border-radius` = 0，唯一例外 `50%`（圆点/圆环/环形图/时间轴节点，44 个）；内联 style 里的圆角由兜底规则压平；图表柱子 `itemStyle.borderRadius` 保留（数据标记） | §1.7 / #101 |
 | 表头 | **深酒红四段渐变** `#751111→#a82020→#8b1a1a→#6e1414` + `<th>` 金色发丝线 `rgba(201,162,39,.55)` + 米白字 `#f7efe1` | §1.1 |
 | 表身 | 宣纸首列 `700` + 半透明米纸斑马 + 暖灰分隔线；**格内文字横竖都居中** | §1.1 / §1.5 |
 | 字体 | **阿里巴巴普惠体 3.0**（子集 base64 内嵌 `rpt-fontface`，1.67 MB，`*` + `!important`） | §1.4 |
@@ -56,32 +66,42 @@ compatibility: 需配合项目仓库（`build/` 构建脚本 + `deploy/` 模板 
 
 | 我要做什么 | 读哪份 | 关键节 |
 |---|---|---|
+| ★★★ **交付前体检**（缺地图 / 缺 EPS / 脏符号 / seed 与库不同步）→ **全绿才算完成** | **`scripts/preflight.py`** | `python3 scripts/preflight.py <code>`（`--live` 加线上探针 · `--all` 扫全库 · `--only-map/--only-eps/--only-star`） |
 | **第一次装 / 环境不通 / 换机器** | **`INSTALL.md`**（给人看） | §3 安装 · §4 配置 · §5 自检 · §6 常见问题 |
 | **环境体检**（变量 + 项目文件 + 运行时） | **`scripts/check_env.py`** | 直接跑：`python3 scripts/check_env.py` |
 | **改完文档后自检**（文件引用 / `§N` 节引用是否失效） | **`scripts/check_refs.py`** | 直接跑：`python3 scripts/check_refs.py` |
 | **写一份新研报**（全流程） | **`pipeline.md`** | §1 取数 → §2 组装 → §3 渲染 → §4 版式统一 → §5 写库 → §6 上线 |
-| 查「用户的硬性要求」 | **`hard-rules.md`** | 开头**「定稿速查」表** → **「反复修改的收敛纪律 + 裁定台账」** → 七个分组（**88 条**） |
+| 查「用户的硬性要求」 | **`hard-rules.md`** | 开头**「定稿速查」表** → **「反复修改的收敛纪律 + 裁定台账」** → 七个分组（**101 条**） |
 | ★★★ **同一个问题改了几轮，到底以哪版为准 / 别又改回去** | **`hard-rules.md`** | **§反复修改的收敛纪律 + 裁定台账**（规则 #82）；校验 `python3 scripts/check_rules.py` |
 | 31 模块 / 十节的结构、编号契约 | **`modules-31.md`** | 全部（很短） |
 | ★★ **模块 1 版式不统一 / 要补四格、主营概要、折叠块** | **`module-standards.md`** | **§0 模块 1 标准版式**（规则 #87）；脚本 `build/_std_m1_cards.py` + `_std_m1_sections.py`（纯加法、幂等、单行 PATCH）；体检 `build/_audit_m1.py` |
 | **改某个模块的版式**（m3 股东 / m11 双环 / m22 产业链 / m25 地图 / m29 评分 / verdict / 解读块 / 注解） | **`module-standards.md`** | 见各节标题 |
+| ★★ **新研报 m29 只有评分表、「EPS 与股价」图不见了** | **`chart-specs.md`** §3.8 + `pipeline.md` §4 | 先 `preflight.py <code> --only-eps` 定位；图不是 build 产出的，靠 `apply_eps_to_11.py` 前插；`probe_report_mac` 全绿也看不出来，只有 `probe_eps11` 会红 |
+| ★★ **新研报没有地图 / m25 只有一张 / `mapcharts=0`** | **`module-standards.md`** §8.5 · `pipeline.md` §4 | 先 `preflight.py <code> --only-map` 定位；只重出 m25 再 PATCH（别重跑 build）；补完必须 `_norm_bold` + `_strip_star` |
 | **正文出现星号 / 引号 / 括号** | **`hard-rules.md`** #77 | `_strip_star.py`（★☆「」『』【】全删，`●` 保留）|
+| ★★★ **页面上印出 `[{'label': '国务院国资委', 'pct': '100%'}]` / `['…']` 这种方括号** | **`module-standards.md` §9.7** + 规则 #98 | 字段是 list / dict 却被 `'%s' %` 裸插值 ⇒ 走 `chain_txt` / `join_txt` / `ul` / `table` 归一；**不许在数据层逐份改格式**（30 份改不完）。判据：`preflight.py`「无 Python repr 泄漏」 |
+| ★★ **m3 右侧「股权特点解读」文字太多、把版面压成一堵墙** | **`module-standards.md` §1.1** + 规则 #100 | 首句常显（≈30 字）+ `<details>`「展开全文」，**不做弹窗**；`mkmod3_std.py <code> --write --push --go` |
+| ★★ **表头写的是销量、行里却是 PE；或表格右边空一格像残缺** | **`module-standards.md` §9.8** + 规则 #99 | 字段自带 `head` / `title` 就认自带的，列数按行宽自适应；`volprice` / `risk.events` / `fin.prev` 都有**两代口径**；「口径不存在」写 `—`/`n.a.` 不刷 `[MISSING]` |
 | **m31「一句话结论」是一整段红字** | **`module-standards.md`** §11 + #79 | `_debold.card_lead()` 自动转「导语 + 编号卡」|
 | **要「红/蓝/紫」分级 / 结论要分块** | **`frontend-style.md`** §1.5 + 规则 #76 | 结论=导语+编号卡；红>蓝>紫；`build/_debold.py` 的 `shell_fmt()` |
 | **整段字变粗 / 一片朱砂** | **`frontend-style.md`** §1.5 + 规则 #75 | 加粗只包短语（单段 ≤40 字）；存量 `python build/_debold.py <code> --db` |
 | **新写 / 改产业链全景图（m22 规格坐标）** | **`module-standards.md`** §2 + 规则 #74 | ⚠️ 横幅占 y 12—52，**首节点 y ≥58（惯例 90）**；自检不过会**阻断 `--write/--push`** |
 | **往 `data_v31_*.json` 里填数据**（防版式崩） | **`module-standards.md`** | **§9 形状契约（必读）** |
 | **改图表**（opt / 渲染层 / 双轴 / 面积 / 时间轴 / **区间按钮**） | **`chart-specs.md`** | §1 渲染层补丁 · §3 模块29 双轴图范式 · **§5 区间按钮组** |
+| ★ **给图表加「柱 / 线 / 面」切换**（或改它的按钮/记忆/发版方式） | **`chart-specs.md`** | **§7 图表类型切换** · `build/_mk_ctype_report.py` · `build/probe_ctype.py` |
 | ★★ **修「图是空白」/「图画错了」** | **`chart-specs.md`** | **§6 空图 vs 错图 · 两道语义闸 · 摘槽位 `drop_chart_slot.py`** |
 | ★★ **seed 与库不同步 / 担心「一 push 就退化」** | **`pipeline.md`** | **§5 的「seed ↔ 库 双向纪律」**（含两道自动防线 + 哪些脚本只写库） |
 | ★ **定期体检全库 13 份** | **`build/audit_reports.py`** | 直接跑：`python3 audit_reports.py`（一次查 8 类问题） |
 | **改表格 / 文字 / 配色 / 字体 / 加粗 / 小数 / 居中** | **`frontend-style.md`** | §1.1 宣纸墨金表格 · §1.4 阿里普惠体内嵌 · §1.5 加粗朱砂 + 横竖居中 + 两位小数 · §7 表格溢出 |
+| ★ **长表格太长 / 要折叠**（默认 10 行、每次 +10、可收起） | **`frontend-style.md`** | **§9 长表格折叠** · `build/probe_tablefold.py` |
+| **改圆角 / 全站直角** | **`frontend-style.md`** §1.7 + 规则 #101 | 三份 CSS（theme / template / block_style）逐条改 + 内联兜底规则；验收 `build/_radius_probe.py`（非圆形残留 0） |
 | **改左侧竖排目录 / 目录选中态 / 下划线 / hover 动效** | **`frontend-style.md`** §1.6 + 规则 #86；**抄整段代码看 `references/toc-final-source.md`** | 源在 **`build/report_theme.css`** 的 `nav.toc` 段（不在 `block_style.css`）；竖线已下线（别再复活）；每行下划线＝`nav.toc a` 第一层背景（双层 size 不能并成一条）；hover＝第二层 `background-size` 光带；验收 `build/_toc5_mk.py` → `_toc5_probe.py`（34 项）→ `_toc5_shot.py` |
 | ★ **换机器后页面字体变成系统字体 / 页面突然变小 1.67 MB** | **`frontend-style.md`** | **§1.4**（`build/font/` 与 `block_font.css` 是 `.gitignore` 派生物 ⇒ 先跑 `build/make_font_css.py --fetch`） |
 | **改研报列表页 / 公司资料库** | **`frontend-style.md`** | §3 / §4 |
 | **样式改了却不生效** | **`frontend-style.md`** | §5 样式表腰斩 · §2 注入顺序 |
 | ★★ **编辑器里改「颜色 / 字号 / 编号」没反应，或编辑区和成品不一致** | **`deploy-verify.md`** | §「编辑器工具栏扩展」**四个坑** + 规则 #80 / #81 · `build/test_rte_tools.py`（改完必跑） |
 | **发 `report.html`**（★ **必读**，直发 `build.py` 产物会删掉线上样式块） | **`deploy-verify.md`** | **§3 `_patch_blockstyle.py` 那一段** |
+| ★★ **改了渲染层 / 样式 / 模板，要把壳发上去** | **`chart-specs.md` §7.5** + `deploy-verify.md` §3 | `python3 build/_mk_ctype_report.py --base /tmp/live_rpt.html --out /tmp/blkpatch/report2.html` → `probe_ctype.py` / `probe_ctype_db.py` / `probe_tablefold.py` → 发 → 回读 md5 |
 | **部署 / 上线 / 防被并发会话覆盖** | **`deploy-verify.md`** | §2 并发防护 · **§3 严格超集** · §6 验收清单 |
 | **写 / 改探针** | **`deploy-verify.md`** | §4 探针清单 · §5 无头浏览器纪律 |
 
@@ -148,10 +168,20 @@ $PY mkmod3_std.py <code> --check      # 股东结构（宝钛冻结范例）
 $PY mkchain_std.py <code> --check     # 产业链全景图
 $PY mkmod11_ring.py --check           # 收入 / 毛利结构 = 左右两个环
 $PY verdict_std.py --dry              # 核心结论版式（文字零丢失断言）
+# ★ m29「EPS 与股价」双轴图**不在这条链上**（build 不产这个槽）：
+#   tdx_kline 周线后复权 → _merge_tdx_code → data_finance → _build_eps_one
+#   → _eps_opt.py → apply_eps_to_11.py --go → sync_seed_full
+#   漏了它，线上 m29 只剩一张评分表，而 probe_report_mac 照样全绿。
+#   完整命令见 pipeline.md §4「模块 29 的 EPS 与股价双轴图」。
 
 # 4b) 线上真字节探针（mac 版）。★ 先拿 600456 跑一遍当基准，确认探针本身没问题，再测新报告：
 $PY probe_report_mac.py 600456        # 基准：cards=31 / chartmiss=0 / card-overflow=0
 $PY probe_report_mac.py <code>        # 新报告：card-overflow 必须为 0、chartmiss 必须为 0
+
+# 4c) ★★★ 交付闸门（2026-10-21 起强制）：23 项一次查完，红了就按打印出来的命令补
+$PY ~/.workbuddy/skills/luoshui-report-template/scripts/preflight.py <code>            # 离线（seed + 库）
+$PY ~/.workbuddy/skills/luoshui-report-template/scripts/preflight.py <code> --live     # 再加线上真字节
+#     ★ 退出码 0 才可以写库 / 上线 / 说「已完成」；不是 0 ⇒ 它会告诉你缺哪张图、跑哪条命令
 
 # 5) 备份 + 写库 + 回读核对
 $PY push_reports_v31.py <code>
@@ -160,16 +190,25 @@ $PY push_reports_v31.py <code>
 `report_build_v31.py` 末尾的 `assert` 会拦住编号不连续、图槽无图数据、壳字段缺失
 ——**红了就是没写完，不要绕过**。
 
-## 五条最容易被忽略的硬性要求
+## 六条最容易被忽略的硬性要求
 
 1. **31 模块与十节目录一律照抄宝钛，不可乱改**（模块顺序、标题、目录逐字）。
 2. **数字只来自 `data_v31_<code>.json`；取不到写 `[MISSING]`，模型推算标 `[模型输出]`，绝不编造**；
    往 json 里填数据前先读 `module-standards.md` **§9 形状契约**（填错形状会把表撑到几千像素宽）。
+   ★ 同一字段**可能同时存在 str / list / dict 三种写法** ⇒ 渲染器必须归一（`chain_txt` / `join_txt` /
+   `ul` / `table`），**禁止裸 `'%s' %`**（规则 #98：会把 `[{'label': …}]` 原样印上页面）；
+   表头与口径**认字段自带的 `head` / `title`**（规则 #99）。
 3. **"研报上线" = 写库**（`wb_reports` / `wb_report_mods` / `wb_report_charts`），不是传 HTML；
    上线顺序**先发 report.html 再写库**，部署**绝不带 `--prune`**。
    ⚠️ 改**核心结论**要写 `shell.verdict`，**不是** `conclusion.verdict`（死字段）——
    推完必须单独回读 `wb_reports.verdict_html` 断言特征词。
-4. ★ **发 `build.py` 产物前必须走「严格超集」五步**（`deploy-verify.md` §3）：
+4. ★★ **发 `report.html` 优先走「线上字节 + 定点注入」，别直发 `build.py` 产物**
+   —— `python3 build/_mk_ctype_report.py --base <线上快照> --out <产物>`。
+   理由（2026-10-20 实测）：线上那份 `<style>` 里有 **177 行本机已经没有的内容**
+   （`header.hero` 动画 / 8 组 keyframes / `.reveal` 入场），本地 `report_theme.css`
+   被并发会话重写过 ⇒ 直发产物会把它们删掉。定点注入只改自己那几处，
+   判据「11 个 script/style 块里只有 2 块变、其余 md5 逐字节一致、无块收缩」。
+   若确实要发产物，则必须走下面这套「严格超集」五步（`deploy-verify.md` §3）：
    抓线上基线 → 逐 `<script>` 块比 md5（含 `window.RPT_SEED`）→ **CSS 规则级**（线上有·产物没有
    **必须 = 0**）→ 逐元素 computed style（差异全为预期）→ 才发、发完回读 md5 逐字节一致。
    **通过即可直接部署**（「以后都直接上线」已授权加强）。
@@ -177,6 +216,10 @@ $PY push_reports_v31.py <code>
    （宣纸墨金 / 加粗 / 居中 / 小数）+ `rpt-blockscript`（渲染层）。它们**都不在模板里**，只有
    `build/_patch_blockstyle.py` 会补；发完 `curl` 回读 md5 与产物**逐字节比对**，
    上一版 md5 一变就说明被并发会话盖了（`frontend-style.md` §2）。
+6. ★★★ **交付前跑 `scripts/preflight.py`，退出码 0 才叫完成**（规则 #97）。
+   23 项一次查完（`--live` 25 项），缺什么它直接给命令；**不要用「我记得补过了」代替**。
+   两个最容易漏的项已经做成硬判据：**m25 两张地图**（`mapcharts=2`）与
+   **m29 EPS 与股价图**（`chart_eps` 槽 + 图行 + 小节标题三者齐）。
 
 ## 交付纪律
 

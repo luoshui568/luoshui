@@ -114,13 +114,13 @@
     background:linear-gradient(104deg,#fdfbf6 0%,#f9f4e9 52%,#f2ebdb 100%);
     background-image:linear-gradient(104deg,#fdfbf6 0%,#f9f4e9 52%,#f2ebdb 100%);
     border:1px solid #ded4bf;border-left:0;
-    border-radius:0 13px 13px 0;
+    border-radius:0;
     box-shadow:0 2px 8px rgba(20,16,14,.045),0 10px 26px rgba(20,16,14,.04);
   }
   /* 渐变色柱：border-left 做不出渐变，必须用伪元素 */
   .card > ul > li::before{
     content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:4px;
-    border-radius:13px 0 0 13px;
+    border-radius:0;
     background:linear-gradient(180deg,#d9b45c 0%,#c9a227 44%,#a82020 100%);
   }
   /* ② 列表后的总括段 → 「小结」块（更深一档米 + 红柱） */
@@ -130,12 +130,12 @@
     background:linear-gradient(104deg,#f9f4e8 0%,#f3ecdc 55%,#ece3d1 100%);
     background-image:linear-gradient(104deg,#f9f4e8 0%,#f3ecdc 55%,#ece3d1 100%);
     border:1px solid #ddd2bd;border-left:0;
-    border-radius:0 13px 13px 0;padding:12px 16px 13px;
+    border-radius:0;padding:12px 16px 13px;
     box-shadow:0 2px 8px rgba(20,16,14,.045);
   }
   .card > ul + p:not(.src):not(.muted)::before{
     content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
-    border-radius:13px 0 0 13px;
+    border-radius:0;
     background:linear-gradient(180deg,#a82020 0%,#8b1a1a 58%,#c9a227 100%);
   }
   /* ③ 表格：「宣纸 · 墨金」风（2026-10-19 用户令：照 capital-table 的样式改）
@@ -157,7 +157,7 @@
     border-collapse:separate !important;border-spacing:0;
     border:1px solid rgba(196,185,163,.7) !important;
     border-top:1px solid rgba(196,185,163,.7) !important;
-    border-radius:12px !important;overflow:hidden;
+    border-radius:0 !important;overflow:hidden;
     background:rgba(251,248,242,.94) !important;background-image:none !important;
     box-shadow:
       0 1px 2px rgba(20,16,14,.04),
@@ -314,7 +314,7 @@
     animation:none !important;
     border:1px solid #f0e6d2 !important;
     border-left:4px solid #c8102e !important;
-    border-radius:14px !important;
+    border-radius:0 !important;
     padding:16px 22px 18px !important;margin-bottom:20px !important;
     box-shadow:0 10px 30px rgba(120,96,40,.10) !important;
   }
@@ -335,7 +335,7 @@
   .essence .et::before{
     content:'' !important;position:absolute;left:0;top:50%;
     transform:translateY(-50%);
-    width:4px;height:13px;border-radius:2px;
+    width:4px;height:13px;border-radius:0;
     background:linear-gradient(180deg,#c8102e,#c9a227) !important;
   }
   /* 正文：从 19px/700 白字 降到 14.6px/500 深墨 —— 长段可读的前提 */
@@ -350,14 +350,14 @@
   .essence .ec .ebk:first-child{
     background:linear-gradient(120deg,rgba(200,16,46,.075),rgba(200,16,46,.018)) !important;
     border-left:3px solid #c8102e !important;
-    border-radius:0 10px 10px 0 !important;
+    border-radius:0 !important;
     padding:12px 16px 13px !important;margin-bottom:13px !important;
   }
   /* 其余分点 = 编号卡片（对应 .verdict .vlist > li） */
   .essence .ec .ebk + .ebk{
     counter-increment:ebk;
     background:#fcfaf5 !important;
-    border:1px solid #f0ead9 !important;border-radius:10px !important;
+    border:1px solid #f0ead9 !important;border-radius:0 !important;
     padding:11px 15px 11px 44px !important;
   }
   .essence .ec .ebk + .ebk::before{
@@ -633,3 +633,190 @@
   #hero b, #hero strong,
   .card table tr:first-child > th b,
   .card table tr:first-child > th strong{color:inherit !important;}
+
+  /* ================================================================
+     加粗三色分级（2026-10-19 用户令：「要分级，最重要的是红色，其次是蓝色，
+     最后是紫色三种颜色」）
+     ------------------------------------------------------------------
+     一级（默认 <b> / <strong>）      = 朱砂 #c0392b —— 结论、判断、风险
+     二级（<b class="hl2">）          = 靛蓝 #1f5fa8 —— 关键数字与事实
+     三级（<b class="hl3">）          = 黛紫 #6b3fa0 —— 主体、产品、专名
+
+     ★ 顺序不能反：`.hl2/.hl3` 必须写在基础规则**之后**并带 `!important`，
+       否则被上面那条 `#mods b{color:#c0392b !important}` 按同特异度盖回。
+     ★ 深底（#hero / 表头行）仍然 inherit，分级色不参与。
+     ================================================================ */
+  #mods b.hl2, #mods strong.hl2,
+  .card b.hl2, .card strong.hl2,
+  .essence b.hl2, .essence strong.hl2,
+  #verdict b.hl2, #verdict strong.hl2,
+  .verdict .vc b.hl2, .verdict .vc strong.hl2{color:#1f5fa8 !important;}
+
+  #mods b.hl3, #mods strong.hl3,
+  .card b.hl3, .card strong.hl3,
+  .essence b.hl3, .essence strong.hl3,
+  #verdict b.hl3, #verdict strong.hl3,
+  .verdict .vc b.hl3, .verdict .vc strong.hl3{color:#6b3fa0 !important;}
+
+  #hero b.hl2, #hero strong.hl2, #hero b.hl3, #hero strong.hl3,
+  .card table tr:first-child > th b.hl2, .card table tr:first-child > th strong.hl2,
+  .card table tr:first-child > th b.hl3, .card table tr:first-child > th strong.hl3{color:inherit !important;}
+
+  /* 一句话本质里的分块卡片（数据层直接产 .vlead + .vlist；
+     与 .ebk 同名视觉，保证离线单文件没有 splitEssence JS 时也长一个样） */
+  .essence .ec .vlead{
+    background:linear-gradient(120deg,rgba(200,16,46,.075),rgba(200,16,46,.018)) !important;
+    border-left:3px solid #c8102e !important;border-radius:0 !important;
+    padding:12px 16px 13px !important;margin:0 0 13px !important;
+  }
+  .essence .ec .vlist{
+    list-style:none !important;margin:0 !important;padding:0 !important;
+    display:grid;gap:9px;counter-reset:vn;
+  }
+  .essence .ec .vlist>li{
+    position:relative;counter-increment:vn;
+    background:#fcfaf5 !important;border:1px solid #f0ead9 !important;
+    border-radius:0 !important;padding:11px 15px 11px 44px !important;
+    margin:0 !important;
+  }
+  .essence .ec .vlist>li::before{
+    content:counter(vn) !important;
+    position:absolute;left:13px;top:12px;
+    width:21px;height:21px;border-radius:50%;
+    background:linear-gradient(135deg,#c8102e,#d8353f) !important;
+    color:#fff !important;font-size:11.5px !important;font-weight:800 !important;
+    line-height:21px !important;text-align:center;font-variant-numeric:tabular-nums;
+  }
+
+  /* 序号改「1. 2. 3.」纯数字（2026-10-20 用户令「改成 123 那个」）
+     —— 原样式是红底白字圆形徽章（视觉上是 ①②③），换成朱砂色数字 + 句点，无底色。
+     不改 DOM、不改计数器，只改 ::before 的内容与外观，所以历史研报全部自动生效。 */
+  .verdict .vlist > li,
+  .essence .ec .vlist > li{padding-left:30px !important;}
+  .verdict .vlist > li::before,
+  .essence .ec .vlist > li::before{
+    content:counter(vn) "." !important;
+    position:absolute;left:11px;top:11px;
+    width:auto !important;height:auto !important;
+    background:none !important;border-radius:0 !important;
+    color:#a5232f !important;font-size:13px !important;font-weight:800 !important;
+    line-height:1.7 !important;text-align:left !important;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* m31「一句话结论」的分块卡片（2026-10-20 用户令：改成「一句话本质」那种）
+     —— 原来是一整段红字，读起来没有落点。结构与 .verdict 一致：
+        导语 .vlead（浅金底 + 左金柱）+ .vlist 编号卡片（1. 2. 3. 句号纯数字）。 */
+  .vbox .vlead{
+    font-size:14.4px !important;line-height:1.98 !important;font-weight:600;
+    color:#26251f !important;
+    background:linear-gradient(120deg,rgba(201,162,39,.13),rgba(201,162,39,.03)) !important;
+    border-left:3px solid #c9a227 !important;border-radius:0 !important;
+    padding:12px 16px 13px !important;margin:0 0 12px !important;
+  }
+  .vbox .vlist{
+    list-style:none !important;margin:0 0 12px !important;padding:0 !important;
+    display:grid;gap:9px;counter-reset:vn;
+  }
+  .vbox .vlist > li{
+    position:relative;counter-increment:vn;
+    background:#fcfaf5 !important;border:1px solid #f0ead9 !important;
+    border-radius:0 !important;padding:11px 15px 11px 30px !important;
+    font-size:13.8px !important;line-height:1.9 !important;
+  }
+  .vbox .vlist > li::before{
+    content:counter(vn) "." !important;
+    position:absolute;left:11px;top:11px;
+    color:#a5232f !important;font-size:13px !important;font-weight:800 !important;
+    line-height:1.7 !important;font-variant-numeric:tabular-nums;
+  }
+
+/* ============================================================
+   图表类型切换器（柱 / 线 / 面 / 原）—— 2026-10-20
+   · 只在鼠标进入图框时浮现（.chart-box:hover），平时完全不可见，
+     不占高度、不挡图例。
+   · 触屏设备没有 hover ⇒ 常显（媒体查询兜底），否则根本点不到。
+   · 配色沿用宣纸墨金：朱砂 #8b1a1a 选中态，白玻璃底。
+   ============================================================ */
+.chart-box .rpt-ctype{
+  position:absolute; right:10px; top:11px; z-index:9;
+  display:flex; gap:2px; padding:3px; border-radius:0;
+  background:rgba(255,255,255,.93);
+  border:1px solid rgba(139,26,26,.22);
+  box-shadow:0 3px 12px rgba(60,20,20,.10);
+  opacity:0; transform:translateY(-4px);
+  transition:opacity .18s ease, transform .18s ease;
+  pointer-events:none;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+.chart-box:hover .rpt-ctype,
+.chart-box:focus-within .rpt-ctype{
+  opacity:1; transform:none; pointer-events:auto;
+}
+.chart-box .rpt-ctype button{
+  font:600 11px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding:5px 8px; border-radius:0; cursor:pointer;
+  border:1px solid transparent; background:transparent; color:#8b1a1a;
+  transition:background .15s ease, color .15s ease;
+}
+.chart-box .rpt-ctype button:hover{ background:rgba(139,26,26,.10); }
+.chart-box .rpt-ctype button.on{
+  background:#8b1a1a; color:#fff; border-color:#8b1a1a;
+}
+@media (hover:none){
+  .chart-box .rpt-ctype{ opacity:.88; transform:none; pointer-events:auto; }
+}
+
+/* --- 系列选择器（多系列图：只改其中一条） --- */
+.chart-box .rpt-ctype .ct-scope{
+  max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:#7a1010; font-weight:700;
+}
+.chart-box .rpt-ctype .ct-sep{
+  width:1px; height:15px; align-self:center; margin:0 3px;
+  background:rgba(139,26,26,.18);
+}
+.chart-box .rpt-ctype .ct-menu{
+  position:absolute; top:calc(100% + 5px); right:0; z-index:12;
+  min-width:136px; max-width:250px; max-height:236px; overflow:auto;
+  padding:5px; border-radius:0; display:none;
+  background:rgba(255,255,255,.98);
+  border:1px solid rgba(139,26,26,.18);
+  box-shadow:0 10px 28px rgba(60,20,20,.16);
+}
+.chart-box .rpt-ctype.open .ct-menu{ display:block; }
+.chart-box .rpt-ctype .ct-menu button{
+  display:block; width:100%; text-align:left;
+  padding:6px 9px; border-radius:0; font-size:11.5px; font-weight:600;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.chart-box .rpt-ctype .ct-menu button:hover{ background:rgba(139,26,26,.09); }
+
+/* ============================================================
+   长表格折叠条（2026-10-20 用户令：最多十行，多的点展开、每次十行）
+   · 只在行数 > 10 的表下面出现，位置紧贴表格（插在 table 的 nextSibling）
+   · 打印时整条隐藏、所有行展开 —— 纸上不该出现「展开更多」
+   ============================================================ */
+.tbl-fold{
+  display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+  margin:2px 0 14px; padding:8px 12px;
+  font:600 12px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color:#8a7f7a; background:rgba(139,26,26,.03);
+  border:1px dashed rgba(139,26,26,.18); border-radius:0;
+}
+.tbl-fold .tf-n{ letter-spacing:.2px; }
+.tbl-fold button{
+  font:600 12px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  padding:6px 13px; border-radius:0; cursor:pointer;
+  border:1px solid rgba(139,26,26,.28); background:#fff; color:#8b1a1a;
+  transition:background .15s ease, color .15s ease, border-color .15s ease;
+}
+.tbl-fold button:hover{ background:#8b1a1a; color:#fff; border-color:#8b1a1a; }
+.tbl-fold button:active{ transform:translateY(1px); }
+.tbl-fold .tf-less{ border-color:rgba(139,26,26,.16); color:#8a7f7a; background:transparent; }
+.tbl-fold .tf-less:hover{ background:rgba(139,26,26,.08); color:#8b1a1a; }
+tbody.tf-rest{ display:none; }
+@media print{
+  .tbl-fold{ display:none !important; }
+  tbody.tf-rest{ display:table-row-group !important; }
+}

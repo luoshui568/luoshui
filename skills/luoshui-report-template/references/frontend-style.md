@@ -44,7 +44,7 @@
 | 涨 / 跌 | `#a82020`（红） / `#2e7d5b`（绿） —— **中式口径：涨红跌绿** |
 | 字体 | 标题 serif `"Songti SC","SimSun"`；表头/正文 sans `"PingFang SC"` |
 
-**保留的现代骨架七条**（从第二版继承）：只留横线去竖线 / 圆角收在容器靠 `overflow:hidden` 裁 /
+**保留的现代骨架七条**（从第二版继承）：只留横线去竖线 / ~~圆角收在容器靠 `overflow:hidden` 裁~~（**2026-12-07 起全站直角，见 §1.7**）/
 `padding:12px 16px` + `line-height:1.72` / 表头字 11.4px + `letter-spacing:.12em` / `white-space:nowrap` /
 hover 只改底色不动阴影 / 品牌红交给模块标题条与结论块。
 
@@ -53,14 +53,14 @@ hover 只改底色不动阴影 / 品牌红交给模块标题条与结论块。
 | 层 | 内容 | 色值 |
 |---|---|---|
 | D1 | 表头**行**整行**深酒红四段渐变** + `<th>` 底部**金色发丝线** + 米白字 | `linear-gradient(100deg,#751111 0%,#a82020 42%,#8b1a1a 74%,#6e1414)` / `th` 上 `border-bottom:1px solid rgba(201,162,39,.55)` / 字 `#f7efe1` |
-| D2 | 表格容器暖灰描边 + 12px 圆角 + 暖调双层投影 | 边框 `rgba(196,185,163,.7)`，圆角 **12px**，底 `rgba(251,248,242,.94)` |
+| D2 | 表格容器暖灰描边 + **直角** + 暖调双层投影 | 边框 `rgba(196,185,163,.7)`，圆角 **0**（2026-12-07 全站直角），底 `rgba(251,248,242,.94)` |
 | D3 | 首列宣纸渐变 + `700` 墨色 + 左侧 3px 淡朱砂小柱 | `linear-gradient(100deg,rgba(245,241,232,.98),rgba(239,233,220,.88) 62%,rgba(245,241,232,.7))` / `inset 3px 0 0 0 rgba(139,26,26,.3)` / 字 `#14100e` |
 | D4 | 斑马纹（半透明米纸 ↔ 纸白） | `rgba(245,241,232,.62)` ↔ `rgba(255,253,248,.92)` |
 | D5 | 行分隔线 | `rgba(216,208,191,.65)` |
 
 **列表**：`.card > ul` 变 grid（`gap:10px`），`li` = 宣纸渐变底（`#fdfbf6 → #f9f4e9 52% → #f2ebdb`）
 + 边框 `#ded4bf` + **4px 金→朱砂渐变伪元素左柱**（`#d9b45c → #c9a227 44% → #a82020`）；
-渐变做不出 `border` 渐变 ⇒ `border-left:0`、右上圆角 13px、左上 0px；
+渐变做不出 `border` 渐变 ⇒ `border-left:0`、四角全 0（2026-12-07 前是右上 13px）；
 列表后那段 `p` 变「小结块」（更深一档底 + 红柱 `#a82020 → #8b1a1a → #c9a227`）。
 
 **背景＝四层叠加**（CSS 只能画出两层，另两层在渲染层）：
@@ -124,7 +124,7 @@ hover 只改底色不动阴影 / 品牌红交给模块标题条与结论块。
 （一整块 19px/700 白字长段，700+ 字零层次），解法不是调色，是**抄 `.verdict` 的骨架**。
 
 **最终版式**：白底 `#fffdf9` + 顶部 3px 红→金渐变压条（与 `.verdict::before` 同一条）
-+ 左侧 4px `#c8102e` 柱 + 14px 圆角；`.et` 13px 红字 + 红小方柱；
++ 左侧 4px `#c8102e` 柱 + 直角（2026-12-07 前 14px 圆角）；`.et` 13px 红字 + 红小方柱；
 `.ec` 从 **19px/700 白字降到 14.6px/500 深墨 + lh1.98**（长段可读的前提）；
 `.ebk:first-child` = 浅粉导语块 + 左红柱（对应 `.vlead`）；
 `.ebk + .ebk` = 米底卡片 + **红色圆形序号**（对应 `.vlist>li::before`）。
@@ -427,6 +427,50 @@ base64 合计约 **1.67 MB**（页面 2.2 MB → 3.9 MB，实测首屏 1.7 s）�
    也**不能真 hover**，只能「读规则在不在位」＋「把 :hover 终值写进探针副本」两种办法看观感。
 ⚠️ `/tmp` 会被会话清空（工作文件一律放 `_work/`），`live.html` 每次改版前重新 `curl` 一份（md5 对齐线上再动手）。
 
+### 1.7 ★ 全站直角（2026-12-07，线上 md5 `67da85d5`）
+
+用户令：「整个研报里的全改直角」。**除了圆，全部 0**。
+
+| 项 | 规范 |
+|---|---|
+| 所有 `border-radius` | **0**（卡片 / 表格容器 / KPI 小卡 / 标签 / 按钮 / 图表容器 / hero / 操作条 / 目录 / 折叠块…） |
+| 唯一例外 | **`50%`** —— 圆点、圆环、头像、环形图、时间轴节点、装饰光斑。全页实测 **44 个圆形元素**，一个都没压平 |
+| 图表柱子的 `itemStyle.borderRadius` | **保留不动**：那是**数据标记**不是方框，且规则 #30 要求「负值柱圆滑面朝数据方向」 |
+
+**改在哪（四处，缺一不可）**
+
+| 位置 | 处数 | 说明 |
+|---|---|---|
+| `build/report_theme.css` | 84 | 主体：卡 / 表 / KPI / hero / 徽标 / 各模块专属块 |
+| `deploy/report.template.html` | 50 | 壳：`.rbar` 操作条全家、`.rbtn`、`.rsel`、目录、页脚 |
+| `build/block_style.css` | 19 | 注入层的「半边圆」（`0 13px 13px 0`、`13px 0 0 13px`） |
+| 内联兜底（见下） | — | 种子数据与图表 tooltip 把圆角写在内联 `style` 里，CSS 选择器碰不到 |
+
+★★ **兜底规则必须加，否则「全改」是假的**：种子数据里带
+`extraCssText:"box-shadow:…;border-radius:10px;padding:8px 12px;"`（ECharts tooltip）、
+`<i style="…;border-radius:2px;…">`（图例小色条）——这些是内联样式，改 CSS 没用。
+`!important` 能压过内联，所以：
+
+```css
+[style*="border-radius"]:not([style*="border-radius:50%"]):not([style*="border-radius: 50%"]){
+  border-radius:0 !important;
+}
+```
+
+★ 两个 `:not()` 都要写：内联串里 `border-radius:50%` 与 `border-radius: 50%`（带空格）都可能出现。
+
+★★ **三个坑**
+① 线上页面里**主题 CSS 有两份完全相同的副本**（hero / badge 各命中 2 次），操作条 CSS 只有 1 份
+   （模板内联，`block_style` 只覆盖它的颜色）⇒ 写替换脚本时**锚点命中数不能假设为 1**。
+② `border-radius:0 13px 13px 0` 这种「半边圆」要**整条**改成 0，只替换第一个数会留下右半边弧。
+③ `50%` 千万别压平：金点、时间轴节点、环形图会变成小方块（本次保留 44 个圆形）。
+
+**验收**：`python build/_radius_probe.py <html>` —— 遍历 `body *` 的 computed 圆角，
+输出「带圆角元素 N 个（其中圆形 M 个）／非圆形残留」，**必须 0**。
+`probe_blockstyle.py` 里的 `EXP_RADIUS`（表格容器 12 → **0**）与 `EXP_LI_RADIUS_R`（列表 13 → **0**）已同步。
+
+⚠️ 以后新写模块：**不要写 `border-radius`**，写了也会被兜底压平，不如一开始就不写。
+
 ---
 
 ## 2. 样式注入顺序（改 CSS 前必须知道）
@@ -671,3 +715,57 @@ CSSOM 实测（`build/probe_cssom_diff.py`）：线上实际解析到 **803** �
   本案遗留的 `card-overflow=1` 真凶是同模块**时间轴装饰色带**
   `div.mi-tl-era.mi-tl-era-climb`（`left:96.7% + width:10% = 106.7%`），越界 ~6px、肉眼不可见、
   **改动前就在** —— 不是表格问题，别误判。
+
+## 9. ★★ 长表格折叠（10 行 / 每次 +10 / 可收起）—— 2026-10-20 上线
+
+用户令：「表格最多显示十行，多的部分需要点击展开，然后再展开十行不能全部展开，然后也要有收起」。
+
+### 9.1 参数与位置
+
+| 项 | 值 |
+|---|---|
+| 阈值 | `TBL_FOLD = 10`（≤10 行不动，不加按钮） |
+| 步长 | 每次 **+10**；剩余不足 10 时一次放完（否则永远放不完） |
+| 按钮 | `展开更多（+N）` + `收起`；到底后「展开更多」**自动隐藏** |
+| 文案 | `共 34 行 · 已显示 10 行` |
+| 函数 | `deploy/report.template.html` 的 `foldLongTables()`，在 `render()` 里 `renderNotes()` 之后、`renderCharts` 之前 |
+| 样式 | `build/block_style.css` 的 `.tbl-fold` / `tbody.tf-rest` |
+| 验收 | `build/probe_tablefold.py <code>` |
+| 发壳 | 走 `build/_mk_ctype_report.py`（它已包含折叠的注入），**别直发 `build.py` 产物** |
+
+### 9.2 ★★ 为什么用「第二个 tbody」而不是 `style.display:none`
+
+斑马纹是 `tbody tr:nth-child(odd/even) > td` —— 按**原始索引**算。
+逐行隐藏后，剩下的行仍占着索引 ⇒ 会出现「连续两行同色」的条纹断裂。
+
+做法：把第 11 行往后的整批 `appendChild` 到一个新的 `tbody.tf-rest`（`display:none`），
+两个 tbody **各自从 1 数**；因为步长 10 是偶数，rest 的首行永远落在奇数位，条纹接得上。
+展开就 `tb.appendChild(rest.rows[0])` 搬回；收起就倒着搬回 `rest` 头部（`insertBefore(..., rest.firstChild)`），
+顺序不会乱（探针 `order-stable` / `order-after-collapse` 双向断言）。
+
+### 9.3 ★ 必须 IIFE 包裹
+
+`paint()` 与两个 `onclick` 都要闭包住「这张表」的 `tb` / `rest`。
+直接写在 `for` 循环里，`var` 是函数作用域 ⇒ **所有按钮都指向最后一张表**
+（和图表类型切换器踩的是同一个坑，见 `chart-specs.md` §7.4）。
+
+### 9.4 顺带处理
+
+- **打印**：`@media print` 里 `.tbl-fold{display:none}` + `tbody.tf-rest{display:table-row-group}` ——
+  纸上不该出现「展开更多」，也不该少几行。
+- **插入位置**：`tab.parentNode.insertBefore(bar, tab.nextSibling)` ⇒ 折叠条紧贴表格、
+  在 `.src` 来源脚注之前。
+- **重绘幂等**：`render()` 会重建 `#mods`，靠 `data-fold` 标记避免同一次渲染里重复处理。
+
+### 9.5 验收读数（2026-10-20 线上 md5 `5013a7bc`）
+
+```
+000762（最长表 35 行）
+  bars-total=14  vis-initial=10  rest-hidden=ok  rest-n=25
+  more-text=展开更多（+10）  vis-after-1=20  step1-ok=ok
+  vis-all=35  all-eq-total=ok  more-gone=ok  clicks=2
+  less → vis-collapsed=10  rest-back=ok  more-back=ok  order-after-collapse=ok
+600961（16 行，测「一次放完」边界）
+  more-text=展开更多（+6）  vis-after-1=16  all-eq-total=ok  verdict=OK
+```
+

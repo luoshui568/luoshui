@@ -39,6 +39,7 @@ build/src/
 #          ③任何通配符都不得匹配到 `_secret.py`（末尾已再兜一道）
 #    这批脚本含硬编码 Windows 路径，换机后由 build/_port_paths.py 批量改写。
 !build/_mk_*.py
+!build/_radius_probe.py
 !build/_fill*.py
 !build/_goldify.py
 !build/_m29_unify.py

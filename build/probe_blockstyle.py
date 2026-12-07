@@ -67,7 +67,7 @@ EXP_TH_GOLD_BB = 'rgba(201, 162, 39, 0.55)'  # 表头金色下边框 #c9a227 @55
 EXP_TH_BG = 'rgba(0, 0, 0, 0)'               # th 自身必须透明（底色由 tr 承担）
 EXP_TD_BB = 'rgba(216, 208, 191, 0.65)'      # 暖灰行分隔线 #d8d0bf
 EXP_TBL_BORDER = 'rgba(196, 185, 163, 0.7)'  # 容器暖灰边框 #c4b9a3
-EXP_RADIUS = '12px'
+EXP_RADIUS = '0px'          # ★ 2026-12-07 全站直角：表格容器 12px → 0
 EXP_ROW1_BG = 'rgba(245, 241, 232, 0.62)'    # 奇数行：宣纸米
 EXP_ROW2_BG = 'rgba(255, 253, 248, 0.92)'    # 偶数行：纸白
 EXP_FIRSTCOL_SHADOW_RGB = '139, 26, 26'      # 首列左侧淡红小柱 #8b1a1a
@@ -265,7 +265,7 @@ def run(src, code, mod, w=1100, h=2400):
 
 
 EXP_LI_PF_W = '4px'                    # 列表左条 = 4px 渐变伪元素
-EXP_LI_RADIUS_R = '13px'                # 右侧圆角（左上贴色柱所以是 0）
+EXP_LI_RADIUS_R = '0px'                 # ★ 2026-12-07 全站直角：原 13px → 0
 EXP_LI_RADIUS_L = '0px'
 
 
