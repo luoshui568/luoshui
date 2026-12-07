@@ -1265,16 +1265,17 @@ function scTone(v){ if(v<60) return SC_COLORS.low; if(v>68) return SC_COLORS.hig
 用户令「悬浮显示的颜色不改」⇒ `tr:hover > td{background:rgba(192,57,43,.045)}` 原样保留。
 但 hover 时首列柱要从 `#9e2a1f` 收回米色，否则鼠标一过就跳一条深红竖线、和常态断档。
 
-#### 1.16.5 表头：11.4px/600 → 13.2px/700
+#### 1.16.5 表头：11.4px/600 → 13.2px/700 → 14.8px/700（两轮）
 
 ```css
 .card table tr:first-child > th{
-  font-weight:700 !important; font-size:13.2px !important; letter-spacing:.06em;
+  font-weight:700 !important; font-size:14.8px !important; letter-spacing:.04em;
 }
 ```
 
-`letter-spacing` 从 `.12em` 收到 `.06em`：字号一放大，原来那点字距会显得松散。
-表体 `13.6px`，表头 `13.2px` —— 略小一档 + 700 字重 + 白字压红底，层次靠粗细而不是靠大小。
+`letter-spacing` 从 `.12em` 收到 `.06em`，二次加大后再收到 `.04em`：字号一放大，原来那点字距会显得松散。
+表体 `13.6px`，表头 `14.8px` —— **表头比表体大一档**（13.2px 时几乎等大，用户反馈「再大些」）。
+★ 二次加大后已实测全部 43 张表：**零横向溢出**（最宽 972px = 容器宽），`nowrap` 不会撑破卡片。
 
 #### 1.16.6 ★ 米色条在白行上只差 6 个色阶
 
@@ -1303,7 +1304,7 @@ function scTone(v){ if(v<60) return SC_COLORS.low; if(v>68) return SC_COLORS.hig
 #### 1.16.8 验收
 
 - 探针 `probe_blockstyle.py` 新增/更新四条：`row2_bg` 期望 `rgb(249,248,244)`；
-  首列 `box-shadow` 必须含 `inset` + `249, 248, 244`；`th_fs` `13.2px`；`th_fw` `700`。
+  首列 `box-shadow` 必须含 `inset` + `249, 248, 244`；`th_fs` `14.8px`；`th_fw` `700`。
   斑马纹色阶差断言从「允许 0」改为「必须 > 0」。
 - 本地与线上各跑一次全绿；线上两次 `no-cache` 回读 md5 `a997496c`。
 
