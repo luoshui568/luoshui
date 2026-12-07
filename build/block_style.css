@@ -205,18 +205,22 @@
     background:transparent !important;background-image:none !important;
     color:#2a2422;
   }
-  /* ---- 表格居中（2026-10-19 用户令「表格要居中」）----
-     实测表格**本来就在卡片里水平居中**（card 1060 / table 1010，左右 gap 都是 25px），
-     用户说的「居中」是指**格内文字**：原来首列与文本列靠左、数字列靠右，
-     一眼看过去右边缘参差。现在表头与全部单元格统一居中。
-     ★ 数字列（`td.is-num`）要**抬特异度**再写一条：主题里 `.card table td.is-num`
-       是 `text-align:right !important`（同特异度 0,2,3），而页面运行期还会再 append
-       一张样式表 ⇒ 只写同特异度会被它盖回去（实测：表头/普通单元格都已居中，
-       唯独数字列仍是 right）。这里用 `tbody tr > td.is-num`（**0,2,4**）稳稳压住。
-     ★ `font-variant-numeric:tabular-nums` 保留：等宽数字居中后数位仍然对齐。 */
+  /* ---- 表格对齐（2026-12-07 第 33 轮用户令「表头居中，其他行全部空两格居左对齐」）----
+     本节取代 2026-10-19 的「全表居中」：**只有表头居中**，表体一律左对齐 + 左缩进 2 字。
+     ★ 缩进用 `padding-left:2em` 不用 `text-indent`：`text-indent` 只缩首行，
+       折行的格子（股东名、说明列常见 2~3 行）第二行会弹回 12px，看着像「缺一块」。
+       `2em` 跟着字号走（13.5px 正文 ⇒ ≈27px），不写死 px。
+     ★ 数字列 `.is-num` / 文本列 `.is-txt` 也必须一起改：这两类在主题
+       `report_theme.css` 里是 `right !important` / `center !important`，
+       只改通用 `td` 会漏掉所有数字列（原来就踩过「唯独数字列还是 right」）。
+     ★ 特异度：通用规则 (0,1,2) 压不住主题的 `.card table td.is-num`(0,2,3)，
+       所以下面 `#mods` 那组 (1,2,3) 是真正生效的一组，两处必须同时改。 */
   .card table th,
-  .card table td{text-align:center !important;vertical-align:middle !important;}
-  .card table tbody tr > td.is-num{text-align:center !important;}
+  .card table td{text-align:left !important;vertical-align:middle !important;}
+  .card table th{text-align:center !important;}
+  .card table td{padding-left:2em !important;}
+  .card table tbody tr > td.is-num{text-align:left !important;}
+  .card table td.is-txt{text-align:left !important;}
 
   /* ---- 单元格「横竖都居中」终版（2026-10-19 用户令「所有单元格文字水平垂直都要居中」）----
      上一版只做了水平居中，垂直仍是 `vertical-align:top`（实测 1240 格里有 1066 格是 top）
@@ -226,14 +230,17 @@
        谁赢只看样式表先后；而运行期还会再 append 一张样式表 ⇒ 只靠同特异度会被盖掉。
        （上一轮 `td.is-num` 就是这么被主题右对齐盖回去的，踩过一次。）
      ★ 单元格里只有 inline 子元素（实测 45 格，全是 strong/span/b），
-       所以 `vertical-align` 直接生效，不必给 `td > *` 清 margin。 */
+       所以 `vertical-align` 直接生效，不必给 `td > *` 清 margin。
+     ★ 2026-12-07 第 33 轮：水平方向改为**表头居中 / 表体左对齐 + 2em 缩进**，
+       垂直仍是 middle（这条不动）。 */
   #mods .card table th,
   #mods .card table td,
   #mods .card table tbody tr > td.is-num,
   #mods .card table td.is-txt{
-    text-align:center !important;
+    text-align:left !important;
     vertical-align:middle !important;
   }
+  #mods .card table td{padding-left:2em !important;}
   /* 表头自己那条 text-align:left 也要压掉（它没写 !important，但留着容易误读） */
   #mods .card table tr:first-child > th{text-align:center !important;vertical-align:middle !important;}
   /* 斑马纹：极淡纸色 ↔ 近白纸（不是蓝，也不是纯白）
@@ -946,3 +953,16 @@ tbody.tf-rest{ display:none; }
   .kps > .kp{grid-template-columns:1fr;gap:3px;padding:10px 12px 10px 11px;}
   .kps > .kp > .kp-t{font-size:14px;}
 }
+
+/* ================================================================
+   ⑨ 产业链图 hover：连线彻底让位（2026-12-07 用户令）
+   ----------------------------------------------------------------
+   用户口径：「悬浮还是有一条线穿过，改掉」。
+   机制：`.iflow:hover .nd{opacity:.62}` 让非聚焦节点变半透明，
+   底下的 `.ed` 连线（哪怕已降到 .22）仍会从半透明红块里透出来，
+   视觉上就是「一条线穿过方框」。
+   ★ 只把线调淡解决不了 —— 只要节点 <1 就会透。线必须归零。
+   ★ 写在本文件（自有块）而不是 report_theme.css：后者会被并发会话整份重写。
+   ★ 用 `!important` 压过主题里的 `.iflow:hover .ed{opacity:.22}`（特异度同为 0,2,1）。
+   ================================================================ */
+.iflow:hover .ed{opacity:0 !important;}
