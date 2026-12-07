@@ -83,13 +83,73 @@ def _tspan_text(cx, top, text, lh, boxh, color='#ffffff', fs=14, weight=700):
             'letter-spacing="0">%s</text>' % (color, fs, weight, ''.join(out)))
 
 
+def _est_w(s, f):
+    return sum(f * (1.0 if ord(ch) > 0x2E80 else 0.55) for ch in s)
+
+
+def _fit_fs(label, w, fs, pad=18, floor=10.5):
+    """按盒子宽度收字号：中文 1em、英文 0.55em 估宽，超了就等比缩，最小 10.5px。
+
+    ★ 2026-12-07 第 28 轮：`_hbox` 原来写死字号、单行不折行 —— 主链上出现
+      「四川省先进材料产业投资集团（25.72%）+ 四川省盐业集团（1.32%）+ …」
+      这种 50 字的长标签就直接画到盒子外面（002312 实锤，右侧被裁）。
+      盒子宽度是固定的（250 / 300 / 920），能变的只有字号与行数。
+    """
+    if _est_w(label, fs) <= w - pad:
+        return fs
+    return max(floor, round(fs * (w - pad) / _est_w(label, fs), 1))
+
+
+def _wrap_plus(label, w, fs, pad=18):
+    """把 `A（x%）+ B（y%）+ C` 这种并列持股写法按 `+` 折行，每行尽量塞满。
+
+    ★ 不能只「砍一刀」：002312 的第一段「四川省先进材料产业投资集团（25.72%）」
+      单独一行就比 300px 的盒子宽 ⇒ 一刀切完照样溢出（第一版就是这么错的）。
+      这里逐段累加，超宽才换行，最多 4 行，剩下的交给 `_fit_fs` 收字号。
+    """
+    # ★ 分隔符要按正则切：数据里写的是「）+ 四川省盐业集团」——`+` 前没有空格，
+    #   用 `split(' + ')` 一段都切不出来（第一版就栽在这，长标签原样溢出）。
+    parts = [p.strip() for p in re.split(r'\s*\+\s*', label) if p.strip()]
+    if len(parts) == 1:
+        return [label]
+    lines, cur = [], ''
+    for p in parts:
+        cand = (cur + ' + ' + p) if cur else p
+        if not cur or _est_w(cand, fs) <= w - pad:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = '+ ' + p
+    if cur:
+        lines.append(cur)
+    return lines[:4]
+
+
 def _hbox(x, y, w, h, label, fill, fs=15, weight=700, rx=8, shadow=False, color='#ffffff'):
-    """横向方框 + 居中文字（主链方块 / 公司主条用）。"""
+    """横向方框 + 居中文字（主链方块 / 公司主条用）。
+
+    ★ 长标签先按 `+` 折行（多方并列持股），再按最长那行收字号 —— 比「整句缩成
+      10px」可读得多，也不丢信息。行数 ≤4，行距 1.08em，46px 高的盒子塞得下。
+    """
+    lines = _wrap_plus(label, w, fs) if _est_w(label, fs) > w - 18 else [label]
+    if len(lines) > 1:
+        fs = max(9.5, min(_fit_fs(l, w, fs) for l in lines))
+    else:
+        fs = _fit_fs(label, w, fs)
+    if len(lines) == 1:
+        return ('<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="%s"%s/>\n        '
+                '<text x="%.1f" y="%.1f" text-anchor="middle" fill="%s" font-size="%s" '
+                'font-weight="%d">%s</text>'
+                % (x, y, w, h, rx, fill, ' filter="url(#sh3sh)"' if shadow else '',
+                   x + w / 2.0, y + h / 2.0 + fs * 0.36, color, fs, weight, label))
+    lh = fs * 1.08
+    y0 = y + h / 2.0 - (len(lines) - 1) * lh / 2.0 + fs * 0.36
+    spans = ''.join('<tspan x="%.1f" y="%.1f">%s</tspan>' % (x + w / 2.0, y0 + i * lh, s)
+                    for i, s in enumerate(lines))
     return ('<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="%s"%s/>\n        '
-            '<text x="%.1f" y="%.1f" text-anchor="middle" fill="%s" font-size="%d" '
-            'font-weight="%d">%s</text>'
+            '<text text-anchor="middle" fill="%s" font-size="%s" font-weight="%d">%s</text>'
             % (x, y, w, h, rx, fill, ' filter="url(#sh3sh)"' if shadow else '',
-               x + w / 2.0, y + h / 2.0 + fs * 0.36, color, fs, weight, label))
+               color, fs, weight, spans))
 
 
 def _pill_w(s, fs=12.5, pad=20, minw=50):
