@@ -3,7 +3,7 @@
      （2026-10-14 建 · 2026-10-15 四度改版 · 2026-10-19 整站转宣纸）
      ----------------------------------------------------------------
      ★★★ 当前终版 = **「宣纸 · 墨金」**（2026-10-19 上线 md5 `c25d3272`）：
-       整站暖纸 #f5f1e8 + 深酒红四段渐变表头 + `<th>` 金色发丝线 + 宣纸首列。
+       整站暖纸 #faf9f5 + 深酒红四段渐变表头 + `<th>` 金色发丝线 + 宣纸首列。
        用户口径：「学习这个样式改研报的背景和表格的样式，不要动内容」
        （参考稿 capital-table.html，中式复古）。规范见 skill `frontend-style.md` §1.1。
        ⚠️ 下面 ①~⑤ 是**历史演进**，已经全部作废，只当"别再走回头路"的路标读。
@@ -17,7 +17,7 @@
        ⑤ 「是这个浅蓝色的版本，然后表头还是要以前的红色」
        ⑥ 「学习这个样式改研报的背景和表格的样式，不要动内容」← **现行**
      ★★ ⑤ 的「红表头 + 浅蓝身」**已作废**：底色从冷蓝换成暖纸后，
-        亮红 #e43644 压在米纸上会「跳」出纸面 ⇒ 改深酒红 + 金线。
+        亮红 #d4553f 压在米纸上会「跳」出纸面 ⇒ 改深酒红 + 金线。
         别因为看到历史注释就改回亮红。
      ★ ②→③ 的教训（这一版的设计依据，别再走回头路）：
        ② 那一版把品牌色全撤了（表头浅灰、斑马纹全去、红色只留给模块标题条），
@@ -58,28 +58,28 @@
      ----------------------------------------------------------------
      ★ 为什么还留这一段（而不是删掉）：
        模板与并发会话的 rpt-txtstyle 块把很多颜色写成**字面量**而不是变量
-       （`.card > h3` 的 `color:#8a5a12`、导语块的 `rgba(201,162,39,.13)`、
+       （`.card > h3` 的 `color:#3f6b85`、导语块的 `rgba(91,139,168,.13)`、
          `.dcards` 的金色渐变），光改变量换不掉它们 ⇒ 仍要逐条压一遍。
      ★ 特异度要点：对方 `.card > h3` 是 (0,0,1,1)，
        我这边写 `.card.card > h3`(0,0,2,1) 才压得住（重复一次类名抬高）。
      ★ 与 2026-10-15 那版相反：那版是「金 → 蓝」，这版是**回到金**，
        并把冷蓝灰正文改成暖墨灰，否则纸底上配冷灰会发青。 */
   :root{
-    --gold:#c9a227 !important;      /* 金：恢复原值 */
-    --gold2:#c9a227 !important;
-    --amber:#b98f1f !important;     /* 琥珀：恢复原值 */
+    --gold:#5b8ba8 !important;      /* 金：恢复原值 */
+    --gold2:#5b8ba8 !important;
+    --amber:#4a7a96 !important;     /* 琥珀：恢复原值 */
   }
   /* 小标题：米金底 + 深金字 + 金色左柱（宣纸批注签） */
   .card > h3{
-    color:#8a5a12 !important;
-    background:linear-gradient(120deg,rgba(201,162,39,.13),rgba(201,162,39,.025)) !important;
-    border-left:3px solid #a8862c !important;
+    color:#3f6b85 !important;
+    background:linear-gradient(120deg,rgba(91,139,168,.13),rgba(91,139,168,.025)) !important;
+    border-left:3px solid #4a7a96 !important;
   }
-  .card.card > h3{color:#8a5a12 !important;}
+  .card.card > h3{color:#3f6b85 !important;}
   /* 导语块：米金底 + 左金柱 */
   .card > .rpt-ops + p:not(.muted):not(.src){
     color:#2a2422 !important;
-    background:linear-gradient(120deg,rgba(201,162,39,.15),rgba(201,162,39,.03)) !important;
+    background:linear-gradient(120deg,rgba(91,139,168,.15),rgba(91,139,168,.03)) !important;
   }
   /* 正文：冷蓝灰 → 暖墨灰（纸底上冷灰会发青） */
   .card > p:not(.src):not(.muted){color:#4a423e !important;}
@@ -88,19 +88,19 @@
   }
   /* 逻辑折叠条：金左条 + 米金底 */
   .logic{
-    background:linear-gradient(90deg,#f9f4e8,#fdfbf6) !important;
+    background:linear-gradient(90deg,#fbfaf6,#fdfbf6) !important;
   }
-  .logic{border-left-color:#a8862c !important;}
+  .logic{border-left-color:#4a7a96 !important;}
   /* 时间轴英文标签 */
-  .hist .h-en{color:#a8862c !important;}
+  .hist .h-en{color:#4a7a96 !important;}
   .hist .h-title{color:#2a2422 !important;}
   /* 小卡：蓝渐变 → 米白纸面 + 金红柱 */
   .dcards .dcard{
-    background:linear-gradient(180deg,#fdfbf6,#f7f2e6) !important;
-    border-color:rgba(196,185,163,.7) !important;
+    background:linear-gradient(180deg,#fdfbf6,#faf9f5) !important;
+    border-color:rgba(196,199,204,.7) !important;
   }
   .dcards .dcard::before{
-    background:linear-gradient(180deg,#c9a227,#8b1a1a) !important;
+    background:linear-gradient(180deg,#7aa6c0,#9e2a1f) !important;
   }
   /* ① 顶层列表 → 分块卡片（宣纸米渐变 + 金→红渐变色柱） */
   .card > ul{
@@ -111,9 +111,9 @@
     position:relative;margin:0 !important;
     padding:12px 16px 13px 19px !important;
     font-size:13.6px !important;line-height:1.95;
-    background:linear-gradient(104deg,#fdfbf6 0%,#f9f4e9 52%,#f2ebdb 100%);
-    background-image:linear-gradient(104deg,#fdfbf6 0%,#f9f4e9 52%,#f2ebdb 100%);
-    border:1px solid #ded4bf;border-left:0;
+    background:linear-gradient(104deg,#fdfbf6 0%,#fbfaf6 52%,#f6f4ee 100%);
+    background-image:linear-gradient(104deg,#fdfbf6 0%,#fbfaf6 52%,#f6f4ee 100%);
+    border:1px solid #e6e2d8;border-left:0;
     border-radius:0;
     box-shadow:0 2px 8px rgba(20,16,14,.045),0 10px 26px rgba(20,16,14,.04);
   }
@@ -121,28 +121,28 @@
   .card > ul > li::before{
     content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:4px;
     border-radius:0;
-    background:linear-gradient(180deg,#d9b45c 0%,#c9a227 44%,#a82020 100%);
+    background:linear-gradient(180deg,#9dc0d4 0%,#7aa6c0 44%,#a82020 100%);
   }
   /* ② 列表后的总括段 → 「小结」块（更深一档米 + 红柱） */
   .card > ul + p:not(.src):not(.muted){
     position:relative;
     margin:0 0 16px !important;
-    background:linear-gradient(104deg,#f9f4e8 0%,#f3ecdc 55%,#ece3d1 100%);
-    background-image:linear-gradient(104deg,#f9f4e8 0%,#f3ecdc 55%,#ece3d1 100%);
-    border:1px solid #ddd2bd;border-left:0;
+    background:linear-gradient(104deg,#fbfaf6 0%,#f6f4ee 55%,#f0ece3 100%);
+    background-image:linear-gradient(104deg,#fbfaf6 0%,#f6f4ee 55%,#f0ece3 100%);
+    border:1px solid #e6e2d8;border-left:0;
     border-radius:0;padding:12px 16px 13px;
     box-shadow:0 2px 8px rgba(20,16,14,.045);
   }
   .card > ul + p:not(.src):not(.muted)::before{
     content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
     border-radius:0;
-    background:linear-gradient(180deg,#a82020 0%,#8b1a1a 58%,#c9a227 100%);
+    background:linear-gradient(180deg,#a82020 0%,#9e2a1f 58%,#7aa6c0 100%);
   }
   /* ③ 表格：「宣纸 · 墨金」风（2026-10-19 用户令：照 capital-table 的样式改）
      ----------------------------------------------------------------
      参考稿 `capital-table.html` 的做法，学的是**配色关系**不是照抄数值：
-       表头 = 深酒红渐变（#751111→#a82020→#8b1a1a→#6e1414）+ **金色下边框**
-       表身 = 宣纸米白（不是纯白）+ 暖灰 1px 横线（#d8d0bf 系）
+       表头 = 深酒红渐变（#a83024→#a82020→#9e2a1f→#8f2a20）+ **金色下边框**
+       表身 = 宣纸米白（不是纯白）+ 暖灰 1px 横线（#e4e0d6 系）
        首列 = 墨色粗体标签 + hover 时左侧红柱
        卡片 = 半透明纸面 + 大而软的暖投影（不是冷蓝光环）
      ★ 与前一版（红表头 + 浅蓝身）的差别只在**色相家族**：
@@ -155,8 +155,8 @@
        border 不参与背景层叠，天然能跨单元格连成一条，且不会被斑马纹规则干扰。 */
   .card table{
     border-collapse:separate !important;border-spacing:0;
-    border:1px solid rgba(196,185,163,.7) !important;
-    border-top:1px solid rgba(196,185,163,.7) !important;
+    border:1px solid rgba(196,199,204,.7) !important;
+    border-top:1px solid rgba(196,199,204,.7) !important;
     border-radius:0 !important;overflow:hidden;
     background:rgba(251,248,242,.94) !important;background-image:none !important;
     box-shadow:
@@ -167,32 +167,32 @@
   }
   /* 表头行：深酒红渐变（四段，左深→中亮→右深，模拟纸张侧光） */
   .card table tr:first-child{
-    background:linear-gradient(100deg,#751111 0%,#a82020 42%,#8b1a1a 74%,#6e1414 100%) !important;
-    background-image:linear-gradient(100deg,#751111 0%,#a82020 42%,#8b1a1a 74%,#6e1414 100%) !important;
+    background:#c0392b !important;
+    background-image:#c0392b !important;
   }
   .card table tr:first-child > th{
     background:transparent !important;background-image:none !important;
     box-shadow:none !important;
-    color:#f7efe1 !important;
+    color:#faf9f5 !important;
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif !important;
     font-weight:600 !important;font-size:11.4px !important;letter-spacing:.12em;
     padding:14px 16px 12px !important;text-align:left;
     border:none !important;
-    border-bottom:1px solid rgba(201,162,39,.55) !important;
+    border-bottom:1px solid rgba(91,139,168,.55) !important;
     text-shadow:none !important;white-space:nowrap;
   }
   /* 兜底：第一行没有 th（少数表直接是 td）的，补一条暗红压边 */
   .card table tr:first-child:not(:has(> th)) > td:first-child{
-    box-shadow:inset 3px 0 0 0 #8b1a1a;
+    box-shadow:inset 3px 0 0 0 #9e2a1f;
   }
   /* 其它行的 th（少数表有第二行也用 th）给回纸色底，避免裸白 */
   .card table th{
     background:transparent !important;background-image:none !important;
   }
-  /* 单元格：暖灰分隔线（#d8d0bf 系）+ 墨色正文 */
+  /* 单元格：暖灰分隔线（#e4e0d6 系）+ 墨色正文 */
   .card table td{
     padding:12px 16px !important;
-    border:none !important;border-bottom:1px solid rgba(216,208,191,.65) !important;
+    border:none !important;border-bottom:1px solid rgba(206,209,214,.65) !important;
     vertical-align:middle !important;line-height:1.72;
     background:transparent !important;background-image:none !important;
     color:#2a2422;
@@ -241,10 +241,10 @@
   }
   .card table tbody tr:last-child > td{
     border-bottom:none !important;
-    box-shadow:inset 0 1px 0 0 rgba(201,162,39,.35);
+    box-shadow:inset 0 1px 0 0 rgba(91,139,168,.35);
   }
   .card table tbody tr:last-child > td:first-child{
-    box-shadow:inset 0 1px 0 0 rgba(201,162,39,.35),inset 3px 0 0 0 rgba(139,26,26,.3);
+    box-shadow:inset 0 1px 0 0 rgba(91,139,168,.35),inset 3px 0 0 0 rgba(139,26,26,.3);
   }
   /* 首列 = 行标签列：宣纸渐变 + 墨色粗体 + 左侧淡红柱。
      特异度必须压得住斑马纹：这里是 `tbody tr > td:first-child`（0,2,4）。 */
@@ -262,12 +262,12 @@
     background:rgba(255,253,248,.99) !important;background-image:none !important;
   }
   .card table tbody tr:hover > td:first-child{
-    background:linear-gradient(100deg,rgba(249,245,236,1) 0%,rgba(243,237,224,.95) 60%,rgba(249,245,236,.9) 100%) !important;
-    background-image:linear-gradient(100deg,rgba(249,245,236,1) 0%,rgba(243,237,224,.95) 60%,rgba(249,245,236,.9) 100%) !important;
-    box-shadow:inset 3px 0 0 0 #8b1a1a !important;
+    background:linear-gradient(100deg,rgba(250,249,245,1) 0%,rgba(243,241,234,.95) 60%,rgba(250,249,245,.9) 100%) !important;
+    background-image:linear-gradient(100deg,rgba(250,249,245,1) 0%,rgba(243,241,234,.95) 60%,rgba(250,249,245,.9) 100%) !important;
+    box-shadow:inset 3px 0 0 0 #9e2a1f !important;
   }
   .card table tbody tr:last-child:hover > td:first-child{
-    box-shadow:inset 0 1px 0 0 rgba(201,162,39,.35),inset 3px 0 0 0 #8b1a1a !important;
+    box-shadow:inset 0 1px 0 0 rgba(91,139,168,.35),inset 3px 0 0 0 #9e2a1f !important;
   }
   /* 数字列：等宽数字（is-num 由渲染层脚本按「整格都是数字/百分比/单位」打标，
      见 script id=rpt-blockscript；打标失败也不影响可读性）。
@@ -312,8 +312,8 @@
     position:relative;overflow:hidden;
     background:#fffdf9 !important;background-image:none !important;
     animation:none !important;
-    border:1px solid #f0e6d2 !important;
-    border-left:4px solid #c8102e !important;
+    border:1px solid #f6f4ee !important;
+    border-left:4px solid #b32d22 !important;
     border-radius:0 !important;
     padding:16px 22px 18px !important;margin-bottom:20px !important;
     box-shadow:0 10px 30px rgba(120,96,40,.10) !important;
@@ -321,14 +321,14 @@
   /* 顶部压条：与 .verdict::before 同一条渐变，两块视觉上成一套 */
   .essence::before{
     content:'' !important;position:absolute;left:0;right:0;top:0;height:3px;z-index:2;
-    background:linear-gradient(90deg,#c8102e,#d4541f 34%,#c9a227 70%,#e8d5a2) !important;
+    background:linear-gradient(90deg,#c0392b,#d4713a 34%,#7aa6c0 70%,#dbe7ee) !important;
   }
   /* 关掉原来的白色高光扫过（深色 banner 的遗留装饰） */
   .essence::after{content:none !important;display:none !important;}
   .essence .et{
     position:relative;
     font-size:13px !important;letter-spacing:.06em !important;
-    color:#a5232f !important;font-weight:800 !important;
+    color:#a83024 !important;font-weight:800 !important;
     text-shadow:none !important;
     margin:3px 0 12px !important;padding-left:12px !important;
   }
@@ -336,7 +336,7 @@
     content:'' !important;position:absolute;left:0;top:50%;
     transform:translateY(-50%);
     width:4px;height:13px;border-radius:0;
-    background:linear-gradient(180deg,#c8102e,#c9a227) !important;
+    background:linear-gradient(180deg,#c0392b,#7aa6c0) !important;
   }
   /* 正文：从 19px/700 白字 降到 14.6px/500 深墨 —— 长段可读的前提 */
   .essence .ec{
@@ -348,8 +348,8 @@
   .essence .ec .ebk:last-child{margin-bottom:0 !important;}
   /* 首段 = 导语：浅粉底 + 左红柱（对应 .verdict .vlead） */
   .essence .ec .ebk:first-child{
-    background:linear-gradient(120deg,rgba(200,16,46,.075),rgba(200,16,46,.018)) !important;
-    border-left:3px solid #c8102e !important;
+    background:linear-gradient(120deg,rgba(179,45,34,.075),rgba(179,45,34,.018)) !important;
+    border-left:3px solid #b32d22 !important;
     border-radius:0 !important;
     padding:12px 16px 13px !important;margin-bottom:13px !important;
   }
@@ -357,20 +357,20 @@
   .essence .ec .ebk + .ebk{
     counter-increment:ebk;
     background:#fcfaf5 !important;
-    border:1px solid #f0ead9 !important;border-radius:0 !important;
+    border:1px solid #f6f4ee !important;border-radius:0 !important;
     padding:11px 15px 11px 44px !important;
   }
   .essence .ec .ebk + .ebk::before{
     content:counter(ebk) !important;
     position:absolute;left:13px;top:12px;
     width:21px;height:21px;border-radius:50%;
-    background:linear-gradient(135deg,#c8102e,#d8353f) !important;
+    background:linear-gradient(135deg,#b32d22,#cf4436) !important;
     color:#fff !important;font-size:11.5px !important;font-weight:800 !important;
     line-height:21px !important;text-align:center;
     font-variant-numeric:tabular-nums;
   }
-  .essence .ec strong,.essence .ec b{color:#a5232f !important;font-weight:800 !important;}
-  .essence .ec u{text-decoration-color:rgba(200,16,46,.4) !important;text-underline-offset:3px;}
+  .essence .ec strong,.essence .ec b{color:#a83024 !important;font-weight:800 !important;}
+  .essence .ec u{text-decoration-color:rgba(179,45,34,.4) !important;text-underline-offset:3px;}
 
   /* 窄屏：编号卡片左侧留白收窄，否则正文被挤成一条 */
   @media(max-width:560px){
@@ -505,15 +505,15 @@
      ★ 光球必须 `fixed + z-index:0`，且 `.wrap` 要 z-index ≥ 1；
        页面原有的 .bg-orbs 就是 z-index:0，这里只改配色不改定位，风险最小。 */
   html{
-    background-color:#f5f1e8 !important;
+    background-color:#faf9f5 !important;
   }
   body{
-    background-color:#f5f1e8 !important;
+    background-color:#faf9f5 !important;
     background-image:
       radial-gradient(1100px 560px at 8% -5%, rgba(60,72,96,.10), transparent 55%),
       radial-gradient(950px 520px at 96% 10%, rgba(139,26,26,.075), transparent 55%),
-      radial-gradient(900px 700px at 50% 112%, rgba(201,162,39,.10), transparent 55%),
-      linear-gradient(180deg,#f7f3ea 0%,#f2ece0 55%,#efe9dc 100%) !important;
+      radial-gradient(900px 700px at 50% 112%, rgba(91,139,168,.10), transparent 55%),
+      linear-gradient(180deg,#faf9f5 0%,#f6f4ee 55%,#f6f4ee 100%) !important;
     background-attachment:fixed,fixed,fixed,scroll !important;
   }
   /* 网格层：fixed 铺满视口，径向遮罩只留中间 —— 四周干净、中间有纸纹 */
@@ -557,10 +557,10 @@
   }
   /* 尘粒：26 个小圆点自下而上缓慢升，透明度极低（纸面浮尘） */
   #rpt-paper .rp-pt{
-    position:absolute;border-radius:50%;background:#8b1a1a;opacity:0;
+    position:absolute;border-radius:50%;background:#9e2a1f;opacity:0;
     animation:rptRise linear infinite;will-change:transform,opacity;
   }
-  #rpt-paper .rp-pt.g{background:#c9a227;}
+  #rpt-paper .rp-pt.g{background:#5b8ba8;}
   @keyframes rptRise{
     0%{transform:translateY(0) scale(.6);opacity:0}
     12%{opacity:.3}
@@ -569,33 +569,33 @@
   }
   /* 页面原有的四个光球：改成宣纸色系（原来是红 / 金 / 红 / 亮蓝，
      那颗 #00b0f0 的冷蓝跟宣纸完全不搭，必须换掉） */
-  .bg-orbs i:nth-child(1){background:#8b1a1a !important;opacity:.055 !important;}
-  .bg-orbs i:nth-child(2){background:#c9a227 !important;opacity:.13 !important;}
-  .bg-orbs i:nth-child(3){background:#8b1a1a !important;opacity:.045 !important;}
-  .bg-orbs i:nth-child(4){background:#a8862c !important;opacity:.11 !important;}
+  .bg-orbs i:nth-child(1){background:#9e2a1f !important;opacity:.055 !important;}
+  .bg-orbs i:nth-child(2){background:#5b8ba8 !important;opacity:.13 !important;}
+  .bg-orbs i:nth-child(3){background:#9e2a1f !important;opacity:.045 !important;}
+  .bg-orbs i:nth-child(4){background:#4a7a96 !important;opacity:.11 !important;}
 
   /* 卡片与壳块：从纯白改成纸面（白卡压在米黄底上会像贴纸） */
   .card{
     background:linear-gradient(180deg,rgba(253,251,246,.97),rgba(251,248,242,.94)) !important;
-    border:1px solid rgba(196,185,163,.55) !important;
+    border:1px solid rgba(196,199,204,.55) !important;
     box-shadow:
       0 1px 2px rgba(20,16,14,.04),
       0 14px 34px -22px rgba(20,16,14,.18) !important;
   }
   #verdict{
     background:linear-gradient(180deg,rgba(253,251,246,.97),rgba(251,248,242,.94)) !important;
-    border-color:rgba(196,185,163,.6) !important;
+    border-color:rgba(196,199,204,.6) !important;
   }
   /* 顶部工具条：原来是 94% 的纯白玻璃，压在纸底上会成一条「白胶带」 */
   .rbar{
     background:rgba(251,248,242,.94) !important;
-    border:1px solid rgba(196,185,163,.7) !important;
+    border:1px solid rgba(196,199,204,.7) !important;
     box-shadow:0 6px 22px rgba(20,16,14,.09) !important;
   }
   /* KPI 卡：白渐变 → 纸面，边框跟着换暖灰 */
   .stat{
     background:linear-gradient(160deg,rgba(253,251,246,.98),rgba(250,246,238,.94)) !important;
-    border:1px solid rgba(196,185,163,.6) !important;
+    border:1px solid rgba(196,199,204,.6) !important;
   }
   /* 页脚灰字在米黄底上对比度会掉，往墨色提一档 */
   footer{color:#6b6259 !important;}
@@ -614,14 +614,14 @@
   /* ================================================================
      加粗 = 朱砂（2026-10-19 用户令「加粗的字体用红色标注」）
      ----------------------------------------------------------------
-     全页 `<b>` / `<strong>` 统一 `#8b1a1a`（宣纸风的朱砂主色），
+     全页 `<b>` / `<strong>` 统一 `#9e2a1f`（宣纸风的朱砂主色），
      与「首列淡红小柱 + 金线表头」是同一套语言，不另调一个红。
 
      ★ 为什么必须列例外：本页唯一**深底**是页首 `#hero` 横幅与
        表头那一行（深酒红渐变）。红字压深酒红等于看不见 ⇒ 那里 `inherit`。
        实测加粗共 209 个，宿主容器全是浅底（card 90 / logic 25 / p 14 /
        h-card 7 / td 7 / gr-txt 11 …），所以例外只需要这两处。
-     ★ 别用 `body b` 兜底 —— 它压不住主题里 `.h-txt b{color:#d0202f}`
+     ★ 别用 `body b` 兜底 —— 它压不住主题里 `.h-txt b{color:#c0392b}`
        这类带类名的规则；这里用 `#mods`/`.card` 抬特异度并配 `!important`。
      ================================================================ */
   #mods b, #mods strong,
@@ -665,8 +665,8 @@
   /* 一句话本质里的分块卡片（数据层直接产 .vlead + .vlist；
      与 .ebk 同名视觉，保证离线单文件没有 splitEssence JS 时也长一个样） */
   .essence .ec .vlead{
-    background:linear-gradient(120deg,rgba(200,16,46,.075),rgba(200,16,46,.018)) !important;
-    border-left:3px solid #c8102e !important;border-radius:0 !important;
+    background:linear-gradient(120deg,rgba(179,45,34,.075),rgba(179,45,34,.018)) !important;
+    border-left:3px solid #b32d22 !important;border-radius:0 !important;
     padding:12px 16px 13px !important;margin:0 0 13px !important;
   }
   .essence .ec .vlist{
@@ -675,7 +675,7 @@
   }
   .essence .ec .vlist>li{
     position:relative;counter-increment:vn;
-    background:#fcfaf5 !important;border:1px solid #f0ead9 !important;
+    background:#fcfaf5 !important;border:1px solid #f6f4ee !important;
     border-radius:0 !important;padding:11px 15px 11px 44px !important;
     margin:0 !important;
   }
@@ -683,7 +683,7 @@
     content:counter(vn) !important;
     position:absolute;left:13px;top:12px;
     width:21px;height:21px;border-radius:50%;
-    background:linear-gradient(135deg,#c8102e,#d8353f) !important;
+    background:linear-gradient(135deg,#b32d22,#cf4436) !important;
     color:#fff !important;font-size:11.5px !important;font-weight:800 !important;
     line-height:21px !important;text-align:center;font-variant-numeric:tabular-nums;
   }
@@ -699,7 +699,7 @@
     position:absolute;left:11px;top:11px;
     width:auto !important;height:auto !important;
     background:none !important;border-radius:0 !important;
-    color:#a5232f !important;font-size:13px !important;font-weight:800 !important;
+    color:#a83024 !important;font-size:13px !important;font-weight:800 !important;
     line-height:1.7 !important;text-align:left !important;
     font-variant-numeric:tabular-nums;
   }
@@ -710,8 +710,8 @@
   .vbox .vlead{
     font-size:14.4px !important;line-height:1.98 !important;font-weight:600;
     color:#26251f !important;
-    background:linear-gradient(120deg,rgba(201,162,39,.13),rgba(201,162,39,.03)) !important;
-    border-left:3px solid #c9a227 !important;border-radius:0 !important;
+    background:linear-gradient(120deg,rgba(91,139,168,.13),rgba(91,139,168,.03)) !important;
+    border-left:3px solid #5b8ba8 !important;border-radius:0 !important;
     padding:12px 16px 13px !important;margin:0 0 12px !important;
   }
   .vbox .vlist{
@@ -720,14 +720,14 @@
   }
   .vbox .vlist > li{
     position:relative;counter-increment:vn;
-    background:#fcfaf5 !important;border:1px solid #f0ead9 !important;
+    background:#fcfaf5 !important;border:1px solid #f6f4ee !important;
     border-radius:0 !important;padding:11px 15px 11px 30px !important;
     font-size:13.8px !important;line-height:1.9 !important;
   }
   .vbox .vlist > li::before{
     content:counter(vn) "." !important;
     position:absolute;left:11px;top:11px;
-    color:#a5232f !important;font-size:13px !important;font-weight:800 !important;
+    color:#a83024 !important;font-size:13px !important;font-weight:800 !important;
     line-height:1.7 !important;font-variant-numeric:tabular-nums;
   }
 
@@ -736,7 +736,7 @@
    · 只在鼠标进入图框时浮现（.chart-box:hover），平时完全不可见，
      不占高度、不挡图例。
    · 触屏设备没有 hover ⇒ 常显（媒体查询兜底），否则根本点不到。
-   · 配色沿用宣纸墨金：朱砂 #8b1a1a 选中态，白玻璃底。
+   · 配色沿用宣纸墨金：朱砂 #9e2a1f 选中态，白玻璃底。
    ============================================================ */
 .chart-box .rpt-ctype{
   position:absolute; right:10px; top:11px; z-index:9;
@@ -756,12 +756,12 @@
 .chart-box .rpt-ctype button{
   font:600 11px/1 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   padding:5px 8px; border-radius:0; cursor:pointer;
-  border:1px solid transparent; background:transparent; color:#8b1a1a;
+  border:1px solid transparent; background:transparent; color:#9e2a1f;
   transition:background .15s ease, color .15s ease;
 }
 .chart-box .rpt-ctype button:hover{ background:rgba(139,26,26,.10); }
 .chart-box .rpt-ctype button.on{
-  background:#8b1a1a; color:#fff; border-color:#8b1a1a;
+  background:#9e2a1f; color:#fff; border-color:#9e2a1f;
 }
 @media (hover:none){
   .chart-box .rpt-ctype{ opacity:.88; transform:none; pointer-events:auto; }
@@ -770,7 +770,7 @@
 /* --- 系列选择器（多系列图：只改其中一条） --- */
 .chart-box .rpt-ctype .ct-scope{
   max-width:104px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  color:#7a1010; font-weight:700;
+  color:#8f2a20; font-weight:700;
 }
 .chart-box .rpt-ctype .ct-sep{
   width:1px; height:15px; align-self:center; margin:0 3px;
@@ -808,13 +808,13 @@
 .tbl-fold button{
   font:600 12px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   padding:6px 13px; border-radius:0; cursor:pointer;
-  border:1px solid rgba(139,26,26,.28); background:#fff; color:#8b1a1a;
+  border:1px solid rgba(139,26,26,.28); background:#fff; color:#9e2a1f;
   transition:background .15s ease, color .15s ease, border-color .15s ease;
 }
-.tbl-fold button:hover{ background:#8b1a1a; color:#fff; border-color:#8b1a1a; }
+.tbl-fold button:hover{ background:#9e2a1f; color:#fff; border-color:#9e2a1f; }
 .tbl-fold button:active{ transform:translateY(1px); }
 .tbl-fold .tf-less{ border-color:rgba(139,26,26,.16); color:#8a7f7a; background:transparent; }
-.tbl-fold .tf-less:hover{ background:rgba(139,26,26,.08); color:#8b1a1a; }
+.tbl-fold .tf-less:hover{ background:rgba(139,26,26,.08); color:#9e2a1f; }
 tbody.tf-rest{ display:none; }
 @media print{
   .tbl-fold{ display:none !important; }
@@ -896,7 +896,7 @@ tbody.tf-rest{ display:none; }
 .kps > .kp{
   display:grid;grid-template-columns:118px 1fr;gap:16px;align-items:baseline;
   background:#fdfaf3;
-  border:1px solid rgba(196,185,163,.8);
+  border:1px solid rgba(196,199,204,.8);
   border-left:4px solid var(--kp-c,#a82020);
   padding:11px 16px 11px 14px;
 }
@@ -914,7 +914,7 @@ tbody.tf-rest{ display:none; }
 .kps > .kp.g{--kp-c:var(--acc-g);}
 /* 组标题：沿用批注签的金字，不做装饰 */
 .kps > .kps-h{
-  font-size:12.5px;font-weight:700;letter-spacing:2px;color:#8a5a12;
+  font-size:12.5px;font-weight:700;letter-spacing:2px;color:#3f6b85;
   padding:0 0 1px 2px;
 }
 @media (max-width:760px){

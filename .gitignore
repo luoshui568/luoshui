@@ -44,6 +44,8 @@ build/src/
 !build/_acc_probe.py
 !build/_zeroaxis_probe.py
 !build/_srcfold_probe.py
+!build/_fresh_probe.py
+!build/_fresh_theme.py
 !build/_fill*.py
 !build/_goldify.py
 !build/_m29_unify.py

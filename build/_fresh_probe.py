@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+"""清爽色系探针：抓渲染后仍偏暖黄的元素与图表系列色。
+
+用法： python build/_fresh_probe.py <code> [页面文件，默认 _work/new.html]
+
+判据（HSV）：
+  偏暖黄 = 色相 18~72 且 饱和 > 0.18 且 明度 > 0.25
+  （低饱和的米白底允许存在：明度 > 0.93 且饱和 < 0.10 视为奶白，放行）
+"""
+import http.server, os, socketserver, subprocess, sys, threading, io, shutil, json
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.join(ROOT, '_work')
+EDGE = '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
+PORT = 8785
+
+CODE = sys.argv[1] if len(sys.argv) > 1 else '000792'
+SRC = sys.argv[2] if len(sys.argv) > 2 else os.path.join(BASE, 'new.html')
+PAGE = os.path.join(BASE, '_fresh_probe.html')
+
+JS = r"""
+<script>
+function freshProbe(){
+  function hsv(hex){
+    var m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(hex||''); if(!m) return null;
+    var r=+m[1]/255,g=+m[2]/255,b=+m[3]/255;
+    var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+    if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0)h+=360; }
+    return {h:h,s:mx?d/mx:0,v:mx};
+  }
+  function warm(s){
+    var c=hsv(s); if(!c) return false;
+    if(c.h<18||c.h>72) return false;
+    if(c.s<0.18) return false;
+    if(c.v<0.25) return false;
+    if(c.v<0.45 && c.s<0.35) return false;   /* 深褐灰正文文字放行（不是「黄」） */
+    if(c.v>0.93 && c.s<0.10) return false;   /* 奶白放行 */
+    return true;
+  }
+  var out={css:[], chart:[], grad:[], n:0};
+  var els=document.querySelectorAll('body *');
+  out.n=els.length;
+  for(var i=0;i<els.length;i++){
+    var el=els[i], cs=getComputedStyle(el);
+    var tag=el.tagName.toLowerCase()+(el.className&&typeof el.className==='string'?'.'+el.className.trim().split(/\s+/).slice(0,2).join('.'):'');
+    ['color','backgroundColor','borderTopColor','borderLeftColor','borderBottomColor','borderRightColor'].forEach(function(p){
+      var v=cs[p];
+      if(v && warm(v)) out.css.push(tag+' '+p+'='+v+' :: '+(el.outerHTML||'').slice(0,110));
+    });
+    var bi=cs.backgroundImage||'';
+    if(bi.indexOf('gradient')>=0){
+      var cols=bi.match(/rgba?\([^)]+\)/g)||[];
+      cols.forEach(function(c){ if(warm(c)) out.grad.push(tag+' '+c); });
+    }
+  }
+  /* 图表系列色 */
+  if(window.echarts){
+    document.querySelectorAll('div[_echarts_instance_]').forEach(function(d){
+      var ins=echarts.getInstanceByDom(d); if(!ins) return;
+      var o=ins.getOption();
+      (o.series||[]).forEach(function(s){
+        var arr=[];
+        if(s.itemStyle&&s.itemStyle.color) arr.push(s.itemStyle.color);
+        if(s.lineStyle&&s.lineStyle.color) arr.push(s.lineStyle.color);
+        (s.data||[]).forEach(function(it){
+          if(it&&typeof it==='object'&&it.itemStyle&&it.itemStyle.color) arr.push(it.itemStyle.color);
+        });
+        arr.forEach(function(c){ if(typeof c==='string'&&warm(c)) out.chart.push((s.name||'?')+' '+c); });
+      });
+      (o.color||[]).forEach(function(c){ if(typeof c==='string'&&warm(c)) out.chart.push('palette '+c); });
+    });
+  }
+  out.css=out.css.slice(0,40); out.chart=out.chart.slice(0,40); out.grad=out.grad.slice(0,40);
+  document.documentElement.setAttribute('data-fresh', JSON.stringify(out));
+}
+window.addEventListener('load', function(){ setTimeout(freshProbe, 3200); });
+</script>
+</body>"""
+
+html = io.open(SRC, encoding='utf-8').read()
+html = html.rsplit('</body>', 1)[0] + JS + html.rsplit('</body>', 1)[1]
+io.open(PAGE, 'w', encoding='utf-8').write(html)
+
+os.chdir(BASE)
+class _Srv(socketserver.TCPServer):
+    allow_reuse_address = True
+    def handle_error(self, *a):
+        pass
+httpd = _Srv(('127.0.0.1', PORT), http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+url = 'http://127.0.0.1:%d/_fresh_probe.html?code=%s' % (PORT, CODE)
+prof = '/tmp/edge_fresh_probe'
+shutil.rmtree(prof, ignore_errors=True)
+cmd = [EDGE, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+       '--user-data-dir=' + prof, '--virtual-time-budget=15000', '--dump-dom', url]
+r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+httpd.shutdown()
+
+dom = r.stdout
+import re
+m = re.search(r'data-fresh="(.*?)"', dom, re.S)
+if not m:
+    sys.exit('探针未写入（页面没渲染完？）')
+raw = m.group(1).replace('&quot;', '"').replace('&amp;', '&').replace('&#39;', "'")
+d = json.loads(raw)
+
+print('元素总数', d['n'])
+print('偏黄 color/border', len(d['css']))
+for x in d['css']:
+    print('   ', x)
+print('偏黄 渐变停靠点', len(d['grad']))
+for x in d['grad']:
+    print('   ', x)
+print('偏黄 图表系列', len(d['chart']))
+for x in d['chart']:
+    print('   ', x)
