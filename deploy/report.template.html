@@ -28,9 +28,11 @@ window.addEventListener('unhandledrejection', function(e){ window.__RPT_ERR.push
 body{font-size:15.5px}
 
 /* ---------- 顶部操作条 ---------- */
+/* ★ 全部直角（2026-12-07 用户令「把所有这种白色方框位置圆弧角改成直角」）：
+   面板 14 / 标签 999 / 按钮 10 / 小按钮 8 / 下拉 10 —— 一律 0，与目录、hero 统一方角语言。 */
 .rbar{
   position:sticky;top:10px;z-index:60;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-  padding:9px 12px;margin:0 0 18px;border-radius:14px;
+  padding:9px 12px;margin:0 0 18px;border-radius:0;
   background:rgba(255,255,255,.94);
   backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
   border:1px solid var(--brand-line);box-shadow:0 6px 22px rgba(51,49,53,.08);
@@ -38,12 +40,12 @@ body{font-size:15.5px}
 .rbar .rb-brand{font-weight:800;color:var(--brand-deep);font-size:15px;letter-spacing:.2px;white-space:nowrap}
 .rbar .rb-brand em{font-style:normal;color:var(--brand)}
 .rbar .rb-sp{flex:1;min-width:8px}
-.rbar .rb-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--brand-soft);
+.rbar .rb-tag{font-size:12px;padding:2px 9px;border-radius:0;background:var(--brand-soft);
   color:var(--brand-deep);border:1px solid var(--brand-line);white-space:nowrap}
 .rbar .rb-tag.ok{background:#eefaf3;color:#0b8a5c;border-color:rgba(11,138,92,.25)}
 .rbar .rb-tag.warn{background:#fff8e8;color:#8a6d10;border-color:rgba(201,162,39,.35)}
 .rbtn{
-  font:inherit;font-size:13px;line-height:1;padding:8px 13px;border-radius:10px;cursor:pointer;
+  font:inherit;font-size:13px;line-height:1;padding:8px 13px;border-radius:0;cursor:pointer;
   border:1px solid var(--brand-line);background:#fff;color:var(--brand-deep);
   transition:.16s;white-space:nowrap;
 }
@@ -53,9 +55,9 @@ body{font-size:15.5px}
 .rbtn.pri:hover{filter:brightness(1.08)}
 .rbtn.on{background:linear-gradient(135deg,#e43644,#d0202f);color:#fff;border-color:transparent}
 .rbtn.gh{background:transparent;border-color:rgba(163,15,36,.22);color:#6a6a6f}
-.rbtn.sm{font-size:12px;padding:6px 10px;border-radius:8px}
+.rbtn.sm{font-size:12px;padding:6px 10px;border-radius:0}
 .rbtn:disabled{opacity:.55;cursor:default}
-.rsel{font:inherit;font-size:13px;padding:7px 9px;border-radius:10px;
+.rsel{font:inherit;font-size:13px;padding:7px 9px;border-radius:0;
   border:1px solid var(--brand-line);background:#fff;color:var(--brand-deep);cursor:pointer;max-width:190px}
 
 /* ---------- 模块上的编辑按钮（仅编辑模式显示） ---------- */
@@ -713,6 +715,7 @@ function render(){
   document.title = (St.rep && (St.rep.name || St.rep.code) ? (St.rep.name || St.rep.code) + ' · ' : '') + '深度研究报告';
   renderBar(); renderHero(); renderVerdict(); renderKpis(); renderToc(); renderMods(); renderFoot();
   renderNotes();
+  foldLongTables();      /* 长表格先折到 10 行，再量图表高度 */
   /* 等布局稳定后再初始化图表，否则 echarts 取到的容器宽高是 0 */
   setTimeout(renderCharts, 40);
 }
@@ -919,6 +922,79 @@ var _tocTick = 0;
 function tocSpySoon(){
   if(_tocTick) return;
   _tocTick = setTimeout(function(){ _tocTick = 0; tocSpy(); }, 90);
+}
+
+/* ----------------------------------------------------------------
+   长表格折叠（2026-10-20 用户令）
+   「表格最多显示十行，多的部分需要点击展开，然后再展开十行不能全部展开，
+     然后也要有收起」
+
+   做法：
+   · 只在 `#mods` 里找 table，**十行以内不动**（小表加了按钮反而碍眼）；
+   · 多出来的行整批挪进**第二个 tbody**（`.tf-rest`，默认 display:none），
+     而不是逐行 style.display:none —— 后者的坑是
+     `.card table tbody tr:nth-child(odd/even)` 的斑马纹仍按**原始索引**算，
+     隐藏几行后剩余行会出现「连续两行同色」。
+     拆到独立 tbody 后各自从 1 数，只要步长是偶数（10）条纹就接得上。
+   · 每次只放 10 行；放完「展开更多」自动消失，不会有「一次全展开」；
+   · 「收起」把多出来的搬回去（倒着搬回 rest 头部，顺序不乱）。
+   ---------------------------------------------------------------- */
+var TBL_FOLD = 10;
+function foldLongTables(){
+  var tabs = document.querySelectorAll('#mods table');
+  for(var i = 0; i < tabs.length; i++){
+    /* ★ 必须 IIFE：下面 paint/onclick 要闭包住「这张表」的 tb/rest，
+       否则循环里 var 共享，所有按钮都指向最后一张表。 */
+    (function(tab){
+      if(tab.getAttribute('data-fold')) return;
+      var tb = tab.tBodies[0];
+      if(!tb || tb.rows.length <= TBL_FOLD) return;
+      tab.setAttribute('data-fold', '1');
+
+      var rest = document.createElement('tbody');
+      rest.className = 'tf-rest';
+      while(tb.rows.length > TBL_FOLD) rest.appendChild(tb.rows[TBL_FOLD]);
+      tab.appendChild(rest);
+      var total = tb.rows.length + rest.rows.length;
+
+      var bar = document.createElement('div');
+      bar.className = 'tbl-fold';
+      bar.innerHTML = '<span class="tf-n"></span>' +
+                      '<button type="button" class="tf-more"></button>' +
+                      '<button type="button" class="tf-less">收起</button>';
+      tab.parentNode.insertBefore(bar, tab.nextSibling);
+
+      var nEl = bar.querySelector('.tf-n');
+      var more = bar.querySelector('.tf-more');
+      var less = bar.querySelector('.tf-less');
+
+      function paint(){
+        var shown = tb.rows.length, left = total - shown;
+        nEl.textContent = '共 ' + total + ' 行 · 已显示 ' + shown + ' 行';
+        if(left > 0){
+          more.style.display = '';
+          more.textContent = '展开更多（+' + Math.min(TBL_FOLD, left) + '）';
+        }else{
+          more.style.display = 'none';
+        }
+        less.style.display = (shown > TBL_FOLD) ? '' : 'none';
+      }
+      more.onclick = function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        for(var k = 0; k < TBL_FOLD && rest.rows.length; k++) tb.appendChild(rest.rows[0]);
+        paint();
+      };
+      less.onclick = function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        while(tb.rows.length > TBL_FOLD){
+          rest.insertBefore(tb.rows[tb.rows.length - 1], rest.firstChild);
+        }
+        paint();
+        try{ tab.scrollIntoView({block: 'nearest'}); }catch(e){}
+      };
+      paint();
+    })(tabs[i]);
+  }
 }
 
 function renderMods(){
@@ -3025,6 +3101,7 @@ function renderCharts(){
     }
     try{
       var opt = revive(copy(rec.opt), copy(rec.opt));
+      applyCType(opt, key);   /* 用户选过的图表类型（柱/线/面），默认原样 */
       beauty(opt, key);   /* 统一美化：只改视觉、不动数据（库里的 opt 保持干净） */
       pairTopPad(slot, opt);   /* 并排窄栏：绘图区顶部留白加大，避开图例与气泡重叠 */
       var n = catCount(opt);
@@ -3096,6 +3173,7 @@ function renderCharts(){
   }
   renderToolbars();
   if(goneSlots.length) sweepGoneSlots(goneSlots);
+  renderCTypes();
   window.__RPT_CHARTS = St.slots.length;
 }
 
@@ -3105,6 +3183,292 @@ function renderCharts(){
      不猜别的 —— 全库 84 张图的 opt 实测都是 series[].data 形式、dataset 全为 false，
      所以这个判据不会误伤有数据的图。
    ---------------------------------------------------------------- */
+
+/* ----------------------------------------------------------------
+   图表类型切换（柱 / 线 / 面 / 原）—— 2026-10-20
+
+   用户令两版：
+     ① 「图表都做一个可以更改图表样式，比如可以选定其中一个改成折线图或者面积图」
+     ② 「多图的可以选择其中一个进行更改而不去全部一起改」
+        ⇒ 所以每个图右上角有两段：**作用范围（全部 / 某一条系列）+ 类型**。
+        先点「全部 ▾」选出要改的那一条，再点柱/线/面，只改它，其余不动。
+
+   设计约束（照抄既有约定，别在这里另起一套）：
+   · **不碰库**：只改浏览器里的副本，`St.charts[key].opt` 保持干净
+     —— 与 beauty() 同一条纪律（「库里的 opt 保持干净」）。
+   · 选择存 localStorage，刷新后仍在；按 chartKey 记，跨研报共享。
+   · 只对「全部系列都是 bar / line」的图开切换器（地图 / 饼环 / 散点不给）。
+     双轴混图（柱 + 线，如 PE/PB）照样可切，轴不动。
+   · 切换后**重跑 beauty()**，不手工补样式 —— 柱的渐变 / 线的阴影都写在
+     beauty 的分支里，手工补必然分叉。
+   · 「线」与「面」都走 `areaStyle.__keep`：beauty 认这个标记，不覆盖。
+     线 = opacity 0（纯线）· 面 = opacity .26。不写 0 的话线会带一层
+     beauty 兜底的 .30→.02 渐变，跟面积图几乎看不出差别。
+   ---------------------------------------------------------------- */
+var CTYPE_KEY = 'rpt_ctype_v2';
+var CTYPE_V1 = 'rpt_ctype_v1';
+
+function ctypeMap(){
+  var m = {};
+  try{ m = JSON.parse(localStorage.getItem(CTYPE_KEY) || '{}') || {}; }catch(e){ m = {}; }
+  /* 兼容上一版（值是字符串 "bar"/"line"/"area"，表示整张图） */
+  if(!Object.keys(m).length){
+    try{
+      var o = JSON.parse(localStorage.getItem(CTYPE_V1) || '{}') || {};
+      for(var k in o){ if(o[k]) m[k] = {'*': o[k]}; }
+    }catch(e){}
+  }
+  return m;
+}
+function ctypeLocal(key){
+  var m = ctypeMap();
+  return m[key] || {};
+}
+/* ★★ 读库优先（2026-10-20 用户令：「改完要直接入库，在别的电脑上看的是改完后的」）
+   判定顺序：
+     ① 库内该图 ctype 非空           ⇒ 用库（跨设备一致）
+     ② 库内有这一行但 ctype 是 `{}`  ⇒ **原图**，故意不回落本机记忆
+        （否则「别人恢复了原样，我这边还停在旧样式」）
+     ③ 压根没有库行（离线单文件）    ⇒ 用本机 localStorage */
+function ctypeOf(key){
+  var rec = St.charts && St.charts[key];
+  var c = rec && rec.ctype;
+  if(c && typeof c === 'object'){
+    if(Object.keys(c).length) return c;
+    if(rec.id) return {};
+  }
+  return ctypeLocal(key);
+}
+/* scope: '*' = 整张图；其余 = 系列名（没有名字的系列用 '#索引'） */
+function ctypeSet(key, scope, kind){
+  var m = ctypeMap();
+  var one = {};
+  var cur = ctypeOf(key);
+  for(var ck in cur){ one[ck] = cur[ck]; }
+  if(!kind || kind === 'default'){
+    if(scope === '*'){
+      one = {};                       /* 「原」+ 全部 ⇒ 整张图恢复 */
+    }else{
+      delete one[scope];
+    }
+  }else if(scope === '*'){
+    /* 「全部」是彻底的统一：先清掉具体系列的设置，免得改了「全部」
+       又有个别系列沿用旧设置，看起来像没生效 */
+    one = {}; one['*'] = kind;
+  }else{
+    one[scope] = kind;
+  }
+  if(Object.keys(one).length) m[key] = one; else delete m[key];
+  try{ localStorage.setItem(CTYPE_KEY, JSON.stringify(m)); }catch(e){}
+  ctypePersist(key, one);
+}
+/* 写库（节流 420ms，连续点只发最后一次）。
+   · 只有「云端模式」才写 —— 离线单文件 St.src==='seed'，只在本机生效；
+   · 写失败不打断交互：先把 rec.ctype 镜像好，当前会话照样正确显示。
+   ★ 表里 ctype 默认 '{}'；恢复原图时 body 就是 {}，等于清空。 */
+var CTYPE_TIMERS = {};
+function ctypePersist(key, one){
+  var rec = St.charts && St.charts[key];
+  if(!rec || !rec.id || St.src !== 'cloud') return;
+  var body = {};
+  for(var k in one){ body[k] = one[k]; }
+  rec.ctype = body;                          /* 本地镜像：切完立刻按新类型重绘 */
+  if(CTYPE_TIMERS[key]) clearTimeout(CTYPE_TIMERS[key]);
+  CTYPE_TIMERS[key] = setTimeout(function(){
+    CTYPE_TIMERS[key] = null;
+    api('wb_report_charts?id=eq.' + enc(rec.id), {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json', 'Prefer': 'return=minimal'},
+      body: {ctype: body}
+    }).then(function(){
+      if(window.console && console.debug) console.debug('[ctype] 已入库', key, body);
+    }).catch(function(e){
+      if(window.console && console.warn) console.warn('[ctype] 入库失败（仅本机生效）', key, e && e.message);
+    });
+  }, 420);
+}
+function ctypeOk(opt){
+  if(!opt || typeof opt !== 'object') return false;
+  if(isMapChart(opt)) return false;
+  var ss = opt.series || [];
+  if(!ss.length) return false;
+  for(var i = 0; i < ss.length; i++){
+    var t = String(ss[i].type || 'line');
+    if(t !== 'bar' && t !== 'line') return false;
+    if(ss[i].coordinateSystem && ss[i].coordinateSystem !== 'cartesian2d') return false;
+  }
+  return true;
+}
+function ctypeKeyOf(s, i){
+  var n = s && s.name;
+  return n ? String(n) : ('#' + i);
+}
+function applyKind(s, kind){
+  var t = String(s.type || 'line');
+  if(t !== 'bar' && t !== 'line') return;
+  if(kind === 'bar'){
+    s.type = 'bar';
+    delete s.areaStyle;
+  }else if(kind === 'line'){
+    s.type = 'line';
+    s.areaStyle = { __keep: true, opacity: 0 };
+  }else if(kind === 'area'){
+    s.type = 'line';
+    s.areaStyle = { __keep: true, opacity: 0.26 };
+  }
+}
+/* 在 beauty 之前套用：具体系列优先于「全部」 */
+function applyCType(opt, key){
+  var m = ctypeOf(key);
+  if(!m || !Object.keys(m).length) return opt;
+  (opt.series || []).forEach(function(s, i){
+    var sk = ctypeKeyOf(s, i);
+    var k = (m[sk] !== undefined) ? m[sk] : m['*'];
+    if(k) applyKind(s, k);
+  });
+  return opt;
+}
+/* 只重绘这一张图（不整页 renderCharts —— 那会对已 init 的 dom 二次 init） */
+function switchCType(key, scope, kind){
+  ctypeSet(key, scope, kind);
+  var rec = St.charts[key];
+  if(!rec || optEmpty(rec.opt)) return;
+  var opt = revive(copy(rec.opt), copy(rec.opt));
+  applyCType(opt, key);
+  beauty(opt, key);
+  /* 缩放条：与 renderCharts 主流程同源（改那边记得同步这里） */
+  var isTime = (axisKind(opt) === 'time');
+  var cnt = isTime ? seriesCount(opt) : catCount(opt);
+  var zoom = (cnt >= 5 && !NO_ZOOM[key]);
+  if(zoom && !isTime){
+    opt.dataZoom = [{type:'inside', start:0, end:100}, {type:'slider', show:false, start:0, end:100}];
+  }
+  if(zoom && isTime && !(opt.dataZoom && opt.dataZoom.length)){
+    opt.dataZoom = [{type:'inside', xAxisIndex:0}, {type:'slider', xAxisIndex:0, bottom:8, height:16}];
+  }
+  delete opt.__noZoom;
+  for(var i = 0; i < St.slots.length; i++){
+    var sl = St.slots[i];
+    if(sl.key !== key) continue;
+    try{
+      sl.inst.setOption(copy(opt), true);
+      btAlignZero(sl.inst, opt);
+    }catch(e){ }
+  }
+  markCTypes(key);
+}
+/* 选中态完全由「设置」决定，不去猜渲染结果：
+   有设置 ⇒ 点亮对应按钮；没有 ⇒ 一个都不亮（就是原图）。 */
+function markCTypes(key){
+  var m = ctypeOf(key);
+  var boxes = document.querySelectorAll('.rpt-ctype[data-for="' + key + '"]');
+  for(var i = 0; i < boxes.length; i++){
+    var box = boxes[i];
+    var scope = box.getAttribute('data-scope') || '*';
+    var cur = m[scope];
+    var bs = box.querySelectorAll('[data-t]');
+    for(var j = 0; j < bs.length; j++){
+      bs[j].className = (cur && bs[j].getAttribute('data-t') === cur) ? 'on' : '';
+    }
+  }
+}
+var CTYPE_DOC_BOUND = false;
+function ctypeCloseAll(except){
+  var open = document.querySelectorAll('.rpt-ctype.open');
+  for(var i = 0; i < open.length; i++){
+    if(open[i] !== except){
+      open[i].classList.remove('open');
+      /* .chart-box 是 overflow:hidden（给圆角裁切用的），会把这层下拉裁掉
+         ⇒ 打开时临时放开，关掉立刻还原。 */
+      if(open[i].parentNode) open[i].parentNode.style.overflow = '';
+    }
+  }
+}
+/* 给每张可切的图挂上切换器（幂等：已有就只刷新菜单与选中态） */
+function renderCTypes(){
+  if(St.edit) return;
+  if(!CTYPE_DOC_BOUND){
+    CTYPE_DOC_BOUND = true;
+    document.addEventListener('click', function(ev){
+      var t = ev.target;
+      while(t && t !== document.body){
+        if(t.className && String(t.className).indexOf('rpt-ctype') >= 0) return;
+        t = t.parentNode;
+      }
+      ctypeCloseAll(null);
+    });
+  }
+  for(var i = 0; i < St.slots.length; i++){
+    var sl = St.slots[i];
+    /* ★ 不能按 key 去重：同一个 key 可能挂在**多处槽位**
+       （chartMargin 在 m11 与 m13 各一块）——去重会让第二处永远没有按钮。 */
+    if(sl.map) continue;
+    var rec = St.charts[sl.key];
+    if(!rec || !ctypeOk(rec.opt)) continue;
+    var dom = sl.dom;
+    if(!dom) continue;
+    if(!dom.querySelector('.rpt-ctype')){
+      var u = document.createElement('div');
+      u.className = 'rpt-ctype';
+      u.setAttribute('data-for', sl.key);
+      u.setAttribute('data-scope', '*');
+      u.setAttribute('role', 'group');
+      u.setAttribute('aria-label', '图表类型');
+      /* 系列菜单：一条一行的按钮，作用范围就是它 */
+      var menu = '<div class="ct-menu"><button type="button" data-s="*">' +
+                 '全部系列（一起改）</button>';
+      (rec.opt.series || []).forEach(function(s, si){
+        menu += '<button type="button" data-s="' + attr(ctypeKeyOf(s, si)) + '">' +
+                esc(ctypeKeyOf(s, si)) + '</button>';
+      });
+      menu += '</div>';
+      u.innerHTML =
+        '<button type="button" class="ct-scope" data-role="scope" title="先选要改哪一条，再点右边的柱/线/面">全部 ▾</button>' +
+        '<span class="ct-sep"></span>' +
+        '<button type="button" data-t="bar" title="改成柱状图">柱</button>' +
+        '<button type="button" data-t="line" title="改成折线图">线</button>' +
+        '<button type="button" data-t="area" title="改成面积图">面</button>' +
+        '<button type="button" data-t="default" title="恢复成原来的样子">原</button>' +
+        menu;
+      /* ★★ `var u` 是**函数作用域**（这段是 ES5 写法），循环里每次赋值都改同一个变量
+         ⇒ 所有图的 onclick 闭包都指向**最后一个** box。
+         2026-10-20 实测症状：点 A 图的系列名，data-scope 写到了 B 图身上，
+         A 图的按钮文字与选中态永远不动（但图确实换了，因为 key 是 IIFE 捕获的）。
+         所以元素本身也必须一起捕获。 */
+      u.onclick = (function(k, self){
+        return function(ev){
+          ev.stopPropagation();
+          var el = ev.target;
+          if(!el || !el.getAttribute) return;
+          if(el.getAttribute('data-role') === 'scope'){
+            var on = self.classList.contains('open');
+            ctypeCloseAll(null);
+            if(!on){
+              self.classList.add('open');
+              if(self.parentNode) self.parentNode.style.overflow = 'visible';
+            }
+            return;
+          }
+          var sc = el.getAttribute('data-s');
+          if(sc !== null && sc !== undefined){
+            self.setAttribute('data-scope', sc);
+            var sb = self.querySelector('[data-role="scope"]');
+            sb.textContent = (sc === '*') ? '全部 ▾' : (sc + ' ▾');
+            self.classList.remove('open');
+            if(self.parentNode) self.parentNode.style.overflow = '';
+            markCTypes(k);
+            return;
+          }
+          var t = el.getAttribute('data-t');
+          if(t) switchCType(k, self.getAttribute('data-scope') || '*', t);
+        };
+      })(sl.key, u);
+      dom.appendChild(u);
+    }
+    markCTypes(sl.key);
+  }
+}
+
 function optEmpty(opt){
   if(!opt || typeof opt !== 'object') return true;
   if(opt.dataset) return false;

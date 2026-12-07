@@ -47,7 +47,9 @@
     background:linear-gradient(135deg,#4a0a15 0%,#c81a33 52%,#d0202f 100%);
     background-size:300% 300%;
     animation:heroShift 14s ease-in-out infinite;
-    color:#fff;border-radius:14px;padding:34px 36px;margin-bottom:22px;border:1px solid rgba(230,197,88,.45);
+    /* ★ 直角（2026-12-07 用户令「把所有这种白色方框位置圆弧角改成直角」）：14px → 0，
+       与左侧目录、顶部操作条统一成「纸张/表格」的方角语言。 */
+    color:#fff;border-radius:0;padding:34px 36px;margin-bottom:22px;border:1px solid rgba(230,197,88,.45);
     box-shadow:0 14px 46px rgba(40,38,42,.38), inset 0 0 70px rgba(230,197,88,.07);
   }
   header.hero::before{
@@ -69,7 +71,8 @@
   header.hero .meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;font-size:13px;opacity:.95;}
   .badge{
     display:inline-block;background:rgba(255,255,255,.10);border:1px solid rgba(230,197,88,.55);color:#fdf6dd;
-    padding:2px 12px;border-radius:20px;backdrop-filter:blur(4px);
+    /* ★ 徽标同改方角（2026-12-07）：20px → 0 */
+    padding:2px 12px;border-radius:0;backdrop-filter:blur(4px);
     animation:badgePulse 3.2s ease-in-out infinite;
     transition:transform .2s ease,background .2s ease;
   }
