@@ -7,7 +7,7 @@
 判据：
   · 竖条 = 伪元素，position:absolute，left≈0，宽 2~6px，高 ≥ 12px
   · 竖条 background-image 必须为 none（渐变已废）
-  · 颜色集合必须含 红 #a82020 / 蓝 #1f4e79 / 紫 #5c3a6e 三种
+  · 颜色集合必须含 红 #a82020 / 蓝 #5aa7dd（2026-12-07 由 #1f4e79 靛改浅蓝）/ 紫 #5c3a6e
 """
 import http.server, os, socketserver, subprocess, sys, threading, io, shutil, json, re
 
@@ -60,7 +60,7 @@ threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
 prof = '/tmp/edge_acc_probe'
 shutil.rmtree(prof, ignore_errors=True)
-url = 'http://127.0.0.1:%d/probe.html?code=%s' % (PORT, CODE)
+url = 'http://127.0.0.1:%d/%s?code=%s' % (PORT, os.path.basename(PAGE), CODE)
 r = subprocess.run([EDGE, '--headless=new', '--no-sandbox', '--disable-gpu',
                     '--user-data-dir=' + prof, '--virtual-time-budget=14000',
                     '--window-size=1400,1200', '--dump-dom', url],

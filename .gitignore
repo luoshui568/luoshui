@@ -46,6 +46,7 @@ build/src/
 !build/_srcfold_probe.py
 !build/_fresh_probe.py
 !build/_fresh_theme.py
+!build/_blue_red_white.py
 !build/_fill*.py
 !build/_goldify.py
 !build/_m29_unify.py

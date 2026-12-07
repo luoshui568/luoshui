@@ -19,11 +19,11 @@ window.addEventListener('unhandledrejection', function(e){ window.__RPT_ERR.push
 
 /* ============================================================
    研报页附加样式（顶部操作条 / 编辑抽屉 / 图表工具条 / 空态）
-   主题色：正红 #c0392b · 深红 #96281e · 亮红 #d4553f · 金 #5b8ba8
+   主题色：正红 #c0392b · 深红 #96281e · 亮红 #d4553f · 金 #7cb6de
    ============================================================ */
 :root{
   --brand:#c0392b; --brand-deep:#96281e; --brand-bright:#d4553f;
-  --brand-soft:#f1f0ee; --brand-line:rgba(192,57,43,.18); --gold2:#5b8ba8;
+  --brand-soft:#f1f0ee; --brand-line:rgba(192,57,43,.18); --gold2:#7cb6de;
 }
 body{font-size:15.5px}
 
@@ -43,7 +43,7 @@ body{font-size:15.5px}
 .rbar .rb-tag{font-size:12px;padding:2px 9px;border-radius:0;background:var(--brand-soft);
   color:var(--brand-deep);border:1px solid var(--brand-line);white-space:nowrap}
 .rbar .rb-tag.ok{background:#eefaf3;color:#0b8a5c;border-color:rgba(11,138,92,.25)}
-.rbar .rb-tag.warn{background:#fdfcf9;color:#3f6b85;border-color:rgba(91,139,168,.35)}
+.rbar .rb-tag.warn{background:#fdfcf9;color:#4a8cba;border-color:rgba(124,182,222,.35)}
 .rbtn{
   font:inherit;font-size:13px;line-height:1;padding:8px 13px;border-radius:0;cursor:pointer;
   border:1px solid var(--brand-line);background:#fff;color:var(--brand-deep);
@@ -259,7 +259,7 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
 .rpt-nbox .bd{padding:16px 20px 4px;overflow:auto;font-size:13.5px;line-height:1.88;color:#3d3a33}
 .rpt-nbox .ns{border:1px solid #f4f1e9;background:linear-gradient(135deg,#fffdf6,#fffbf0);
   border-radius:0;padding:13px 16px;margin-bottom:12px}
-.rpt-nbox .ns .nt{display:flex;align-items:center;gap:7px;font-weight:800;color:#3f6b85;font-size:13px;margin-bottom:8px}
+.rpt-nbox .ns .nt{display:flex;align-items:center;gap:7px;font-weight:800;color:#4a8cba;font-size:13px;margin-bottom:8px}
 .rpt-nbox .ns .nt .ic{font-weight:400;font-size:14px}
 .rpt-nbox .ns .nb>*:first-child{margin-top:0}
 .rpt-nbox .ns .nb>*:last-child{margin-bottom:0}
@@ -346,11 +346,11 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
 .fl .fi{flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;
   border-radius:0;background:#f6f3f3}
 .fl .fi.k-pdf{background:#fdecee;color:#b32d22}
-.fl .fi.k-doc{background:#eaf1fd;color:#2b5fc7}
+.fl .fi.k-doc{background:#f4fafe;color:#4a95d9}
 .fl .fi.k-xls{background:#eaf7ef;color:#1a8a54}
 .fl .fi.k-ppt{background:#fdfbf8;color:#c97a4a}
 .fl .fi.k-img{background:#f0eefb;color:#5b48b8}
-.fl .fi.k-zip{background:#faf9f5;color:#4a7a96}
+.fl .fi.k-zip{background:#faf9f5;color:#5d9fc9}
 .fl .fn{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:600;color:#2f2c29;cursor:pointer;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fl .fn:hover{color:#b32d22}
@@ -429,7 +429,7 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
   .hist .h-card .h-txt{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;}
   .hist .h-more{display:none!important;}
   #printNotes .ns{border:1px solid #f0ece3;background:#fffdf6;border-radius:0;padding:12px 15px;margin-bottom:10px}
-  #printNotes .ns .nt{font-weight:800;color:#3f6b85;font-size:12.5px;margin-bottom:6px}
+  #printNotes .ns .nt{font-weight:800;color:#4a8cba;font-size:12.5px;margin-bottom:6px}
   #printNotes .ns .nb{font-size:12.5px;color:#4a463d;line-height:1.8}
   #printNotes .legend{display:grid;gap:7px}
   #printNotes .legend .lg{display:flex;gap:9px;align-items:flex-start}
@@ -487,7 +487,7 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
    ================================================================ */
 .rte b{color:#c0392b;}
 .rte strong{color:#c0392b;}
-.rte b.hl2, .rte strong.hl2{color:#1f5fa8;}
+.rte b.hl2, .rte strong.hl2{color:#2e8ac9;}
 .rte b.hl3, .rte strong.hl3{color:#6b3fa0;}
 /* 自定义色（色板里三色之外的）走 data-c 内联，第 6 条已经写进 style，这里不用管 */
 .rte [data-c]{border-radius:0;}
@@ -733,12 +733,12 @@ function render(){
    ---------------------------------------------------------------- */
 function btRepaint(){
   var MAP = {
-    '#c9a227':'#5b8ba8', '#b08a1f':'#4a7a96', '#e6c558':'#7aa6c0',
-    '#d8b64a':'#5b8ba8', '#d9b45c':'#5b8ba8', '#a8862c':'#4a7a96',
+    '#c9a227':'#7cb6de', '#b08a1f':'#5d9fc9', '#e6c558':'#a3d1ee',
+    '#d8b64a':'#7cb6de', '#d9b45c':'#7cb6de', '#a8862c':'#5d9fc9',
     '#d0202f':'#c0392b', '#c8102e':'#b32d22', '#a8111f':'#9e2a1f',
     '#a30f24':'#96281e', '#c81a33':'#b8322a', '#e43644':'#d4553f',
     '#8b1a1a':'#9e2a1f', '#fdf6dd':'#fbfaf6', '#f0e6c4':'#f4f1e9',
-    '#e0cfae':'#dbe7ee', '#e8d5a2':'#f0ece3'
+    '#e0cfae':'#e8f4fc', '#e8d5a2':'#f0ece3'
   };
   var all = document.querySelectorAll('[style]');
   for(var i = 0; i < all.length; i++){
@@ -2431,7 +2431,7 @@ function isMapChart(opt){ return !!mapSeriesOf(opt); }
 var BT = {
   /* ⚠️ 顺序即「未上色系列」的取色顺序：前 6 个必须家族互异。
      深红 #96281e 与首色同族，若排在前面会让第 5 个系列又变红（2026-09-17 修正）。 */
-  pal: ['#c0392b', '#00b0f0', '#5b8ba8', '#0b8a5c', '#7a5bb5', '#e0803a'],
+  pal: ['#c0392b', '#7fd0f5', '#7cb6de', '#0b8a5c', '#7a5bb5', '#e0803a'],
   ink: '#707075',      /* 轴标签墨色 */
   edge: '#e6e5e3'      /* x 轴轴线 */
 };
@@ -2478,14 +2478,14 @@ function btGrad(c, a1, a2){             /* 竖向渐变（顶→底） */
            colorStops:[{offset:0, color:btA(c, a1)}, {offset:1, color:btA(c, a2)}] };
 }
 /* ================= 色板归一：历史配色收敛到「参考图鲜红 + 参考图青蓝」 =================
-   背景：用户给的参考色是 红 #c0392b（图一横向渐变主色）与 蓝 #00b0f0（图二青蓝）。
-         库里 100+ 张图的 opt 是历年攒下来的，混着旧砖红 #c0392b、旧蓝 #00b0f0
+   背景：用户给的参考色是 红 #c0392b（图一横向渐变主色）与 蓝 #7fd0f5（图二青蓝）。
+         库里 100+ 张图的 opt 是历年攒下来的，混着旧砖红 #c0392b、旧蓝 #7fd0f5
          以及一批**暖灰粉**（#85858a / #d89098 之类）—— 那批粉才是「整页发粉」的元凶。
    做法：在颜色出口做「同族归一」—— 只调色相/饱和度，**保留原有明暗层次与业务语义**：
      · 红族   → 按明度分档到新红系（亮 #d14034 / 主 #c0392b / 深 #96281e / 极深 #8f2a20）
-     · 蓝族   → 按明度分档到青蓝系（浅 #7fd8f7 / 主 #00b0f0 / 深 #0089bd）
+     · 蓝族   → 按明度分档到青蓝系（浅 #7fd8f7 / 主 #7fd0f5 / 深 #0089bd）
      · 暖灰粉 → 中性灰（保明度），彻底去粉
-     · 金色 #5b8ba8 系 / 绿色 #0b8a5c 系 / 紫色 → **原样保留**
+     · 金色 #7cb6de 系 / 绿色 #0b8a5c 系 / 紫色 → **原样保留**
    ⚠️ 铁律：只碰颜色，data / xAxis.data 一个字节不动；每次渲染都从库里那份干净 opt
       重新推导，天然幂等，不会越描越黑。 */
 var BT_MAP = {
@@ -2495,7 +2495,7 @@ var BT_MAP = {
   '#dc3048':'#d14034', '#e04051':'#c0392b', '#c0392b':'#c0392b', '#d4553f':'#d14034',
   '#8f2a20':'#8f2a20', '#c0392b':'#c0392b',
   /* 蓝族 */
-  '#00b0f0':'#00b0f0', '#4a90d9':'#00b0f0', '#215f9e':'#0091cc', '#3f6b85':'#3f6b85',
+  '#7fd0f5':'#7fd0f5', '#4a90d9':'#7fd0f5', '#215f9e':'#0091cc', '#4a8cba':'#4a8cba',
   /* 暖灰粉 → 中性 */
   '#85858a':'#85858a', '#8a8a8f':'#8a8a8f', '#909095':'#909095', '#9c9ca1':'#9c9ca1',
   '#7c5c62':'#6a6a6f', '#e6e5e3':'#e6e5e3', '#e8e8e8':'#e6e5e3', '#efeeec':'#efeeec',
@@ -2543,7 +2543,7 @@ function btRetint(c){
   }
   if(blueish && S >= 0.20){                            /* 蓝族：按明度分档到青蓝 */
     if(L >= 0.62) return '#7fd8f7';
-    if(L >= 0.42) return '#00b0f0';
+    if(L >= 0.42) return '#7fd0f5';
     return '#0089bd';
   }
   return h;                                            /* 金 / 绿 / 紫：原样保留 */
@@ -2601,7 +2601,7 @@ function btTintKeep(c){
      ② 撞车的（同家族且明度差 <.20）→ 换到 BT_SER 里第一个「家族未被占用」的色
      ③ 家族全用尽才退回原色
    为什么放渲染层：库里 opt 一个字节不动；一处生效即覆盖全部研报；回退零成本。 */
-var BT_SER = ['#c0392b', '#00b0f0', '#5b8ba8', '#0b8a5c', '#7a5bb5', '#e0803a', '#5a8fd6', '#96281e'];
+var BT_SER = ['#c0392b', '#7fd0f5', '#7cb6de', '#0b8a5c', '#7a5bb5', '#e0803a', '#5a8fd6', '#96281e'];
 function btHSL(c){
   var v = btRGB(c); if(!v) return null;
   var r = v[0] / 255, g = v[1] / 255, b = v[2] / 255;
@@ -2618,7 +2618,7 @@ function btHSL(c){
 }
 /* 撞车判据：**色相接近 且 明度拉不开**（不按固定色相桶分档）。
    ⚠️ 曾按「家族桶」判定（红/蓝/金/绿/紫），结果 #b7791f 色相 34.7° 掉在
-      红(≤30°)与金(≥36°)的缝隙里 → 被当独立家族放过，与金 #5b8ba8 明度只差 .05
+      红(≤30°)与金(≥36°)的缝隙里 → 被当独立家族放过，与金 #7cb6de 明度只差 .05
       却判为不撞（2026-09-17 推演时抓到）。改成色相距离后没有死角。 */
 function btClash(a, b){
   if(!a || !b) return false;
@@ -2635,7 +2635,7 @@ function btClash(a, b){
 function btNameColor(name){
   var n = String(name || '').toUpperCase();
   if(n.indexOf('PB') >= 0) return '#c0392b';
-  if(n.indexOf('PE') >= 0) return '#00b0f0';
+  if(n.indexOf('PE') >= 0) return '#7fd0f5';
   return null;
 }
 function btDistinct(list){
@@ -5804,8 +5804,8 @@ RGATE.forEach(function(sp){
   if (window.__rteTools) return;
   window.__rteTools = 1;
 
-  var FG = ['#c0392b', '#a83024', '#c97a4a', '#5b8ba8', '#0f7b6c',
-            '#1f5fa8', '#3f51b5', '#6b3fa0', '#14100e', '#6b6259'];
+  var FG = ['#c0392b', '#a83024', '#c97a4a', '#7cb6de', '#0f7b6c',
+            '#2e8ac9', '#3f51b5', '#6b3fa0', '#14100e', '#6b6259'];
   var BG = ['#fff3cd', '#fde2e2', '#fce8d5', '#e3eefc', '#e6f4ea', '#efe6fa', '#efeae0'];
 
   function swatch(kind, c, id){
@@ -6006,7 +6006,7 @@ RGATE.forEach(function(sp){
      改法：① 命中加粗短语就**换 class**（保住三色体系）；
            ② 普通文字才包 span，且内联色带 !important（行内 important 压过样式表 important）；
            ③ 默认色 = 去掉类与内联色，回到裸 <b>（一级朱砂）。 */
-  var C_RED = '#c0392b', C_BLUE = '#1f5fa8', C_PURPLE = '#6b3fa0';
+  var C_RED = '#c0392b', C_BLUE = '#2e8ac9', C_PURPLE = '#6b3fa0';
 
   function _anc(n, box, names){
     while (n && n !== box){

@@ -737,3 +737,83 @@ PY
   所以卡片边界一定是句子边界，不会拦腰砍断。
 - **样式**：`.vbox .vlead` / `.vbox .vlist > li`（`report_theme.css` + `block_style.css` 各一份；
   线上靠 `rpt-blockstyle` 注入，改完要 `_patch_blockstyle.py` + 发布）。
+
+---
+
+## 12. ★★ 要点卡 kp：把「一大段」拆成「一条条」（2026-12-07 用户令 · 规则 #106）
+
+**用户原话**：「很多研报里的文字简简单单就能说清楚却堆积了一大堆文字……先简化，
+然后做成一条条的块状体，参考这种样式（左竖条 + 四字标题 + 一句话）。97 篇全改。」
+
+**首两篇样板**：`build/_kp/kp_600963.json`（岳阳林纸，24 模块 / 51 段 / 254 卡）、
+`build/_kp/kp_600459.json`（贵研铂业，27 模块 / 74 段 / 283 卡）。
+
+### 12.1 形态（CSS 在 `build/block_style.css` 末尾 ⑧ 段）
+
+```html
+<div class="kps">
+  <div class="kps-h">组标题（可选，来自原 .logic 的 .lt）</div>
+  <div class="kp b"><div class="kp-t">浆比纸赚</div><div class="kp-d">商品浆占收入 22%、占毛利 <b>55.3%</b></div></div>
+</div>
+```
+
+| 元素 | 规格 |
+|---|---|
+| 卡片 | 白米底 `#fdfaf3`、1px 边 `rgba(196,185,163,.8)`、左侧 **4px 纯色竖条**、内边距 11/16/11/14 |
+| 标题列 | 固定 **118px**、14.5px / 700、颜色 = 竖条色、字距 .5px |
+| 说明 | 13.5px / 1.78、暖墨灰 `#4a423e`、`<b>` 走朱砂 |
+| 圆角 | **0**（全站直角，规则 #101） |
+| 移动端 | ≤760px 改单列：标题在上、说明在下 |
+
+### 12.2 改写规则
+
+1. **标题 4 字为主，最多 6 字符**，要有判断，不要「一、二、三」式标题。
+   并列项必须同构（`矿床 / 电力 / 成本线`），不许混着来。
+2. **说明一句话、≤45 字**，必带 1 个关键数字（`<b>` 包）。超 45 字必换行，破坏齐整。
+3. **每段 3—8 张**（900 字左右通常 5—7 张）。
+4. **删**：口水（「换句话说」「一眼就能看出」「这就是…的定义」）、重复论述、同一件事的第二遍解释。
+   **留**：数字、因果链、判断句、时间点、可验证的推论。
+5. **颜色即语义**：`r` 红＝风险/亏损/利空、`b` 蓝＝结构/机制、`g` 绿＝优势/资源/利好、
+   `p` 紫＝预期/期权/估值。复用 #104 的 `--acc-*`，只补松绿 `--acc-g:#3f6b4a`。
+6. **禁用 `「」`**（preflight「正文无装饰符号」会红）。
+
+### 12.3 覆盖范围与禁区
+
+| 改 | 不改 |
+|---|---|
+| 所有 **≥150 字**的 `<p>` | `p.src` 来源 / 口径 / 免责声明 |
+| 所有 `.logic` 的 `.lv`（整块替换，`.lt` 转 `kps-h`） | 表格 |
+| 顶部核心结论 `wb_reports.verdict_html` | **含 SVG 文本的段落**：m3 股权树、m22 产业链图 |
+
+★★ **含 SVG 的段落绝不能碰** —— anchor 会命中图里的文字，整块替换会把整张图删掉。
+`dump_src.py` 已按 `<p>` 边界切，但 m3 / m22 的图内文字也在 `<p>` 里，只能靠人判断跳过。
+
+### 12.4 工具链（`build/_kp/`）
+
+```bash
+PY=~/.workbuddy/binaries/python/envs/default/bin/python
+$PY build/_kp/dump_src.py <code>        # → _kp/src_<code>.txt（长段落清单）
+# 写 _kp/kp_<code>.json（格式见 README.md）
+$PY build/_kp/apply_kp.py <code>        # 干跑：只报命中/未命中
+$PY build/_kp/apply_kp.py <code> --go   # 备份 + 写 seed + PATCH 库 + 回读
+$PY ~/.workbuddy/skills/luoshui-report-template/scripts/preflight.py <code>
+```
+
+★★ **`apply_kp.py` 不幂等**：anchor 是原文开头，改完就找不到了。重跑前必须
+`cp _kp/_bak/<code>_report.json seed/report_<code>.json`。
+
+### 12.5 核心结论（verdict）怎么改
+
+保留 `p.vlead` 导语与 `div.vkey` / `div.vtrack` 尾块，**中间的 `<p>` 与 `ul.vlist` 换成 4—6 张卡**。
+导语里已经说过的数字不要重复成卡（岳阳林纸导语讲了浆纸分部账，卡片就从「扣非连负」起）。
+JSON 里写成顶层 `"verdict": {"tone":"r","cards":[...]}`，`apply_kp.py` 会一并 PATCH `wb_reports.verdict_html`。
+
+⚠️ verdict 有**两处 seed**（`data_v31_*.json:shell.verdict` + `report_*.json:report.verdict_html`），
+本脚本只写库 + `report_<code>.json`；若之后要重跑 `push_reports_v31.py`，会从 `data_v31` 刷回旧版，
+届时需同步改 `shell.verdict`。
+
+### 12.6 验收
+
+- `apply_kp.py` 干跑 **零未命中**
+- `preflight.py <code>` 退出码 0
+- 抽 3 个模块截图：标题不换行、说明不溢出、颜色不乱
