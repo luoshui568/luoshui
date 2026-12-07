@@ -2673,11 +2673,14 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
     background:transparent !important;background-image:none !important;
     color:#2a2422;
   }
-  /* ---- 表格对齐（2026-12-07 第 33 轮用户令「表头居中，其他行全部空两格居左对齐」）----
-     本节取代 2026-10-19 的「全表居中」：**只有表头居中**，表体一律左对齐 + 左缩进 2 字。
-     ★ 缩进用 `padding-left:2em` 不用 `text-indent`：`text-indent` 只缩首行，
+  /* ---- 表格对齐（2026-12-07 第 34 轮用户令「表头也空两格居左对齐」）----
+     本节取代 2026-10-19 的「全表居中」：**表头与表体一律左对齐 + 左缩进 2 字**。
+     第 33 轮只改了表体、表头仍居中；第 34 轮用户要求表头也左对齐缩进 ⇒ 全表同一种对齐。
+     ★ 缩进用 `padding-left` 不用 `text-indent`：`text-indent` 只缩首行，
        折行的格子（股东名、说明列常见 2~3 行）第二行会弹回 12px，看着像「缺一块」。
-       `2em` 跟着字号走（13.5px 正文 ⇒ ≈27px），不写死 px。
+     ★★ 单位要分两种写：**表体用 `2em`**（正文 13.6px ⇒ 27.2px，跟着字号走）；
+       **表头必须写绝对 `27.2px`** —— 表头字号 16.8px，写 `2em` 会变成 33.6px，
+       比表体多缩 6.4px，左边缘就对不上了（第 34 轮第一版实拍踩过）。
      ★ 数字列 `.is-num` / 文本列 `.is-txt` 也必须一起改：这两类在主题
        `report_theme.css` 里是 `right !important` / `center !important`，
        只改通用 `td` 会漏掉所有数字列（原来就踩过「唯独数字列还是 right」）。
@@ -2685,7 +2688,7 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
        所以下面 `#mods` 那组 (1,2,3) 是真正生效的一组，两处必须同时改。 */
   .card table th,
   .card table td{text-align:left !important;vertical-align:middle !important;}
-  .card table th{text-align:center !important;}
+  .card table th{text-align:left !important;padding-left:27.2px !important;}   /* 与表体 2em 等值，见上 */
   .card table td{padding-left:2em !important;}
   .card table tbody tr > td.is-num{text-align:left !important;}
   .card table td.is-txt{text-align:left !important;}
@@ -2699,7 +2702,7 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
        （上一轮 `td.is-num` 就是这么被主题右对齐盖回去的，踩过一次。）
      ★ 单元格里只有 inline 子元素（实测 45 格，全是 strong/span/b），
        所以 `vertical-align` 直接生效，不必给 `td > *` 清 margin。
-     ★ 2026-12-07 第 33 轮：水平方向改为**表头居中 / 表体左对齐 + 2em 缩进**，
+     ★ 2026-12-07 第 33/34 轮：水平方向改为**全表左对齐 + 2em 缩进**（表头也一样），
        垂直仍是 middle（这条不动）。 */
   #mods .card table th,
   #mods .card table td,
@@ -2709,8 +2712,42 @@ table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0
     vertical-align:middle !important;
   }
   #mods .card table td{padding-left:2em !important;}
-  /* 表头自己那条 text-align:left 也要压掉（它没写 !important，但留着容易误读） */
-  #mods .card table tr:first-child > th{text-align:center !important;vertical-align:middle !important;}
+  /* 表头自己那条 text-align:left 也要压掉（它没写 !important，但留着容易误读）
+     ★ 2026-12-07 第 34 轮：表头由居中改为**左对齐 + 2em 缩进**，与表体一致。
+       这条特异度 (1,3,3)，是全站表头最终生效的一条。
+     ★★ 表头右侧 padding 必须同步收紧（16px → 8px）：表头 `white-space:nowrap`，
+       左缩进 2em（33.6px）是**实打实加宽**，6 列以上宽表会横向溢出
+       （002408 模块14 费用结构 6 列：表宽 1006 > 容器 972，右溢 34px 实测）。
+       左边多给 17.6、右边只留 6，净增 7.6/格，宽表才回得去（600456 模块7 6 列实测：
+       right=8 时右溢 4px，right=6 才归零）。 */
+  #mods .card table tr:first-child > th{
+    text-align:left !important;vertical-align:middle !important;
+    /* ★★ 这里**不能写 2em**：`em` 跟着各自字号走 —— 表头 16.8px 的 2em=33.6px，
+       表体 13.6px 的 2em=27.2px，差 6.4px ⇒ 表头比表体多缩一截、左边缘对不上
+       （第 34 轮第一版实拍就是这样）。改成与表体同值的**绝对缩进 27.2px**。 */
+    padding-left:27.2px !important;padding-right:6px !important;
+  }
+  /* ---- 宽表（≥7 列）缩进降一档：2em → 1em（2026-12-07 第 34 轮实测补丁）----
+     ★ 为什么必须降：表头 `white-space:nowrap`，2em 左缩进（33.6px）是**实打实加宽**，
+       7 列以上宽表直接撑破卡片。实测（新旧对照）：
+         000707 模块11 7 列 溢出 9 → 63px、卡片越界 0 → 1
+         000762 模块11 7 列 42 → 102px、模块14 7 列 70 → 128px
+         000830 模块16 7 列 31 → 84px
+       这几只在第 33 轮就**本来有溢出**（历史遗留），本轮会把它们推得更糟。
+     ★ 用 `:has()` 按列数分级（项目里已在用 `tr:first-child:not(:has(> th))`，可放心）：
+       只看「第一行第 7 个单元格存不存在」。老内核不支持 `:has()` 时整条失效、
+       退回 2em（只是更宽，不会破版），可接受。
+     ★ 表头与表体**一起降**：只降表头会让表头比表体少缩 10.4px、左边缘错位，
+       比缩进小一点更难看。宽表本来就挤，1em 是物理妥协。
+     ★ 实测效果：000707 63→0、000762 102/128→0、000830 84→0；000731（9 列、容器仅 936）
+       134→34px，仍未归零 —— 那张表是历史遗留的 9 列硬撑，不在本轮范围。 */
+  #mods .card table:has(tr:first-child > th:nth-child(7)) tr:first-child > th,
+  #mods .card table:has(tr:first-child > th:nth-child(7)) tbody tr > td{
+    padding-left:13.6px !important;   /* = 表体 13.6px × 1em；表头写 1em 会变 16.8px，又错位 */
+  }
+  #mods .card table:has(tr:first-child > th:nth-child(7)) tr:first-child > th{
+    padding-right:4px !important;
+  }
   /* 斑马纹：极淡纸色 ↔ 近白纸（不是蓝，也不是纯白）
      ★⚠️ 必须写 `td:not(:first-child)` 排除首列（实测踩坑）：
        `tr:nth-child(even) > td` 特异度 (0,2,4) **高于** 首列规则
@@ -3423,17 +3460,29 @@ tbody.tf-rest{ display:none; }
 }
 
 /* ================================================================
-   ⑨ 产业链图 hover：连线彻底让位（2026-12-07 用户令）
+   ⑨ 产业链图 hover：连线保留，相关实线 / 无关虚线（2026-12-07 用户令）
    ----------------------------------------------------------------
-   用户口径：「悬浮还是有一条线穿过，改掉」。
-   机制：`.iflow:hover .nd{opacity:.62}` 让非聚焦节点变半透明，
-   底下的 `.ed` 连线（哪怕已降到 .22）仍会从半透明红块里透出来，
-   视觉上就是「一条线穿过方框」。
-   ★ 只把线调淡解决不了 —— 只要节点 <1 就会透。线必须归零。
-   ★ 写在本文件（自有块）而不是 report_theme.css：后者会被并发会话整份重写。
-   ★ 用 `!important` 压过主题里的 `.iflow:hover .ed{opacity:.22}`（特异度同为 0,2,1）。
+   用户口径：「悬浮的时候也要显示箭头线，箭头线可以部分虚线部分实线使用」。
+   上一版把线整块归零（opacity:0）—— 线是没了，但拓扑也看不出来了。
+   现在：
+     · 与当前环节**相连**的边 → 实线、加粗、满色（`.eg.hi`）
+     · 其余边 → 虚线、降到 .32（`stroke-dasharray`，箭头三角仍在，能看出方向）
+     · 节点降到 .86（不是 .62 —— 只要低于 .8，底下的线就会从红块里透出来，
+       又变回「一条线穿过方框」）
+   ★ 类名由 block_style.js 的 bindFlow() 在 mouseover 时打，CSS 只负责表现。
+   ★ 写在自有块里，`!important` 压过主题的 `.iflow:hover .ed{opacity:.22}`。
    ================================================================ */
-.iflow:hover .ed{opacity:0 !important;}
+.iflow .eg{transition:opacity .16s ease;}
+.iflow.focus .eg{opacity:.32;}
+.iflow.focus .eg.hi{opacity:1;}
+.iflow.focus .eg:not(.hi) path[fill="none"],
+.iflow.focus .eg:not(.hi) line{stroke-dasharray:4 4;}
+.iflow.focus .eg.hi path[fill="none"],
+.iflow.focus .eg.hi line{stroke-width:2.4;}
+.iflow.focus .nd,
+.iflow.focus .cp{opacity:.86;transition:opacity .16s ease;}
+.iflow.focus .nd.hi,
+.iflow.focus .cp.hi{opacity:1;}
 
 </style>
 <script id="rpt-blockscript">
@@ -3950,6 +3999,57 @@ tbody.tf-rest{ display:none; }
       } catch (e) { return false; }
     }
 
+    /* ---------- 产业链图 hover：相关边实线 / 其余虚线 ---------- */
+    /* ★ 2026-12-07 用户令「悬浮的时候也要显示箭头线，箭头线可以部分虚线部分实线使用」。
+       上一版靠 CSS 把 `.ed` 整块 opacity:0 —— 线没了，拓扑也看不出来了。
+       这里给每个 `.iflow` 绑一次事件：mouseover 到某环节时，把 data-f/data-t
+       里含该 id 的边打 `.hi`（实线加粗），其余边由 CSS 转虚线淡显。       */
+    function bindFlow(root) {
+      if (!root.querySelectorAll) return;
+      var boxes = root.querySelectorAll('.iflow');
+      for (var b = 0; b < boxes.length; b++) {
+        var box = boxes[b];
+        if (box.__flowBound) continue;
+        box.__flowBound = 1;
+        (function (box) {
+          var cur = '';
+          function clear() {
+            cur = '';
+            box.classList.remove('focus');
+            var hs = box.querySelectorAll('.hi');
+            for (var j = 0; j < hs.length; j++) hs[j].classList.remove('hi');
+          }
+          box.addEventListener('mouseover', function (ev) {
+            var t = ev.target;
+            var g = t && t.closest ? t.closest('.nd,.cp') : null;
+            if (!g || !box.contains(g)) return;
+            var id = g.getAttribute('data-id') || '';
+            if (!id || id === cur) return;
+            cur = id;
+            box.classList.add('focus');
+            var egs = box.querySelectorAll('.eg');
+            var rel = {};
+            rel[id] = 1;
+            for (var i = 0; i < egs.length; i++) {
+              var f = egs[i].getAttribute('data-f') || '';
+              var ts = (egs[i].getAttribute('data-t') || '').split(/\s+/);
+              var on = (f === id) || ts.indexOf(id) >= 0;
+              egs[i].classList.toggle('hi', on);
+              if (on) {
+                if (f) rel[f] = 1;
+                for (var k = 0; k < ts.length; k++) if (ts[k]) rel[ts[k]] = 1;
+              }
+            }
+            var ns = box.querySelectorAll('.nd,.cp');
+            for (var j = 0; j < ns.length; j++) {
+              ns[j].classList.toggle('hi', !!rel[ns[j].getAttribute('data-id')]);
+            }
+          });
+          box.addEventListener('mouseleave', clear);
+        })(box);
+      }
+    }
+
     /* ---------- 调度 ---------- */
     var busy = false, timer = null;
     function once() {
@@ -3965,6 +4065,7 @@ tbody.tf-rest{ display:none; }
         splitEssence(document.body);      /* ★ 必须在 fixBold 之后：`**`→`<b>` 先落地，才能当切点 */
         fixDecimals(document.body);       /* ★ 必须在 markTxt 之后：会把文本改短，先让打标看原文 */
         if (RETINT) fixGold(document.body);   /* 宣纸风：默认不换色，见 RETINT 说明 */
+        bindFlow(document.body);
       } catch (e) {
         if (window.console && console.warn) console.warn('[rpt-blockscript]', e);
       }
