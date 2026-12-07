@@ -92,24 +92,53 @@ def _hbox(x, y, w, h, label, fill, fs=15, weight=700, rx=8, shadow=False, color=
                x + w / 2.0, y + h / 2.0 + fs * 0.36, color, fs, weight, label))
 
 
+def _pill_w(s, fs=12.5, pad=20, minw=50):
+    """比例卡片宽度：按**实际字宽**估（CJK ≈ 1.06em，ASCII ≈ 0.62em）。
+
+    ★ 原来写死 `56px` / `9*len+22`：`全资` 撑不满、`0.56%` 又贴边（用户截图可见
+      `%` 压在右边框上）。中英文混排时「按字符数」估算必然一头松一头挤。
+    """
+    w = sum(fs * (1.06 if ord(ch) > 0x2E80 else 0.62) for ch in s)
+    return max(minw, int(w + pad))
+
+
+def _pill(cx, cy, w, text, fs=12.5):
+    """白底比例卡片：**红色虚线边框** + 文字，几何中心 = (cx, cy)。
+
+    ★ 2026-12-07 第 28 轮用户令「持股比例卡片边框用红色虚线，位置和箭头线
+      水平垂直居中对齐」。三处调用（横向、纵向、子公司）统一走这一个函数，
+      以后改样式只改这里 —— 别再各写一份 rect。
+    ★ 调用方负责「在卡片处把线断开」（白色填充会盖住线，但虚线边框透出来
+      会看到线从卡片中间穿过，所以纵向箭头要分段画）。
+    """
+    return ('<rect x="%.1f" y="%.1f" width="%d" height="18" rx="9" fill="#ffffff" '
+            'stroke="#c8102e" stroke-width="1.3" stroke-dasharray="5 3"/>'
+            '<text x="%.1f" y="%.1f" text-anchor="middle" fill="#8c0a20" font-size:%.1f" '
+            'font-weight="700">%s</text>'
+            % (cx - w / 2.0, cy - 9, w, cx, cy + fs * 0.36, fs, text))
+
+
 def _varrow(cx, y_from, y_to, pct, pill):
-    """竖向箭头：y_from（上方块底）→ y_to（下方块顶）。pill=True 时带白底药丸。"""
-    out = ['<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
-           % (cx, y_from, cx, y_to - 6),
-           '<path d="M%d,%d L%d,%d L%d,%d Z" fill="#c8102e"/>'
-           % (cx - 5, y_to - 8, cx + 5, y_to - 8, cx, y_to)]
+    """竖向箭头：y_from（上方块底）→ y_to（下方块顶）。pill=True 时带白底药丸。
+
+    ★ 药丸**居中在箭头上**（cx），并把竖线断成上下两段 —— 原来的写法把药丸
+      偏到右侧 `cx+11`、线从卡片背后穿过，用户 2026-12-07 判为「没对齐」。
+    """
+    head = ['<path d="M%d,%d L%d,%d L%d,%d Z" fill="#c8102e"/>'
+            % (cx - 5, y_to - 8, cx + 5, y_to - 8, cx, y_to)]
     if not pct:
-        return ''.join(out)
-    if pill:
-        w = max(76, 9 * len(pct) + 22)
-        cy = (y_from + y_to) // 2
-        out.append('<rect x="%d" y="%d" width="%d" height="18" rx="9" fill="#ffffff"/>'
-                   '<text x="%d" y="%d" text-anchor="middle" fill="#8c0a20" font-size="12.5" '
-                   'font-weight="700">%s</text>' % (cx + 11, cy - 9, w, cx + 11 + w // 2, cy + 4, pct))
-    else:
-        out.append('<text x="%d" y="%d" fill="#8c0a20" font-size="12.5" font-weight="700">%s</text>'
-                   % (cx + 12, y_to - 11, pct))
-    return ''.join(out)
+        return ('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
+                % (cx, y_from, cx, y_to - 6)) + ''.join(head)
+    w = _pill_w(pct, 12.5, 24, 76)
+    cy = (y_from + y_to) // 2
+    return ''.join([
+        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
+        % (cx, y_from, cx, cy - 10),
+        '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#c8102e" stroke-width="2"/>'
+        % (cx, cy + 10, cx, y_to - 6),
+        ''.join(head),
+        _pill(cx, cy, w, pct),
+    ])
 
 
 # ================================================================ ① 环形占比
@@ -202,10 +231,123 @@ def _stats(items):
     return '\n'.join(out)
 
 
+def _strip_map(html):
+    """返回 (纯文本, 每个纯文本字符在 html 里的结束索引)。"""
+    out, idx, i, L = [], [], 0, len(html)
+    while i < L:
+        if html[i] == '<':
+            j = html.find('>', i)
+            if j < 0:
+                break
+            i = j + 1
+            continue
+        out.append(html[i])
+        idx.append(i + 1)
+        i += 1
+    return ''.join(out), idx
+
+
+BAL_TAGS = ('b', 'strong', 'i', 'em', 'u')
+
+
+def _balance_split(head, tail):
+    """切点落在行内标签内部时，把闭合补到 head 尾部、从 tail 头部摘掉。
+
+    ★ 用栈而非逐标签计数：`<b><strong>x</strong></b>` 这种嵌套，
+      逐标签补会排出 `<b><strong>x</b></strong>` 的非法顺序。
+    """
+    # ★ 属性必须从空白开始：写成 `[ >][^>]*` 会把 `<strong>文字</strong>` 整体
+    #   吃成一个 token（'[ >]' 命中 '>'，'[^>]*' 一直吃到下一个 '>'），标签永远配不平。
+    tag_re = re.compile(r'<(/?)(%s)(?:\\s[^>]*)?>' % '|'.join(BAL_TAGS))
+    stack = []
+    for m in tag_re.finditer(head):
+        t = m.group(2)
+        if m.group(1):                       # 闭合
+            if stack and stack[-1] == t:
+                stack.pop()
+        else:
+            stack.append(t)
+    if not stack:
+        return head, tail
+
+    closer = ''.join('</%s>' % t for t in reversed(stack))
+    # 切点落在标签内部 ⇒ tail 必然以这些闭合开头（可能夹空白）。
+    # ★ 只在这一步「原位摘掉」才安全：若改用 `tail.find(cl)` 去远处找，
+    #   遇到 body 里没有对应闭合的情况就会「补了却没删」，凭空多出孤立 `</strong>`
+    #   （688779 实踩：源 35/35 → 产物 40/41）。
+    i = 0
+    while i < len(tail) and tail[i] in ' \n\t':
+        i += 1
+    if tail[i:i + len(closer)] == closer:
+        return head + closer, tail[:i] + tail[i + len(closer):]
+
+    # 兜底：对不上就把切点退到最外层未闭合标签之前，两边都保持自洽（宁可 lead 短一点）
+    m0 = re.search(r'<%s(?:\\s[^>]*)?>' % stack[0], head)
+    if m0:
+        return head[:m0.start()], head[m0.start():] + tail
+    return head, tail
+
+
+def _split_lead(html, n=58):
+    """把一条长解读拆成「首句导语 + 余下全文」。
+
+    ★★★ 2026-10-22 用户令：「这种右边文本太多了，简洁一下，简洁不了就做成
+      点击弹窗显示」。m3 右侧「股权特点解读」原来每条 300—500 字，三条就把
+      版面压成一堵墙，左侧环图旁边空出一大片。
+      ⇒ 每条只常显**首句**（≈30 字），余下折进 `<details>`，点「展开全文」再看。
+      切点优先级：句号/分号 → 冒号 → 逗号；切完自检 `<b>` 配平。
+    """
+    plain, idx = _strip_map(html)
+    if len(plain) <= n + 14:          # 本来就短，不折叠
+        return html, ''
+
+    cut = None
+    # ① 首选「第一个句末标点」，且它落在 n 字之内 —— 这样 lead 是完整句子。
+    m = re.search(r'[。；!？]', plain)
+    if m and 12 <= m.start() <= n:
+        cut = idx[m.start()]
+    if cut is None:
+        # ② 否则硬截 n 字，但回退到最近的停顿，别把「34.32%」这类词切成两半。
+        #    ⚠️ 不能切在「：」上收尾 —— 如「…是股权最分散的央企：」后面才是答案，
+        #       读者看到一个悬空冒号等于没说（688779 第 2 条实踩）。
+        stops = [plain.rfind(ch, 22, n) for ch in '，、；—)）']
+        stops = [x for x in stops if x > 0]
+        k = (max(stops) + 1) if stops else n
+        cut = idx[min(k, len(idx) - 1)]
+    if cut is None or cut >= len(html):
+        return html, ''
+
+    head, tail = html[:cut], html[cut:]
+    head, tail = _balance_split(head, tail)
+    # 判断「最后一个可见字符」而不是字面结尾 —— 补齐闭合标签后 head 常以
+    # `</strong>` 收尾，直接 endswith('。') 会误判并多出一个省略号。
+    lastvis = _strip_map(head)[0][-1:]
+    if lastvis not in ('。', '；', '：', '!', '？', '…', '」', '”'):
+        head += '…'
+    return head, tail
+
+
 def _ul(items):
-    return '\n'.join(['        <ul class="sh3-ul">']
-                     + ['          <li>%s</li>' % s for s in items]
-                     + ['        </ul>'])
+    """要点列表：首句常显 + 「展开全文」折叠余下（原生 <details>，零 JS 零新 CSS）。"""
+    out = ['        <ul class="sh3-ul">']
+    for s in items:
+        head, tail = _split_lead(s)
+        if not tail:
+            out.append('          <li>%s</li>' % head)
+            continue
+        out.append('          <li>%s' % head)
+        out.append('            <details style="margin:5px 0 0 -2px;">')
+        out.append('              <summary style="cursor:pointer;font-size:12.5px;'
+                   'font-weight:700;color:#8b1a1a;letter-spacing:.2px;outline:none;">'
+                   '展开全文</summary>')
+        out.append('              <div style="margin:7px 0 2px 2px;padding:9px 13px;'
+                   'border-left:2px solid #e0cfae;background:#fdfbf5;'
+                   'border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.88;'
+                   'color:#4b4139;">%s</div>' % tail.lstrip())
+        out.append('            </details>')
+        out.append('          </li>')
+    out.append('        </ul>')
+    return '\n'.join(out)
 
 
 # ================================================================ ③ 前十大股东表
@@ -242,7 +384,17 @@ def _tree(t, svg_hint):
     y_last = ys[-1]
     bar_y = y_last + BAR_DY
     bar_bot = bar_y + BAR_H
-    th = (bar_bot + CHILD_DROP + CHILD_H + BOTTOM_PAD) if kids else (bar_bot + 24)
+    # ★ 2026-12-07 第 28 轮：子公司盒高**按最长名字自动算**，不再写死 212。
+    #   竖排文字每字一行（CHILD_LH），原来固定 212 而名字长达 26 字（≈395px）
+    #   ⇒ 文字从盒子里溢出去、被 SVG viewBox 裁掉半截（600963 实锤）。
+    #   「名字简化」是数据层的事，这里再兜一道，防以后又塞长名字。
+    child_lh = 15.2
+    max_len = max([len(k.get('label') or '') for k in kids] or [0])
+    # 上下各留 22px；下限 150（名字短时别拉成一根空长条）。
+    # ★ 上限只做「防疯」兜底（22 字 = 378px），不要压到 320 —— 压了就等于又把
+    #   长名字裁掉半截，正是这一轮要修的毛病。全站最长名字实测 22 字。
+    child_h = min(max(150, int(max_len * child_lh) + 44), 460)
+    th = (bar_bot + CHILD_DROP + child_h + BOTTOM_PAD) if kids else (bar_bot + 24)
 
     parts = ["""<defs>
           <linearGradient id="sh3g1" x1="0" y1="0" x2="1" y2="1">
@@ -270,15 +422,17 @@ def _tree(t, svg_hint):
     hy = y_last + BOX_H / 2.0
     hx0, hx1 = 125 + BOX_W, RGHT_X - 8
     hpct = last.get('pct') or ''
-    hw = max(82, 9 * len(hpct) + 28)
-    hcx = last.get('pill_x') or ((hx0 + RGHT_X) // 2)
+    hw = _pill_w(hpct, 12.5, 28, 82)
+    # ★ 卡片水平中心取**画出来的那段线**的中点（hx0..hx1），不是「两盒之间的空隙」中点
+    #   —— 箭头尖占了 8px，按空隙算会整体偏右 3~4px，用户 2026-12-07 判为「没对齐」。
+    hcx = last.get('pill_x') or ((hx0 + hx1) // 2)
     hline = ('<line x1="%d" y1="%.0f" x2="%d" y2="%.0f" stroke="#c8102e" stroke-width="2"/>'
              '<path d="M%d,%.0f L%d,%.0f L%d,%.0f Z" fill="#c8102e"/>'
              % (hx0, hy, hx1, hy, hx1 - 2, hy - 5, hx1 - 2, hy + 5, RGHT_X, hy))
     if hpct:   # 非持股关系（如行政隶属）不画比例药丸
-        hline += ('<rect x="%d" y="%.0f" width="%d" height="18" rx="9" fill="#ffffff"/>'
-                  '<text x="%d" y="%.0f" text-anchor="middle" fill="#8c0a20" font-size="12.5" '
-                  'font-weight="700">%s</text>' % (hcx - hw // 2, hy - 17, hw, hcx, hy - 4, hpct))
+        # ★ 卡片几何中心落在箭头线中点（hcx, hy）：原写法 y=hy-17 让卡片整体
+        #   高了 8px，看起来「浮在线的上方」，用户 2026-12-07 判为没对齐。
+        hline += _pill(hcx, hy, hw, hpct)
     parts.append(hline)
     parts.append(_hbox(RGHT_X, y_last, RGHT_W, BOX_H, last['label'], 'url(#sh3g1)'))
     # 竖向箭头：右侧方块 → 公司主条（带白底药丸）
@@ -298,19 +452,14 @@ def _tree(t, svg_hint):
             by = bar_bot + CHILD_DROP
             # pct 为 None / '' → 比例未披露：只画一根完整竖线，药丸处留空（不编造、不写「未披露」字样）
             if k.get('pct'):
-                pw = k.get('pct_w', 56)
+                pw = k.get('pct_w') or _pill_w(k['pct'], 11.5, 20, 50)
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot, cx, bar_bot + CHILD_PILL_CY - 9))
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" stroke-width="2"/>'
                              % (cx, bar_bot + CHILD_PILL_CY + 9, cx, bar_bot + CHILD_DROP - ARR))
                 parts.append('<path d="M%.1f,%d L%.1f,%d L%.1f,%d Z" fill="#c8102e"/>'
                              % (cx - 5.5, by - ARR, cx + 5.5, by - ARR, cx, by))
-                parts.append('<rect x="%.1f" y="%d" width="%d" height="18" rx="9" fill="#ffffff" '
-                             'stroke="#f0dfe2" stroke-width="1"/>'
-                             % (cx - pw / 2.0, bar_bot + CHILD_PILL_CY - 9, pw))
-                parts.append('<text x="%.1f" y="%d" text-anchor="middle" fill="#8c0a20" '
-                             'font-size="11.5" font-weight="700">%s</text>'
-                             % (cx, bar_bot + CHILD_PILL_CY + 4.5, k['pct']))
+                parts.append(_pill(cx, bar_bot + CHILD_PILL_CY, pw, k['pct'], 11.5))
             else:
                 parts.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#c8102e" '
                              'stroke-width="2" stroke-dasharray="4 3"/>'
@@ -318,8 +467,8 @@ def _tree(t, svg_hint):
                 parts.append('<path d="M%.1f,%d L%.1f,%d L%.1f,%d Z" fill="#c8102e"/>'
                              % (cx - 5.5, by - ARR, cx + 5.5, by - ARR, cx, by))
             parts.append('<rect x="%.1f" y="%d" width="%d" height="%d" rx="8" fill="url(#sh3g3)"/>'
-                         % (cx - CHILD_W / 2.0, by, CHILD_W, CHILD_H))
-            parts.append(_tspan_text(cx, by, k['label'], 15.2, CHILD_H))
+                         % (cx - CHILD_W / 2.0, by, CHILD_W, child_h))
+            parts.append(_tspan_text(cx, by, k['label'], child_lh, child_h))
 
     return ('<div class="sh3-tree">\n      '
             '<svg viewBox="0 0 %d %d" role="img" aria-label="%s">\n        %s\n      '

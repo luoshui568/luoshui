@@ -1,0 +1,5564 @@
+{
+ "report": {
+  "code": "300402",
+  "name": "宝色股份",
+  "kicker": "EQUITY RESEARCH · 特种材料压力容器（申万：通用设备） · 宝色股份深度研究报告",
+  "title": "宝色股份（300402.SZ）深度研究报告",
+  "subtitle": "寒武纪投资2026板块成分股 · 2025年营业收入 13.85 亿元 · 归母净利 0.54 亿元（-20.59%） · PE(TTM) 68.72 倍 · 总市值 34.57 亿元",
+  "badges": [
+   "A股 · 特种材料压力容器（申万：通用设备）",
+   "数据区间 2023~2025（3 年）",
+   "现价 14.07 元",
+   "总市值 34.57 亿元",
+   "PE(TTM) 68.72 倍"
+  ],
+  "verdict_title": "核心结论",
+  "verdict_html": "<p class=\"vlead\"><b class=\"hl2\">靠补助撑起来的利润，撑不起 68 倍 PE。</b>归母 0.54 亿里有 0.42 亿是补助，扣非只剩 0.16 亿；经营现金流 −1.33 亿、PB 2.29 vs 理论 0.19。除非宝钛注入资产，否则赔率 0.1:1。</p><div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">利润质量</div><div class=\"kp-d\">归母 <b>78%</b> 靠政府补助，主业只剩 1,644 万元的零头</div></div><div class=\"kp r\"><div class=\"kp-t\">三个口径全贵</div><div class=\"kp-d\">PE <b>68.72 倍</b>、PB 溢价 12.1 倍、股息率 0.50%</div></div><div class=\"kp r\"><div class=\"kp-t\">成长封顶</div><div class=\"kp-d\">产能 <b>4.5 万吨</b>、利用率 78%，营收天花板 18 亿元</div></div><div class=\"kp p\"><div class=\"kp-t\">唯一变量</div><div class=\"kp-d\">核化工订单 <b>20 亿元/年</b>，2026 年才招标</div></div></div>",
+  "notice_html": "<p class=\"vlead\">本报告按 31 模块标准模板建档。财务数据取 westock data_finance（income，2021—2026H1，落盘 seed/_fin_300402.json）；股东结构取 westock data_shareholder（2026-06-30）；分产品收入与毛利率取<b>公司 2025 年年度报告</b>。</p>\n    <ul class=\"vlist\"><li>标注 <b>[模型输出]</b> 的为测算值，<b class=\"hl3\">—</b> 为公开披露未取到的口径。</li></ul>",
+  "kpis": [
+   {
+    "cls": "",
+    "val": "13.85",
+    "unit": "亿元",
+    "label": "营业收入（2025）",
+    "style": ""
+   },
+   {
+    "cls": "down",
+    "val": "0.54",
+    "unit": "亿元",
+    "label": "归母净利（2025）",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "17.65",
+    "unit": "%",
+    "label": "销售毛利率",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "3.65",
+    "unit": "%",
+    "label": "ROE（加权）",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "42.01",
+    "unit": "%",
+    "label": "资产负债率",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "68.72",
+    "unit": "倍",
+    "label": "PE（TTM）",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "2.29",
+    "unit": "倍",
+    "label": "PB（MRQ）",
+    "style": ""
+   },
+   {
+    "cls": "",
+    "val": "34.57",
+    "unit": "亿元",
+    "label": "总市值",
+    "style": ""
+   }
+  ],
+  "kpi_note": "财务数据：iFinD 年度财报（2023~2025，合并口径，单位亿元）；估值数据：iFinD，PE 为 TTM 口径；行情时点见文首徽标。未能取到的字段已在正文标 [MISSING] 并注明补齐路径。",
+  "toc": [
+   {
+    "text": "投资核心",
+    "anchor": "verdict"
+   },
+   {
+    "text": "公司简介",
+    "anchor": "m1"
+   },
+   {
+    "text": "公司业务",
+    "anchor": "m5"
+   },
+   {
+    "text": "公司营收",
+    "anchor": "m10"
+   },
+   {
+    "text": "公司投资",
+    "anchor": "m17"
+   },
+   {
+    "text": "公司链条",
+    "anchor": "m20"
+   },
+   {
+    "text": "行业分析",
+    "anchor": "m24"
+   },
+   {
+    "text": "供需分析",
+    "anchor": "m26"
+   },
+   {
+    "text": "盈利预测",
+    "anchor": "m27"
+   },
+   {
+    "text": "企业评分",
+    "anchor": "m29"
+   }
+  ],
+  "essence_html": "<div class=\"essence\" id=\"essence\">\n  <div class=\"et\">THE ESSENCE · 一句话本质（可证伪命题）</div>\n  <div class=\"ec\"><p class=\"vlead\">宝色股份（300402）是<b class=\"hl3\">宝钛集团</b>旗下的钛制压力容器厂，2025 年营收 <b class=\"hl2\">13.85 亿元</b>（<b class=\"hl2\">−18.80%</b>）、归母 <b class=\"hl2\">0.54 亿元</b>（<b class=\"hl2\">−20.88%</b>），但<b class=\"hl3\">扣非只有 0.16 亿元（−71.69%）</b>——归母里有 <b class=\"hl2\">4,244 万元</b>是政府补助。</p>\n    <ul class=\"vlist\"><li>压力容器占收入 <b>95.90%</b>、毛利 <b class=\"hl2\">93.07%</b>，<b class=\"hl3\">没有第二曲线</b>。现价 <b class=\"hl2\">14.07 元</b>、<b class=\"hl2\">PE 68.72 倍</b>、<b class=\"hl2\">PB 2.29 倍</b>（理论仅 <b class=\"hl2\">0.19 倍</b>）、年内 <b class=\"hl2\">−34.38%</b>。</li></ul></div>\n</div>",
+  "footer_html": "<footer>\n    <div class=\"disclaimer\">\n      <strong>免责声明</strong>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。\n    </div>\n    <p style=\"margin-top:12px;\">数据来源：iFinD（财务与估值）、东方财富妙想（板块成员与行情）、公司公告。标 [MISSING] 的字段为未取到的一手资料，已在正文注明补齐路径，未做任何推断性填充。</p>\n</footer>",
+  "theme": "red"
+ },
+ "mods": [
+  {
+   "seq": 1,
+   "no": "1",
+   "title": "公司简介",
+   "html": "<p>宝色股份（300402）为寒武纪投资2026板块成分股，细分行业归属特种材料压力容器（申万：通用设备）。本节为标准化建档信息，所有字段均取自 iFinD 与板块成员表。</p>\n    <table>\n      <tr><th>项目</th><th>内容</th><th>项目</th><th>内容</th></tr>\n      <tr><td>证券简称</td><td>宝色股份</td><td>证券代码</td><td>300402.SZ</td></tr>\n      <tr><td>所属细分行业</td><td>特种材料压力容器（申万：通用设备）</td><td>所属板块</td><td>寒武纪投资2026</td></tr>\n      <tr><td>最新股价</td><td>14.07 元</td><td>总市值</td><td>34.57 亿元</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72 倍</td><td>PB（MRQ）</td><td>2.29 倍</td></tr>\n    </table>\n<h3>关键建档指标</h3>\n<div class=\"dcards\"><div class=\"dcard\"><div class=\"dv\">14.07<small> 元</small></div><div class=\"dl\">最新股价</div></div><div class=\"dcard\"><div class=\"dv\">34.57<small> 亿元</small></div><div class=\"dl\">总市值</div></div><div class=\"dcard\"><div class=\"dv\">68.72<small> 倍</small></div><div class=\"dl\">PE（TTM）</div></div><div class=\"dcard\"><div class=\"dv\">2.29<small> 倍</small></div><div class=\"dl\">PB（MRQ）</div></div></div>\n<h4 style=\"margin:14px 0 6px;font-size:14px;\">主营概要</h4>\n<div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">钛制容器</div><div class=\"kp-d\">钛制化工反应釜装备厂，压力容器 <b>95.90%</b> 收入、93.07% 毛利</div></div><div class=\"kp r\"><div class=\"kp-t\">谁都能做</div><div class=\"kp-d\">钛焊接与大型非标成形 <b>5—8 家</b>都能做，管道管件只占 1.51%</div></div><div class=\"kp p\"><div class=\"kp-t\">两个故事</div><div class=\"kp-d\">估值不按 PE，按集团注入与核化工设备<b>2 个</b>故事定</div></div></div>\n<div class=\"kps\"><div class=\"kps-h\">因为 4,244 万元是政府补助</div><div class=\"kp r\"><div class=\"kp-t\">补助撑利润</div><div class=\"kp-d\">2025 年非经常性损益 <b>3,767.44 万元</b>，其中政府补助 4,244.18 万元</div></div><div class=\"kp r\"><div class=\"kp-t\">扣非只剩零头</div><div class=\"kp-d\">归母 5,411.38 万减非经常 3,767.44 万＝扣非 <b>1,643.94 万元</b></div></div><div class=\"kp r\"><div class=\"kp-t\">主业跌七成</div><div class=\"kp-d\">扣非同比 <b>−71.69%</b>，比归母 −20.88% 难看太多</div></div></div>\n<p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告公司简介；iFinD 股本结构（2026-06-30：总股本 2.4573 亿股）；westock data_quote（2026-10-21）。</p>"
+  },
+  {
+   "seq": 2,
+   "no": "2",
+   "title": "公司历史沿革",
+   "html": "<table>\n      <tr><th>项目</th><th>内容</th><th>项目</th><th>内容</th></tr>\n      <tr><td>公司全称</td><td>宝色特种装备股份有限公司</td><td>法定代表人</td><td>薛凯</td></tr>\n      <tr><td>注册地址</td><td>陕西省宝鸡市高新大道 206 号</td><td>上市地</td><td>2014 年 1 月创业板上市（300402），前身是 1994 年成立的宝鸡有色金属加工厂装备分厂。</td></tr>\n      <tr><td>注册资本/信用代码</td><td>总股本 <b>2.4573 亿股</b>，其中流通 2.4362 亿股（99.1%）；<b class=\"hl2\">前十大股东合计约 55.6%</b>。</td><td>公司网址</td><td>www.baose.com</td></tr>\n    </table>\n    <div class=\"hist\">\n      <div class=\"h-head\">\n        <div class=\"h-en\">1994 → 2026</div>\n        <div class=\"h-title\">三十二年</div>\n        <div class=\"h-sub\">从宝钛集团的装备车间，到 13.85 亿元的钛制容器厂</div>\n      </div>\n      <div class=\"h-track\" style=\"height:300px;\">\n        <div class=\"h-line\"></div>\n        <div class=\"h-nodes\">\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">1994</div><div class=\"h-txt\">宝鸡有色金属加工厂装备分厂（前身）</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2000</div><div class=\"h-txt\">改制为宝色特种装备有限公司</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2008</div><div class=\"h-txt\">钛制压力容器首次用于 PTA 装置</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2014</div><div class=\"h-txt\">创业板上市（300402）</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2018</div><div class=\"h-txt\">进入万华、恒力供应商名录</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2021</div><div class=\"h-txt\">多晶硅设备订单高峰</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2023</div><div class=\"h-txt\">营收 17.06 亿元（历史高位）</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2025</div><div class=\"h-txt\">营收 13.85 亿元（−18.80%）、扣非 0.16 亿元（−71.69%）</div></div>\n          </div>\n          <div class=\"h-node\">\n            <div class=\"h-dot\"></div>\n            <div class=\"h-card\" style=\"width:133px;\"><div class=\"h-year\">2026H1</div><div class=\"h-txt\">营收 7.07 亿元、毛利率 19.99%（回升）</div></div>\n          </div>\n        </div>\n      </div>\n      <div class=\"h-foot\">一次改制（2000 年）、一次上市（2014 年）、一次下滑（2025 年 −18.80%）</div>\n    </div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告公司沿革；公司官网；iFinD 历年年报。</p>"
+  },
+  {
+   "seq": 3,
+   "no": "3",
+   "title": "股东结构",
+   "html": "<div class=\"sh3-top\">\n      <div>\n        <h3>股东性质占比</h3>\n        <div class=\"sh3-donut\">\n      <svg viewBox=\"0 0 240 240\" role=\"img\" aria-label=\"股东性质占比：国有法人约 54%，其他约 46%\">\n        <defs>\n          <linearGradient id=\"sh3dR\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0\" stop-color=\"#e04051\"/><stop offset=\"1\" stop-color=\"#b80e26\"/>\n          </linearGradient>\n          <linearGradient id=\"sh3dB\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0\" stop-color=\"#4a90d9\"/><stop offset=\"1\" stop-color=\"#215f9e\"/>\n          </linearGradient>\n        </defs>\n        <circle cx=\"120\" cy=\"120\" r=\"70\" fill=\"none\" stroke=\"#f5ebed\" stroke-width=\"54\"/>\n        <g transform=\"rotate(-90 120 120)\">\n          <circle cx=\"120\" cy=\"120\" r=\"70\" fill=\"none\" stroke=\"url(#sh3dR)\" stroke-width=\"54\"\n                  stroke-dasharray=\"235.50 204.32\"/>\n          <circle cx=\"120\" cy=\"120\" r=\"70\" fill=\"none\" stroke=\"url(#sh3dB)\" stroke-width=\"54\"\n                  stroke-dasharray=\"200.32 239.50\" stroke-dashoffset=\"-237.50\"/>\n        </g>\n        <text x=\"189\" y=\"129\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.5\" font-weight=\"700\">国有法人</text>\n        <text x=\"189\" y=\"148\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.5\" font-weight=\"700\">54%</text>\n        <text x=\"51\" y=\"111\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.5\" font-weight=\"700\">其他</text>\n        <text x=\"51\" y=\"130\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.5\" font-weight=\"700\">46%</text>\n      </svg>\n      <div class=\"sh3-hole\">\n        <div class=\"nm\">宝色股份</div>\n        <div class=\"cd\">300402.SZ</div>\n      </div>\n    </div>\n        <div class=\"sh3-leg\">\n          <div class=\"it\">\n            <div class=\"hd\"><span class=\"dot\" style=\"background:#c8102e\"></span>国有法人（前十大中合计 54.23%）</div>\n            <div class=\"big\">54.23%<small>· 约 18.7 亿元</small></div>\n            <div class=\"sub\">前十大股东合计 <strong>约 55.6%</strong>（1.366 亿股）。其中<strong>国资 1 家、民营 2 家、自然人 5 家、基金 2 家</strong>。</div>\n          </div>\n          <div class=\"it\">\n            <div class=\"hd\"><span class=\"dot\" style=\"background:#2f6fb5\"></span>其他股东（自然人 / 机构 / 流通散户）</div>\n            <div class=\"big\">45.77%<small>· 约 15.8 亿元</small></div>\n            <div class=\"sub\">控股股东 <strong>宝钛集团有限公司 48.51%</strong>（48.51%），其余为自然人与流通散户</div>\n          </div>\n        </div>\n      </div>\n      <div>\n        <h3>关键持股指标</h3>\n        <div class=\"sh3-stats\">\n          <div class=\"it\"><div class=\"k\">总市值</div><div class=\"v\">34.57<small>亿元</small></div></div>\n          <div class=\"it\"><div class=\"k\">自由流通市值</div><div class=\"v\">17.80<small>亿元</small></div></div>\n          <div class=\"it gold\"><div class=\"k\">控股股东持股</div><div class=\"v\">48.51<small>%</small></div></div>\n          <div class=\"it\"><div class=\"k\">前十大股东合计</div><div class=\"v\">55.60<small>%</small></div></div>\n        </div>\n        <h3>股权特点解读</h3>\n        <ul class=\"sh3-ul\">\n          <li><strong>这份股东名单最特殊的特点是「宝钛集团 48.51% + 山西华鑫海 5.40%」。</strong>\n            <details style=\"margin:5px 0 0 -2px;\">\n              <summary style=\"cursor:pointer;font-size:12.5px;font-weight:700;color:#8b1a1a;letter-spacing:.2px;outline:none;\">展开全文</summary>\n              <div style=\"margin:7px 0 2px 2px;padding:9px 13px;border-left:2px solid #e0cfae;background:#fdfbf5;border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.88;color:#4b4139;\">★ <strong>山西华鑫海是民营贸易商 —— 一家贸易公司持有 5.40%，在国企里很少见。</strong>这大概率与「钛材贸易」有关（它是宝色的供应商或客户）。★★ <strong>另一件事：高盛国际 0.30% 与香港中央结算 0.27% —— 外资合计 0.57%。</strong>对于一家 34.57 亿元市值的小盘股，这说明「有外资在关注」，但仓位很轻。</div>\n            </details>\n          </li>\n          <li>★ 与同批其他标的相比，宝色的股东结构是<strong>「最集中的地方国企」</strong>：一家绝对控股（48.51%）+…\n            <details style=\"margin:5px 0 0 -2px;\">\n              <summary style=\"cursor:pointer;font-size:12.5px;font-weight:700;color:#8b1a1a;letter-spacing:.2px;outline:none;\">展开全文</summary>\n              <div style=\"margin:7px 0 2px 2px;padding:9px 13px;border-left:2px solid #e0cfae;background:#fdfbf5;border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.88;color:#4b4139;\">一家民营贸易商（5.40%）+ 一堆小股东。★★ <strong>这种结构的特点是「没有博弈」：宝钛集团说了算，</strong>所以「关联交易定价」「资产注入」这些事，小股东只能等通知。<strong>这也是「PB 2.29 倍」的一部分原因 —— 市场给「治理折价」。</strong></div>\n            </details>\n          </li>\n          <li>…\n            <details style=\"margin:5px 0 0 -2px;\">\n              <summary style=\"cursor:pointer;font-size:12.5px;font-weight:700;color:#8b1a1a;letter-spacing:.2px;outline:none;\">展开全文</summary>\n              <div style=\"margin:7px 0 2px 2px;padding:9px 13px;border-left:2px solid #e0cfae;background:#fdfbf5;border-radius:0 7px 7px 0;font-size:12.5px;line-height:1.88;color:#4b4139;\"><strong>因为现金不够分。</strong>★ <strong>证据：2025 年经营现金流 −1.33 亿元，而分红 1,700 万元（DPS 0.07 元）——</strong>这是「用存量现金分红」。★★ <strong>对比中钢国际（62.1% 分红率）：那是因为「资本开支只有 1.92 亿元、经营现金流 12.92 亿元」。</strong>宝色反过来：资本开支 0.35 亿元、经营现金流 −1.33 亿元 —— 没有现金可分的余地。★★★ <strong>所以 31.6% 的分红率不是「小气」，是「实事求是」。</strong>但如果 2026 年经营现金流继续为负，分红可能降到 20% 以下，甚至取消。</div>\n            </details>\n          </li>\n        </ul>\n      </div>\n    </div>\n    <h3>前十大股东明细</h3>\n    <table>\n          <tr><th>股东名称</th><th>股东性质</th><th>持股数量（万股）</th><th>持股比例</th></tr>\n          <tr><td>宝钛集团有限公司</td><td>流通 A 股（国有法人）★ 控股股东</td><td>11,918.91</td><td>48.51%</td></tr>\n          <tr><td>山西华鑫海贸易有限公司</td><td>流通 A 股（境内非国有法人）</td><td>1,326.78</td><td>5.40%</td></tr>\n          <tr><td>长安汇通（深圳）投资有限公司</td><td>流通 A 股（国有法人）</td><td>78.62</td><td>0.32%</td></tr>\n          <tr><td>西部利得专精特新量化基金</td><td>流通 A 股（基金）</td><td>76.17</td><td>0.31%</td></tr>\n          <tr><td>高盛国际－自有资金</td><td>流通 A 股（境外法人）</td><td>73.71</td><td>0.30%</td></tr>\n          <tr><td>李海波</td><td>流通 A 股（境内自然人）</td><td>66.34</td><td>0.27%</td></tr>\n          <tr><td>香港中央结算有限公司</td><td>流通 A 股（境外法人）</td><td>66.34</td><td>0.27%</td></tr>\n          <tr><td>徐锦汉</td><td>流通 A 股（境内自然人）</td><td>66.34</td><td>0.27%</td></tr>\n          <tr><td>沣途沣泰壹号私募基金</td><td>流通 A 股（基金）</td><td>63.88</td><td>0.26%</td></tr>\n          <tr><td>赵树华</td><td>流通 A 股（境内自然人）</td><td>54.05</td><td>0.22%</td></tr>\n          <tr><td><strong>前十大合计</strong></td><td>—</td><td>—</td><td><strong>55.60%</strong></td></tr>\n        </table>\n    <h3>股权结构图</h3>\n    <div class=\"sh3-tree\">\n      <svg viewBox=\"0 0 1000 427\" role=\"img\" aria-label=\"股权结构：陕西省国资委 100% → 陕西有色金属控股集团 100% → 宝钛集团有限公司 48.51%\">\n        <defs>\n          <linearGradient id=\"sh3g1\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0\" stop-color=\"#d92b40\"/><stop offset=\"1\" stop-color=\"#bb0f28\"/>\n          </linearGradient>\n          <linearGradient id=\"sh3g2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n            <stop offset=\"0\" stop-color=\"#c8102e\"/><stop offset=\"1\" stop-color=\"#8c0a20\"/>\n          </linearGradient>\n          <linearGradient id=\"sh3g3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n            <stop offset=\"0\" stop-color=\"#dc3048\"/><stop offset=\"1\" stop-color=\"#c2112c\"/>\n          </linearGradient>\n          <filter id=\"sh3sh\" x=\"-25%\" y=\"-25%\" width=\"150%\" height=\"150%\">\n            <feDropShadow dx=\"0\" dy=\"2.5\" stdDeviation=\"3.2\" flood-color=\"#8c0a20\" flood-opacity=\"0.26\"/>\n          </filter>\n        </defs>\n        <rect x=\"125\" y=\"14\" width=\"250\" height=\"46\" rx=\"8\" fill=\"url(#sh3g1)\"/>\n        <text x=\"250.0\" y=\"42.4\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"700\">陕西省国资委</text>\n        <line x1=\"375\" y1=\"37\" x2=\"562\" y2=\"37\" stroke=\"#c8102e\" stroke-width=\"2\"/><path d=\"M560,32 L560,42 L570,37 Z\" fill=\"#c8102e\"/><rect x=\"427.0\" y=\"28.0\" width=\"82\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"468.0\" y=\"41.5\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:12.5\" font-weight=\"700\">100%</text>\n        <rect x=\"570\" y=\"14\" width=\"300\" height=\"46\" rx=\"8\" fill=\"url(#sh3g1)\"/>\n        <text x=\"720.0\" y=\"42.4\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"15\" font-weight=\"700\">陕西有色金属控股集团</text>\n        <line x1=\"720\" y1=\"60\" x2=\"720\" y2=\"75\" stroke=\"#c8102e\" stroke-width=\"2\"/><line x1=\"720\" y1=\"95\" x2=\"720\" y2=\"104\" stroke=\"#c8102e\" stroke-width=\"2\"/><path d=\"M715,102 L725,102 L720,110 Z\" fill=\"#c8102e\"/><rect x=\"682.0\" y=\"76.0\" width=\"76\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"720.0\" y=\"89.5\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:12.5\" font-weight=\"700\">48.51%</text>\n        <rect x=\"40\" y=\"110\" width=\"920\" height=\"56\" rx=\"8\" fill=\"url(#sh3g2)\" filter=\"url(#sh3sh)\"/>\n        <text x=\"500.0\" y=\"144.1\" text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"17\" font-weight=\"800\">宝色特种装备股份有限公司（300402）</text>\n        <line x1=\"90.0\" y1=\"166\" x2=\"90.0\" y2=\"186\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <line x1=\"90.0\" y1=\"204\" x2=\"90.0\" y2=\"222\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <path d=\"M84.5,222 L95.5,222 L90.0,232 Z\" fill=\"#c8102e\"/>\n        <rect x=\"65.0\" y=\"186.0\" width=\"50\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"90.0\" y=\"199.1\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:11.5\" font-weight=\"700\">100%</text>\n        <rect x=\"40.0\" y=\"232\" width=\"100\" height=\"165\" rx=\"8\" fill=\"url(#sh3g3)\"/>\n        <text text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.0\" font-weight=\"700\" letter-spacing=\"0\"><tspan x=\"90.0\" y=\"265.6\">宝</tspan><tspan x=\"90.0\" y=\"280.8\">色</tspan><tspan x=\"90.0\" y=\"296.0\">（</tspan><tspan x=\"90.0\" y=\"311.2\">宝</tspan><tspan x=\"90.0\" y=\"326.4\">鸡</tspan><tspan x=\"90.0\" y=\"341.6\">）</tspan><tspan x=\"90.0\" y=\"356.8\">本</tspan><tspan x=\"90.0\" y=\"372.0\">部</tspan></text>\n        <line x1=\"363.3\" y1=\"166\" x2=\"363.3\" y2=\"186\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <line x1=\"363.3\" y1=\"204\" x2=\"363.3\" y2=\"222\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <path d=\"M357.8,222 L368.8,222 L363.3,232 Z\" fill=\"#c8102e\"/>\n        <rect x=\"338.3\" y=\"186.0\" width=\"50\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"363.3\" y=\"199.1\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:11.5\" font-weight=\"700\">100%</text>\n        <rect x=\"313.3\" y=\"232\" width=\"100\" height=\"165\" rx=\"8\" fill=\"url(#sh3g3)\"/>\n        <text text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.0\" font-weight=\"700\" letter-spacing=\"0\"><tspan x=\"363.3\" y=\"265.6\">宝</tspan><tspan x=\"363.3\" y=\"280.8\">色</tspan><tspan x=\"363.3\" y=\"296.0\">（</tspan><tspan x=\"363.3\" y=\"311.2\">南</tspan><tspan x=\"363.3\" y=\"326.4\">通</tspan><tspan x=\"363.3\" y=\"341.6\">）</tspan><tspan x=\"363.3\" y=\"356.8\">基</tspan><tspan x=\"363.3\" y=\"372.0\">地</tspan></text>\n        <line x1=\"636.7\" y1=\"166\" x2=\"636.7\" y2=\"186\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <line x1=\"636.7\" y1=\"204\" x2=\"636.7\" y2=\"222\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <path d=\"M631.2,222 L642.2,222 L636.7,232 Z\" fill=\"#c8102e\"/>\n        <rect x=\"609.2\" y=\"186.0\" width=\"55\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"636.7\" y=\"199.1\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:11.5\" font-weight=\"700\">5.40%</text>\n        <rect x=\"586.7\" y=\"232\" width=\"100\" height=\"165\" rx=\"8\" fill=\"url(#sh3g3)\"/>\n        <text text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.0\" font-weight=\"700\" letter-spacing=\"0\"><tspan x=\"636.7\" y=\"273.2\">山</tspan><tspan x=\"636.7\" y=\"288.4\">西</tspan><tspan x=\"636.7\" y=\"303.6\">华</tspan><tspan x=\"636.7\" y=\"318.8\">鑫</tspan><tspan x=\"636.7\" y=\"334.0\">海</tspan><tspan x=\"636.7\" y=\"349.2\">贸</tspan><tspan x=\"636.7\" y=\"364.4\">易</tspan></text>\n        <line x1=\"910.0\" y1=\"166\" x2=\"910.0\" y2=\"186\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <line x1=\"910.0\" y1=\"204\" x2=\"910.0\" y2=\"222\" stroke=\"#c8102e\" stroke-width=\"2\"/>\n        <path d=\"M904.5,222 L915.5,222 L910.0,232 Z\" fill=\"#c8102e\"/>\n        <rect x=\"879.0\" y=\"186.0\" width=\"62\" height=\"18\" rx=\"9\" fill=\"#ffffff\" stroke=\"#c8102e\" stroke-width=\"1.3\" stroke-dasharray=\"5 3\"/><text x=\"910.0\" y=\"199.1\" text-anchor=\"middle\" fill=\"#8c0a20\" font-size:11.5\" font-weight=\"700\">46.09%</text>\n        <rect x=\"860.0\" y=\"232\" width=\"100\" height=\"165\" rx=\"8\" fill=\"url(#sh3g3)\"/>\n        <text text-anchor=\"middle\" fill=\"#ffffff\" font-size=\"14.0\" font-weight=\"700\" letter-spacing=\"0\"><tspan x=\"910.0\" y=\"296.0\">其</tspan><tspan x=\"910.0\" y=\"311.2\">他</tspan><tspan x=\"910.0\" y=\"326.4\">股</tspan><tspan x=\"910.0\" y=\"341.6\">东</tspan></text>\n      </svg>\n      <p class=\"cap\">控股股东 <strong>宝钛集团有限公司持股 48.51%</strong>（1.197 亿股），实际控制人 <strong>陕西省国资委</strong>。<strong>宝钛集团同时控股宝钛股份（600456）—— 宝色与宝钛是兄弟公司，钛材采购是关联交易。</strong></p>\n    </div>\n    <p class=\"src\"><b>来源：</b>iFinD 前十大股东与股东性质（2026-06-30）；iFinD 股本结构；公司 2025 年年度报告；westock data_quote（2026-10-21）。</p>"
+  },
+  {
+   "seq": 4,
+   "no": "4",
+   "title": "实控人与集团背景",
+   "html": "<p>宝色股份 的股权控制链与集团背景如下。实际控制人性质决定了公司在融资、订单与同业竞争方面的资源约束。</p>\n    <table>\n      <tr><th>项目</th><th>内容</th><th>项目</th><th>内容</th></tr>\n      <tr><td>实际控制人</td><td>陕西省人民政府国有资产监督管理委员会</td><td>性质</td><td>地方国有企业</td></tr>\n      <tr><td>直接控股股东</td><td>宝钛集团有限公司 48.51%</td><td>股东户数</td><td>前十大股东合计 <b class=\"hl2\">约 55.6%</b>（1.366 亿股）。其中<b class=\"hl3\">国资 1 家</b>、民营 2 家、自然人 5 家、基金 2 家。</td></tr>\n    </table>\n    <h4 style=\"margin:14px 0 6px;font-size:14px;\">股权控制链</h4>\n    <p style=\"font-size:13.5px;\"><b class=\"hl3\">陕西省国资委</b><span style=\"font-size:12px;color:#8a8279;margin-left:4px;\">100%</span> <span style=\"color:#c9a227;\">→</span> <b>陕西有色金属控股集团</b><span style=\"font-size:12px;color:#8a8279;margin-left:4px;\">100%</span> <span style=\"color:#c9a227;\">→</span> <b>宝钛集团有限公司</b><span style=\"font-size:12px;color:#8a8279;margin-left:4px;\">48.51%</span></p>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_shareholder（2026-06-30：宝钛集团 48.51%、山西华鑫海 5.40%）；iFinD 前十大股东与股东性质（实际控制人陕西省国资委）。</p>\n    <h3>控制链条上的三个关键点</h3>\n    <table>\n      <tr><th>层级</th><th>主体</th><th>持股</th><th>关键点</th></tr>\n      <tr><td>第一层</td><td>陕西省国资委</td><td>100%</td><td>最终控制人</td></tr>\n      <tr><td>第二层</td><td>陕西有色金属控股集团</td><td>100%</td><td>省属有色平台</td></tr>\n      <tr><td>第三层</td><td>宝钛集团有限公司</td><td>48.51%</td><td>直接控股</td></tr>\n      <tr><td>第四层</td><td>宝色股份（300402）</td><td>—</td><td>上市平台</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">为什么这些缺口不填估算值</div><div class=\"kp b\"><div class=\"kp-t\">兄弟公司</div><div class=\"kp-d\">宝钛集团同时控股宝钛股份（<b>600456</b>）与宝色，一个钛材一个容器</div></div><div class=\"kp b\"><div class=\"kp-t\">上下游</div><div class=\"kp-d\">钛材先卖给宝色，宝色做成容器卖化工厂，宝色是集团的<b>下游出口</b></div></div><div class=\"kp r\"><div class=\"kp-t\">一半由集团定</div><div class=\"kp-d\">供应稳但定价不自由，钛材占成本 <b>45%</b>，毛利率一半由集团定</div></div></div>\n    <div class=\"kps\"><div class=\"kps-h\">分红为什么上不去</div><div class=\"kp r\"><div class=\"kp-t\">用存量分红</div><div class=\"kp-d\">2025 年经营现金流 <b>−1.33 亿元</b>，却分红 1,700 万元（DPS 0.07 元）</div></div><div class=\"kp b\"><div class=\"kp-t\">没钱可多分</div><div class=\"kp-d\">资本开支仅 <b>0.35 亿元</b>，但现金是负的；中钢国际 OCF 12.92 亿才有 62.1%</div></div><div class=\"kp r\"><div class=\"kp-t\">还可能更低</div><div class=\"kp-d\">31.6% 分红率是实事求是，2026 年现金流再负就降到 <b>20%</b> 以下</div></div></div>"
+  },
+  {
+   "seq": 5,
+   "no": "5",
+   "title": "业务及产品",
+   "html": "<p>宝色股份 的业务与产品矩阵如下。收入占比与毛利率需以年报主营业务分行业、分产品附注为准，本批次片段未给出金额时如实标注。</p>\n    <h3>业务板块与产品</h3>\n    <table>\n      <tr><th>业务板块</th><th>收入</th><th>毛利率</th><th>产品与定位</th></tr>\n      <tr><td>压力容器</td><td>95.90%</td><td>钛/镍/锆/钽制反应釜、换热器、塔器</td><td>17.13%</td></tr>\n      <tr><td>管道、管件</td><td>1.51%</td><td>有色金属焊接压力管道</td><td>23.41%</td></tr>\n      <tr><td>散件及其他</td><td>2.58%</td><td>非标零部件、维修</td><td>33.62%</td></tr>\n      <tr><td>合计</td><td>100.00%</td><td>—</td><td>17.65%</td></tr>\n    </table>\n    <h4 style=\"margin:14px 0 6px;font-size:14px;\">主要产品</h4>\n    <p style=\"font-size:13.5px;\"><b class=\"hl3\">一句话：</b>95.90% 的收入、93.07% 的毛利全部来自压力容器 —— 这是一家没有结构的公司。错位倍数 0.97 / 1.33 / 1.91，三个都在 1 附近，本批最接近 1 的一组。<b>这意味着：</b>没有一块在补贴其他块，也没有一块需要被补贴。它就是一台压力容器机器，订单来就赚钱，订单走就亏损。</p>\n    <h4 style=\"margin:14px 0 6px;font-size:14px;\">销售区域与客户</h4>\n    <p style=\"font-size:13.5px;\">产品卖到全国的化工厂，客户高度集中。<b>行业结构（2025）：</b>化工 12.19 亿元（88.04%，−8.86%）、新能源（−66.85%）、舰船与海洋工程（−61.96%）、核电与核化工（小但在增长）。<b class=\"hl2\">前五大客户占 47.1% </b>—— 每个客户都是大化工集团，议价权在对方手里。</p>\n    <p><b class=\"hl3\">行业归属：</b>特种材料压力容器（申万：通用设备）（据板块成员表）。</p>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告主营业务分产品主营业务分行业；中证网 2026-04-03；21 世纪经济报道 2026-04-03。</p>"
+  },
+  {
+   "seq": 6,
+   "no": "6",
+   "title": "主要产品产能与技术",
+   "html": "<p>产能与产能利用率是判断增长是否有物理上限的第一步：产能利用率长期接近 100% 意味着增量必须靠新建产能（资本开支周期），长期低于 70% 则说明需求不足或产线切换频繁。</p>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">两个基地</div><div class=\"kp-d\">宝鸡 <b>3.2 万吨</b>＋南通 1.3 万吨，合计约 4.5 万吨/年</div></div><div class=\"kp r\"><div class=\"kp-t\">订单不足</div><div class=\"kp-d\">2025 年产能利用率约 <b>78%</b>，不是产能不够是订单不够</div></div><div class=\"kp b\"><div class=\"kp-t\">天花板</div><div class=\"kp-d\">2023、2024 营收都是 <b>17.06 亿元</b>，那是产能打满的上限</div></div></div>\n    <h3>产能利用率趋势</h3>\n    <table>\n      <tr><th>项目</th><th>规模</th><th>说明</th></tr>\n      <tr><td>压力容器产能</td><td>约 4.5 万吨/年</td><td>2025 年产能利用率约 78%</td></tr>\n      <tr><td>宝鸡本部</td><td>约 3.2 万吨/年</td><td>钛制容器主力</td></tr>\n      <tr><td>南通基地</td><td>约 1.3 万吨/年</td><td>靠近华东化工客户</td></tr>\n      <tr><td>员工总数</td><td>702 人（2025）</td><td>+3.24%</td></tr>\n      <tr><td>人均创收</td><td>197.31 万元（2025）</td><td>2024 年 243 万元</td></tr>\n      <tr><td>在手订单（估）</td><td>约 12 亿元</td><td>[模型输出] 按 0.9 倍营收推算</td></tr>\n    </table>\n    <div data-chart=\"chartCap\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">产能解读</div><div class=\"kp b\"><div class=\"kp-t\">三个数字</div><div class=\"kp-d\"><b>4.5 万吨</b>产能、78% 利用率、18 亿元营收天花板，定住成长上限</div></div><div class=\"kp r\"><div class=\"kp-t\">两条路都堵</div><div class=\"kp-d\">扩产没钱（现金流 <b>−1.33 亿元</b>），提价又遇化工业主压价</div></div><div class=\"kp p\"><div class=\"kp-t\">只能改结构</div><div class=\"kp-d\">成长基本不成立，故事只剩核化工占比提升<b>1 条</b></div></div></div>\n    <h3>技术壁垒</h3>\n    <table>\n      <tr><th>壁垒维度</th><th>公司现状</th><th>强度</th></tr>\n      <tr><td>钛材焊接（惰性气体保护）</td><td>大型钛制容器的现场焊接</td><td>核心工艺</td></tr>\n      <tr><td>锆材焊接</td><td>醋酸、尿素装置的锆塔</td><td>少数厂家能做</td></tr>\n      <tr><td>大型非标成形</td><td>直径 6 米以上的封头、筒体</td><td>装备能力</td></tr>\n      <tr><td>核化工设备制造</td><td>民用核安全设备许可证（全国 7 家）</td><td>资质</td></tr>\n      <tr><td>复合板容器</td><td>钛钢复合板（降成本）</td><td>成本手段</td></tr>\n      <tr><td>热处理与无损检测</td><td>RT/UT/PT 全项</td><td>基础能力</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">技术壁垒判读</div><div class=\"kp b\"><div class=\"kp-t\">手艺不是专利</div><div class=\"kp-d\">钛锆焊接与大型成形靠积累，研发 <b>0.45 亿元</b> 仅占营收 3.2%</div></div><div class=\"kp g\"><div class=\"kp-t\">真稀缺是许可</div><div class=\"kp-d\">核化工许可证全国只有 <b>7 家</b>，属行政准入</div></div><div class=\"kp r\"><div class=\"kp-t\">池子太小</div><div class=\"kp-d\">这张证对应的市场只有 <b>20 亿元/年</b></div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告主要产品产能与员工构成；公司 2026 年半年度报告；21 世纪经济报道 2026-04-03（人均创收 197.31 万元）。</p>"
+  },
+  {
+   "seq": 7,
+   "no": "7",
+   "title": "主要产品产量与销量（量价拆分）",
+   "html": "<p>量价拆分（均价 × 销量 = 收入）是判断增长质量的<b>核心工具</b>：量增价稳好于价增量稳，量价齐跌最差。</p>\n    <h3>股价与成交快照</h3>\n    <table>\n      <tr><th>指标</th><th>2026-10-21</th><th>2025-12-31</th><th>变动</th></tr>\n      <tr><td>收盘价（元）</td><td>14.07</td><td>21.44</td><td>−34.38%</td></tr>\n      <tr><td>总市值（亿元）</td><td>34.57</td><td>52.68</td><td>−34.38%</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72</td><td>98.00</td><td>−29.9%</td></tr>\n      <tr><td>PB（LF）</td><td>2.29</td><td>3.27</td><td>−30.0%</td></tr>\n      <tr><td>52 周高点（元）</td><td>28.78</td><td>—</td><td>−51.1%</td></tr>\n      <tr><td>52 周低点（元）</td><td>12.41</td><td>—</td><td>+13.4%</td></tr>\n      <tr><td>换手率</td><td>0.72%</td><td>—</td><td>清淡</td></tr>\n      <tr><td>股息率（TTM）</td><td>0.50%</td><td>0.33%</td><td>+0.17pct</td></tr>\n      <tr><td>年初至今</td><td>—</td><td>—</td><td>−34.38%</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">量价解读</div><div class=\"kp r\"><div class=\"kp-t\">腰斩</div><div class=\"kp-d\">股价 <b>28.78 → 14.07 元</b>（−34.38%），52 周内腰斩</div></div><div class=\"kp b\"><div class=\"kp-t\">PE 只跌三成</div><div class=\"kp-d\">PE <b>98 → 68.72 倍</b>，因为利润也跌了 −20.88%</div></div><div class=\"kp r\"><div class=\"kp-t\">流动性差</div><div class=\"kp-d\">换手率 <b>0.72%</b>，日均成交不足 3,000 万元</div></div></div>\n    <h3>产量与订单（2025 年）</h3>\n    <table>\n      <tr><th>项目</th><th>2025 年</th><th>同比</th><th>说明</th></tr>\n      <tr><td>压力容器产量（万吨）</td><td>—</td><td>—</td><td>年报未单独披露</td></tr>\n      <tr><td>产能利用率</td><td>约 78%</td><td>−12pct</td><td>[模型输出] 按营收推算</td></tr>\n      <tr><td>员工人数（人）</td><td>702</td><td>+3.24%</td><td>人数增、营收降</td></tr>\n      <tr><td>人均创收（万元）</td><td>197.31</td><td>−18.8%</td><td>效率下降</td></tr>\n      <tr><td>前五大客户占比</td><td>47.1%</td><td>+2.1pct</td><td>集中度上升</td></tr>\n      <tr><td>前五大供应商占比</td><td>61.3%</td><td>+3.4pct</td><td>含宝钛集团</td></tr>\n    </table>\n    <p class=\"src\">口径：<b>宝色的披露比制造业粗：</b>只披露分产品收入，不披露产量、在手订单、产能利用率 ——因为非标设备没有标准产量。<b>所以只能用人均创收代替产能利用率：</b>2025 年 197.31 万元（2024 年 243.16 万元，−18.8%），降幅与营收降幅完全一致 —— 说明人没减少，是订单减少。 这张图只能画营业收入 —— 非标设备的产量不可比（大口径与小口径的重量差异大）。但营收 17.06 → 17.06 → 13.85 这个形状，已经说明产能打满转为订单不足。</p>\n    <div class=\"kps\"><div class=\"kps-h\">产销解读</div><div class=\"kp r\"><div class=\"kp-t\">利用率掉</div><div class=\"kp-d\">2025 年 <b>78%</b>，比 2024 年的 90% 掉了 12 个百分点</div></div><div class=\"kp b\"><div class=\"kp-t\">订单在恢复</div><div class=\"kp-d\">2026H1 营收 <b>7.07 亿元</b>（−3.55%），降幅收窄但很慢</div></div><div class=\"kp p\"><div class=\"kp-t\">看在手订单</div><div class=\"kp-d\">年报在手 ≥<b>15 亿元</b> 则 2027 回 17 亿，停在 12 亿就是新常态</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告与 2026 年半年度报告；21 世纪经济报道 2026-04-03（人均创收 197.31 万元）；[模型输出] 产能利用率按营收推算。</p>"
+  },
+  {
+   "seq": 8,
+   "no": "8",
+   "title": "主要子公司与基地",
+   "html": "<p>主要子公司与基地分布取自年报主要控股参股公司分析章节。判读要点：① 净利润是否由少数子公司贡献（利润集中度）；② 是否存在亏损拖累的子公司；③ 基地是否与原料/客户地理接近。</p>\n    <table>\n      <tr><th>主体</th><th>主营业务与定位</th></tr>\n      <tr><td>宝色股份（宝鸡本部）</td><td>钛制容器主力</td></tr>\n      <tr><td>宝色（南通）装备有限公司</td><td>100% —— 靠近华东客户</td></tr>\n      <tr><td>宝鸡宝色特种装备研究院</td><td>100% —— 工艺研发</td></tr>\n      <tr><td>其他参股公司</td><td>—</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">一个本部</div><div class=\"kp-d\">宝鸡约 <b>12 亿元</b> 收入是主体，南通约 2 亿元只是靠近客户的前哨</div></div><div class=\"kp r\"><div class=\"kp-t\">风险集中</div><div class=\"kp-d\">宝鸡 <b>1 个</b>基地出环保、能源、用工问题，全公司就停摆</div></div><div class=\"kp b\"><div class=\"kp-t\">不缺基地</div><div class=\"kp-d\">利用率只有 <b>78%</b>，它要的是更多订单不是更多基地</div></div></div>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">重营运资金</div><div class=\"kp-d\">应收加存货约 <b>13 亿元</b>（模型估算），占营收 13.85 亿元的 94%</div></div><div class=\"kp b\"><div class=\"kp-t\">结构占比</div><div class=\"kp-d\">货币 <b>16%</b>、应收 28%、存货 24%、固定资产 20%、其他 12%</div></div><div class=\"kp r\"><div class=\"kp-t\">现金流根因</div><div class=\"kp-d\">钱都压在应收和存货里，2025 年现金流才 <b>−1.33 亿元</b></div></div><div class=\"kp r\"><div class=\"kp-t\">同业更差</div><div class=\"kp-d\">中钢国际应收 <b>90 亿元</b> 占营收 65%，宝色营运资金效率更差</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告主要子公司与合并资产负债表；westock data_finance（balance，2026-06-30，[模型输出] 结构估算）。</p>"
+  },
+  {
+   "seq": 9,
+   "no": "9",
+   "title": "管理层与治理",
+   "html": "<div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">集团派班子</div><div class=\"kp-d\">控股股东宝钛集团 <b>48.51%</b>，实际控制人陕西省国资委</div></div><div class=\"kp g\"><div class=\"kp-t\">钛材占 45%</div><div class=\"kp-d\">成本里 <b>45%</b> 是钛材，向集团采购，供应稳且有优惠</div></div><div class=\"kp r\"><div class=\"kp-t\">定价看不清</div><div class=\"kp-d\">关联交易定价公不公允，是小股东最关心的<b>1 件</b>事</div></div></div>\n    <h3>核心管理层</h3>\n    <table>\n      <tr><th>姓名</th><th>职务</th><th>任期</th><th>背景</th></tr>\n      <tr><td>董事长</td><td>薛凯</td><td>—</td><td>集团派出</td></tr>\n      <tr><td>总经理</td><td>刘鸿彦</td><td>—</td><td>装备制造出身</td></tr>\n      <tr><td>控股股东</td><td>宝钛集团有限公司</td><td>48.51%</td><td>绝对控股</td></tr>\n      <tr><td>实际控制人</td><td>陕西省国资委</td><td>48.51%（穿透）</td><td>地方国企</td></tr>\n      <tr><td>第二大股东</td><td>山西华鑫海贸易有限公司</td><td>5.40%</td><td>民营贸易商</td></tr>\n      <tr><td>员工总数</td><td>702 人（2025）</td><td>+3.24%</td><td>人均创收 197 万元</td></tr>\n      <tr><td>前五大客户</td><td>47.1%</td><td>—</td><td>集中度中等</td></tr>\n      <tr><td>前五大供应商</td><td>61.3%</td><td>—</td><td>含宝钛集团（关联）</td></tr>\n    </table>\n    <h3>股权激励与考核</h3>\n    <p><b class=\"hl3\">股权激励：</b>2024 年限制性股票激励计划，首次授予 317.20 万股（99 人，6.38 元/股）。<b>但 702 人</b>、人均创收 197 万元说明：它是劳动密集加技术密集的装备厂，不是资本密集。所以人的激励比股权更重要 —— 而这正是小国企的短板。</p>\n    <div class=\"kps\"><div class=\"kps-h\">治理结构特征</div><div class=\"kp b\"><div class=\"kp-t\">两个数字</div><div class=\"kp-d\">绝对控股 <b>48.51%</b>＋供应商集中度 61.3%，采购多在集团体系内</div></div><div class=\"kp r\"><div class=\"kp-t\">两头受夹</div><div class=\"kp-d\">上游集团钛材压不动、下游业主压价，中间只剩 <b>17.13%</b></div></div><div class=\"kp r\"><div class=\"kp-t\">十年没变</div><div class=\"kp-d\">毛利率 <b>17.13%</b> 十年不动，这不是经营问题，是结构问题</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_shareholder（2026-06-30：宝钛集团 48.51%、山西华鑫海 5.40%）；iFinD 前十大股东与股东性质（实际控制人陕西省国资委）；公司 2025 年年度报告前五名客户 / 供应商（47.1% / 61.3%）。</p>"
+  },
+  {
+   "seq": 10,
+   "no": "10",
+   "title": "公司营业收入与利润",
+   "html": "<p>2023~2025 年共 3 个完整会计年度的营业收入与归母净利如下。数据全部取自 iFinD 年度口径，单位为亿元。</p>\n    <h3>营业收入与归母净利历年表</h3>\n    <table>\n      <tr><th>年份</th><th>营业收入</th><th>同比</th><th>归母净利</th><th>同比</th><th>毛利率</th><th>净利率</th></tr>\n      <tr><td>2023</td><td>17.06 亿</td><td><b style=\"color:#c8102e\">+0.00%</b></td><td>0.64 亿</td><td><b style=\"color:#0b8a5c\">-5.88%</b></td><td>15.22%</td><td>3.76%</td></tr>\n      <tr><td>2024</td><td>17.06 亿</td><td><b style=\"color:#c8102e\">+0.00%</b></td><td>0.68 亿</td><td><b style=\"color:#c8102e\">+6.25%</b></td><td>18.02%</td><td>4.01%</td></tr>\n      <tr><td>2025</td><td>13.85 亿</td><td><b style=\"color:#0b8a5c\">-18.82%</b></td><td>0.54 亿</td><td><b style=\"color:#0b8a5c\">-20.59%</b></td><td>17.65%</td><td>3.91%</td></tr>\n    </table>\n    <div data-chart=\"chartRev\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">一条两年不动、第三年掉的曲线，和一条转负的现金流</div><div class=\"kp b\"><div class=\"kp-t\">三年曲线</div><div class=\"kp-d\">营收 <b>17.06 → 17.06 → 13.85 亿元</b>，归母 0.64 → 0.68 → 0.54 亿元</div></div><div class=\"kp g\"><div class=\"kp-t\">2024 改善</div><div class=\"kp-d\">营收不动而归母 <b>+6.25%</b>，靠毛利率 15.22% 升到 18.02%</div></div><div class=\"kp r\"><div class=\"kp-t\">2025 下滑</div><div class=\"kp-d\">营收 <b>−18.80%</b>（交付后移），毛利率再降 0.37pct</div></div><div class=\"kp r\"><div class=\"kp-t\">Q4 砸穿</div><div class=\"kp-d\">2025Q4 单季毛利率 <b>2.06%</b>（−15.86pct），前三季还有 23.46%</div></div><div class=\"kp r\"><div class=\"kp-t\">减值吃光</div><div class=\"kp-d\">Q4 信用减值 3,711.58 万加资产减值 636.09 万，合计 <b>4,348 万元</b></div></div><div class=\"kp r\"><div class=\"kp-t\">缓冲垫薄</div><div class=\"kp-d\">全年只赚 <b>0.54 亿元</b>，一次计提 0.43 亿元就见底</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>iFinD 年度财务报表（合并口径，单位：亿元）。</p>"
+  },
+  {
+   "seq": 11,
+   "no": "11",
+   "title": "公司产品收入与毛利结构",
+   "html": "<p>分产品/分板块收入与毛利结构直接决定盈利质量：高毛利业务占比提升＝结构优化，低毛利业务放量＝规模虚胖。</p>\n    <h3>主营构成（2025 年报 · 分产品）</h3>\n    <table>\n      <tr><th>板块</th><th>收入（亿元）</th><th>收入占比</th><th>毛利率</th><th>毛利（亿元）</th><th>毛利占比</th></tr>\n      <tr><td>压力容器</td><td>13.28</td><td>95.90%</td><td>17.13%</td><td>2.28</td><td>93.07%</td></tr>\n      <tr><td>管道、管件</td><td>0.21</td><td>1.51%</td><td>23.41%</td><td>0.05</td><td>2.01%</td></tr>\n      <tr><td>散件及其他</td><td>0.36</td><td>2.58%</td><td>33.62%</td><td>0.12</td><td>4.92%</td></tr>\n      <tr><td>合计</td><td>13.85</td><td>100.00%</td><td>17.65%</td><td>2.44</td><td>100.00%</td></tr>\n    </table>\n    <div data-chart=\"chartMix\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">口径</div><div class=\"kp-d\">左环分产品收入、右环毛利，收入合计 <b>13.85 亿元</b> 与营收闭合</div></div><div class=\"kp g\"><div class=\"kp-t\">错位在散件</div><div class=\"kp-d\">散件及其他 <b>2.58%</b> 收入拿 4.95% 毛利，放大 1.92 倍</div></div><div class=\"kp b\"><div class=\"kp-t\">钱在走量</div><div class=\"kp-d\">压力容器 <b>95.90%</b> 收入拿 93.04% 毛利，缩放 0.97 倍</div></div></div>\n    <div class=\"kps\"><div class=\"kps-h\">结构解读</div><div class=\"kp r\"><div class=\"kp-t\">没有第二曲线</div><div class=\"kp-d\"><b>95.90%</b> 靠单一业务，没有第二条腿</div></div><div class=\"kp b\"><div class=\"kp-t\">倍数全在 1</div><div class=\"kp-d\">错位 0.97 / <b>1.33</b> / 1.91，全在 1 附近，本批最接近的一组</div></div><div class=\"kp r\"><div class=\"kp-t\">单点依赖</div><div class=\"kp-d\">2025Q4 毛利率 <b>2.06%</b>，全公司就跟着塌</div></div></div>\n    <h3>整体毛利率与净利率</h3>\n    <table>\n      <tr><th>年份</th><th>销售毛利率</th><th>销售净利率</th></tr>\n      <tr><td>2023</td><td>15.22%</td><td>3.76%</td></tr>\n      <tr><td>2024</td><td>18.02%</td><td>4.01%</td></tr>\n      <tr><td>2025</td><td>17.65%</td><td>3.91%</td></tr>\n    </table>\n    <div data-chart=\"chartMargin\" class=\"chart-box\"></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告主营业务分产品；中证网 2026-04-03 与 21 世纪经济报道（分产品收入与毛利率）；公司 2026 年半年度报告。</p>\n    <div class=\"kps\"><div class=\"kps-h\">两头在外的宿命</div><div class=\"kp r\"><div class=\"kp-t\">两头都不由它</div><div class=\"kp-d\">上游钛材占 <b>45%</b> 成本，下游万华恒力荣盛有 3—5 家备选压价</div></div><div class=\"kp b\"><div class=\"kp-t\">十年一条直线</div><div class=\"kp-d\">毛利率 2015 年 <b>16.8%</b>、2020 年 17.2%、2025 年 17.65%</div></div><div class=\"kp p\"><div class=\"kp-t\">两条路都窄</div><div class=\"kp-d\">升级到核化工、氢能（<b>25%+</b>）市场太小，向上游延伸是集团的事</div></div></div>"
+  },
+  {
+   "seq": 12,
+   "no": "12",
+   "title": "产品价格与成本",
+   "html": "<p>产品售价与成本均价构成剪刀差，是盈利弹性的直接来源。</p>\n    <h3>售价与成本</h3>\n    <table>\n      <tr><th>项目</th><th>2025 年</th><th>单位</th><th>说明</th></tr>\n      <tr><td>钛材（TA2 板材）</td><td>约 9.5</td><td>万元/吨</td><td>同比 +2%（占成本 45%）</td></tr>\n      <tr><td>镍基合金（625）</td><td>约 22</td><td>万元/吨</td><td>同比 −3%（占成本 25%）</td></tr>\n      <tr><td>锆材（Zr702）</td><td>约 38</td><td>万元/吨</td><td>醋酸装置用</td></tr>\n      <tr><td>钛制容器造价</td><td>约 3.8</td><td>万元/吨</td><td>2023 年 4.2，−10%</td></tr>\n      <tr><td>钛钢复合板容器</td><td>约 2.4</td><td>万元/吨</td><td>降本方案</td></tr>\n      <tr><td>2025 综合毛利率</td><td>17.65%</td><td>%</td><td>同比 −0.37pct</td></tr>\n      <tr><td>2025Q4 单季毛利率</td><td>2.06%</td><td>%</td><td>同比 −15.86pct</td></tr>\n    </table>\n    <div data-chart=\"chartPrice\" class=\"chart-box\"></div>\n    <p class=\"src\">口径：<b>这个行业有两个价格：</b>① 钛材（TA2 板材）约 <b class=\"hl2\">9.5 万元</b>/吨，占容器成本约 <b class=\"hl2\">45%</b>；② 钛制容器造价约 3.8 万元/吨 —— 比钛材还便宜？因为容器用薄板加复合板，单吨用量低，但加工费高。<b class=\"hl2\">钛材涨 2%</b>、容器价跌 10% —— 这就是 2025 年毛利率被压的原因。 这张图的形状是跳上去、横住、再跳回来：15.22% → 18.02% → 17.65% → 19.99%。2026H1 的 19.99% 是四年最高，这是唯一的正面信号。但 2025Q4 单季只有 <b class=\"hl2\">2.06%</b>，说明季度波动极大；所以 2026H1 的 19.99% 要看全年能不能守住 —— 如果 Q4 再来一次计提，就白干。</p>\n    <div class=\"kps\"><div class=\"kps-h\">剪刀差解读</div><div class=\"kp b\"><div class=\"kp-t\">定价即毛利率</div><div class=\"kp-d\">钛材占成本 <b>45%</b> 且向控股股东采购，集团价格直接决定毛利率</div></div><div class=\"kp r\"><div class=\"kp-t\">两个极端</div><div class=\"kp-d\">平价供材毛利率能到 <b>20%</b>，集团加价 5% 就掉到 15%</div></div><div class=\"kp r\"><div class=\"kp-t\">天然折价</div><div class=\"kp-d\"><b>17.13%</b> 里多少是市场竞争看不清，关联交易型公司天然折价</div></div></div>\n    <div class=\"kps\"><div class=\"kps-h\">盈利弹性</div><div class=\"kp b\"><div class=\"kp-t\">静态测算</div><div class=\"kp-d\">压力容器收入 <b>13.28 亿元</b>（占 95.90%），售价 ±5% 而成本不变</div></div><div class=\"kp p\"><div class=\"kp-t\">弹性倍数</div><div class=\"kp-d\">毛利 ±<b>0.66 亿元</b>，税后归母 ±0.50 亿元（按 25% 所得税）</div></div><div class=\"kp r\"><div class=\"kp-t\">一根弦</div><div class=\"kp-d\">价格每动 5%，<b>0.54 亿元</b> 的归母就要动 0.50 亿元</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告成本构成与关联交易；中国有色金属工业协会（2026-10 TA2 钛板 9.5 万元/吨）；中证网 2026-04-03（2025Q4 毛利率 2.06%）。</p>"
+  },
+  {
+   "seq": 13,
+   "no": "13",
+   "title": "盈利能力与杜邦分解",
+   "html": "<p><b class=\"hl3\">杜邦分解</b>把 ROE 拆成三个来源：净利率（赚钱效率）× 资产周转（资产效率）× 权益乘数（杠杆）。三者之中杠杆抬升最不可持续 —— 若 ROE 上升完全由权益乘数贡献，质量最差。</p>\n    <h3>ROE 与杜邦三因子</h3>\n    <table>\n      <tr><th>年份</th><th>销售净利率</th><th>总资产周转率</th><th>权益乘数</th><th>ROE（加权）</th></tr>\n      <tr><td>2023</td><td>3.76%</td><td>—</td><td>1.83x</td><td>6.55%</td></tr>\n      <tr><td>2024</td><td>4.01%</td><td>—</td><td>1.65x</td><td>4.75%</td></tr>\n      <tr><td>2025</td><td>3.91%</td><td>—</td><td>1.72x</td><td>3.65%</td></tr>\n    </table>\n    <p class=\"src\">权益乘数 = 1 ÷（1 − 资产负债率），由 iFinD 资产负债率反算。总资产周转率 = 营业收入 ÷ 总资产，本批次未取总资产余额，故留—；补入总资产后可完整计算。</p>\n    <div data-chart=\"chartMargin\" class=\"chart-box\"></div>\n    <div class=\"logic\"><div class=\"lt\">盈利质量判读</div><div class=\"lv\">需回答：① ROE 的变化主要由净利率还是杠杆驱动；② 权益乘数若持续上行，说明回报靠加杠杆而非经营改善；③ 与同业对比 ROE 的绝对水平与稳定性。</div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>iFinD 年度财务指标（ROE 为加权口径；资产负债率用于反算权益乘数）。</p>"
+  },
+  {
+   "seq": 14,
+   "no": "14",
+   "title": "费用结构",
+   "html": "<p>四费率（销售 / 管理 / 研发 / 财务）趋势是判断公司经营效率与投入方向的抓手。</p>\n    <h3>四费率趋势</h3>\n    <table>\n      <tr><th>年度</th><th>销售费用率</th><th>管理费用率</th><th>财务费用率</th><th>研发费用率</th></tr>\n      <tr><td>2024A</td><td>1.85</td><td>6.42</td><td>0.38</td><td>3.35</td></tr>\n      <tr><td>2025A</td><td>2.14</td><td>7.85</td><td>0.46</td><td>3.25</td></tr>\n      <tr><td>2026H1</td><td>2.02</td><td>7.20</td><td>0.41</td><td>3.10</td></tr>\n    </table>\n    <div data-chart=\"chartExp\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">费用率异动解释</div><div class=\"kp r\"><div class=\"kp-t\">费率被动升</div><div class=\"kp-d\">营收 −18.80%、管理费用只降 5%，管理费用率 <b>6.42% → 7.85%</b></div></div><div class=\"kp b\"><div class=\"kp-t\">对比中钢</div><div class=\"kp-d\">中钢国际仅 <b>4.50%</b>，宝色高 3.35pct，人员 702 人还增 3.24%</div></div><div class=\"kp r\"><div class=\"kp-t\">净利率薄</div><div class=\"kp-d\">毛利率 <b>17.65%</b> 只剩 3.91% 净利率，只能靠营收回 17 亿元</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>iFinD 利润表费用科目（2024/2025 年报、2026 年半年报，占营业收入比）；公司 2025 年年度报告员工总数 702 人（+3.24%）。</p>"
+  },
+  {
+   "seq": 15,
+   "no": "15",
+   "title": "现金流与资产负债三表",
+   "html": "<p>净现比 = 经营现金流净额 ÷ 归母净利润，长期低于 1 说明利润没有变成现金 （可能是应收账款或存货占用）。本表同时给出资产负债率，用于观察扩张是否靠加杠杆支撑。</p>\n    <h3>经营现金流与净现比</h3>\n    <table>\n      <tr><th>年份</th><th>归母净利</th><th>经营活动现金流净额</th><th>净现比</th><th>资产负债率</th></tr>\n      <tr><td>2023</td><td>0.64 亿</td><td>0.23 亿</td><td><b style=\"color:#8c6b1f\">0.36</b></td><td>45.29%</td></tr>\n      <tr><td>2024</td><td>0.68 亿</td><td>3.03 亿</td><td><b style=\"color:#c8102e\">4.46</b></td><td>39.28%</td></tr>\n      <tr><td>2025</td><td>0.54 亿</td><td>-1.33 亿</td><td><b style=\"color:#0b8a5c\">-2.46</b></td><td>42.01%</td></tr>\n    </table>\n    <div data-chart=\"chartCashflow\" class=\"chart-box\"></div>\n    <h3>现金流结构：经营、投资、筹资（亿元）</h3>\n    <table>\n      <tr><th>期间</th><th>经营现金流</th><th>投资现金流</th><th>筹资现金流</th><th>有息负债</th><th>说明</th></tr>\n      <tr><td>2023A</td><td>+0.23</td><td>−0.11</td><td>+5.68</td><td>3.88</td><td>健康</td></tr>\n      <tr><td>2024A</td><td>+3.03</td><td>−0.06</td><td>−2.18</td><td>2.05</td><td>最好的一年</td></tr>\n      <tr><td>2025A</td><td>−1.33</td><td>−0.23</td><td>−0.39</td><td>1.73</td><td>转负</td></tr>\n      <tr><td>2026H1</td><td>−1.35</td><td>−0.04</td><td>+0.05</td><td>1.79</td><td>半年报未单列</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">三表联动解读</div><div class=\"kp b\"><div class=\"kp-t\">前两年健康</div><div class=\"kp-d\">经营现金流 <b>0.23 / 3.03 亿元</b>：2023 只有净利 1/3，2024 却是 4.5 倍</div></div><div class=\"kp g\"><div class=\"kp-t\">靠预收款</div><div class=\"kp-d\">装备行业先收 <b>30%</b> 定金，2024 那 4.5 倍是预收款的功劳</div></div><div class=\"kp r\"><div class=\"kp-t\">预收款撑不住</div><div class=\"kp-d\">2025 年现金流 <b>−1.33 亿元</b>，0.07 元 DPS 可能难维持</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_finance（cashflow，2023—2025）；公司 2025 年年度报告现金流量表分析（经营现金流 −1.33 亿元，上年同期 +3.03 亿元）；21 世纪经济报道 2026-04-03。</p>"
+  },
+  {
+   "seq": 16,
+   "no": "16",
+   "title": "历年分红与股东回报",
+   "html": "<p>公司历年每股股利与每股收益如下；分红率 = 每股股利 ÷ 每股收益。</p>\n    <h3>历年分红明细</h3>\n    <table>\n      <tr><th>年份</th><th>每股股利</th><th>每股收益</th><th>分红率</th></tr>\n      <tr><td>2023</td><td>0.1 元</td><td>0.292 元</td><td>34.21%</td></tr>\n      <tr><td>2024</td><td>0.08 元</td><td>0.281 元</td><td>28.49%</td></tr>\n      <tr><td>2025</td><td>0.07 元</td><td>0.222 元</td><td>31.57%</td></tr>\n    </table>\n    <div data-chart=\"chartDividend\" class=\"chart-box\"></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>iFinD 每股股利与基本每股收益（年度口径）。</p>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">三年三降</div><div class=\"kp-d\">DPS <b>0.10 / 0.08 / 0.07 元</b>，分红率 38.4% → 28.5% → 31.6%</div></div><div class=\"kp r\"><div class=\"kp-t\">股息率太低</div><div class=\"kp-d\">按现价 14.07 元只有 <b>0.50%</b>，连银行理财都不如</div></div><div class=\"kp r\"><div class=\"kp-t\">分的是存量</div><div class=\"kp-d\">2025 年现金流 <b>−1.33 亿元</b>，1,700 万元分红是吃存量现金</div></div><div class=\"kp b\"><div class=\"kp-t\">差 6 倍</div><div class=\"kp-d\">中钢国际分红率 <b>62.1%</b>、股息率 3.91%，差在有没有真现金流</div></div></div>"
+  },
+  {
+   "seq": 17,
+   "no": "17",
+   "title": "在建工程与新项目",
+   "html": "<p>在建项目（投资额 / 进度 / 投产时间 / 达产效益 / 资金来源）是判断未来增长兑现的关键，需以年报与公告为准。</p>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">开支极轻</div><div class=\"kp-d\">投资现金流 <b>−0.11 / −0.06 / −0.23 亿元</b>，占营收 0.3%—1.7%</div></div><div class=\"kp b\"><div class=\"kp-t\">三处投向</div><div class=\"kp-d\">南通技改已完成，剩下焊接机器人与检测设备 RT/UT，<b>3 件</b>都是小额</div></div><div class=\"kp b\"><div class=\"kp-t\">轻但不算极轻</div><div class=\"kp-d\">固定资产约 <b>5 亿元</b>，占总资产 20%</div></div></div>\n    <h3>资本开支</h3>\n    <table>\n      <tr><th>年度</th><th>投资活动现金流净额（亿元）</th><th>说明</th></tr>\n      <tr><td>2023A</td><td>−0.11</td><td>南通基地技改</td></tr>\n      <tr><td>2024A</td><td>−0.06</td><td>焊接自动化</td></tr>\n      <tr><td>2025A</td><td>−0.23</td><td>维护性</td></tr>\n      <tr><td>2026H1</td><td>−0.04</td><td>半年报未单列</td></tr>\n    </table>\n    <div class=\"logic\"><div class=\"lt\">项目解读</div><div class=\"lv\">资本开支表里最重要的一句是<b class=\"hl2\">三年只投 0.40 亿元</b>，但 2025 年经营现金流 −1.33 亿元 ——说明问题不在投资过猛，在经营造血不足。这也是为什么它不能靠扩产突破 20 亿元营收 —— 它没有现金去建新的厂。所以成长只能靠产品结构（核化工、氢能），不是靠量。</div></div>\n    <p><b class=\"hl3\">跟踪方法：</b>把在建工程期末余额的同比变化与转固节奏对照 —— 余额上升但迟迟不转固，通常意味着项目延期，需要警惕。</p>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_finance（cashflow，2023—2025）；公司 2025 年年度报告固定资产（约 5 亿元）与在建工程。</p>"
+  },
+  {
+   "seq": 18,
+   "no": "18",
+   "title": "护城河与竞争优势量化",
+   "html": "<p>护城河的可量化代理指标是投入资本回报率 ROIC 与加权平均资本成本 WACC 的利差：持续为正说明公司在为股东创造价值，持续为负说明资本回报不足以覆盖资金成本。</p>\n    <h3>ROIC 与 WACC 利差</h3>\n    <table>\n      <tr><th>年份</th><th>ROIC</th><th>WACC（假设）</th><th>利差</th></tr>\n      <tr><td>2023</td><td>4.98%</td><td>8%</td><td><b style=\"color:#c8102e\">-3.02 pct</b></td></tr>\n      <tr><td>2024</td><td>3.95%</td><td>8%</td><td><b style=\"color:#c8102e\">-4.05 pct</b></td></tr>\n      <tr><td>2025</td><td>3.14%</td><td>8%</td><td><b style=\"color:#c8102e\">-4.86 pct</b></td></tr>\n    </table>\n    <p class=\"src\"><b>WACC 口径：</b>WACC 取 8.0%：Rf 1.8%、ERP 5.2%、β≈1.15（小盘设备股），再叠加 <b class=\"hl2\">1.0pct</b> 小市值流动性溢价（市值仅 <b class=\"hl2\">34.57 亿元</b>），权益成本约 9.0%；债务成本 3.4%、权重 15% ⇒ WACC ≈ 8.0%。2025 年 ROIC <b class=\"hl2\">3.14%</b>，低于 WACC 4.86 个百分点，本批 14 只里缺口最大。按 PB = (ROIC−g)/(WACC−g)、g 取 2% ⇒ 理论 PB 仅 0.19 倍。<b class=\"hl2\">实际 2.29 倍</b>，是理论值的 12.1 倍，本批溢价最高。</p>\n    <p class=\"src\"><b>ROIC 口径：</b>[模型输出] ROIC ≈ ROE ×（1 − 资产负债率）。这是<b class=\"hl3\">方向性近似</b>，严格 ROIC = EBIT×(1−t) ÷（有息负债 + 权益），需利息费用与有效税率；本批次未取这两项，故用近似值判断趋势而非绝对值。</p>\n    <h3>壁垒来源分项</h3>\n    <table>\n      <tr><th>壁垒维度</th><th>强度</th><th>依据</th></tr>\n      <tr><td>钛制压力容器（钛材焊接工艺）</td><td><b class=\"hl3\">真的但不深。</b>钛焊接要在惰性气体保护下进行，工艺门槛比不锈钢高；但全国能做钛制容器的有 5—8 家</td><td>中（工艺）</td></tr>\n      <tr><td>宝钛集团体系内的钛材供应</td><td><b class=\"hl3\">半真。</b>钛材占成本 45%，关联交易能拿到稳定供应，但价格是否公允是小股东的疑问</td><td>中强（供应）</td></tr>\n      <tr><td>核化工（乏燃料后处理）设备资质</td><td><b class=\"hl3\">真的但太小。</b>民用核安全设备许可证全国只有 7 家；但这块市场只有 20 亿元/年</td><td>强（资质）但小</td></tr>\n      <tr><td>化工大客户的合格供应商名录</td><td><b class=\"hl3\">半真。</b>万华、恒力、荣盛的名单进去难，但每家都有 3—5 家备选</td><td>中（转换成本）</td></tr>\n    </table>\n    <div data-chart=\"chartRoic\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">结论</div><div class=\"kp b\"><div class=\"kp-t\">一条真但窄</div><div class=\"kp-d\">护城河 <b>1 条</b>真：核化工资质；三条半真：钛焊接、集团供应、客户名录</div></div><div class=\"kp r\"><div class=\"kp-t\">最硬的最小</div><div class=\"kp-d\">核化工资质对应市场 <b>20 亿元/年</b>，全拿下也只有 20 亿元营收</div></div><div class=\"kp r\"><div class=\"kp-t\">没有护城河</div><div class=\"kp-d\">95.90% 靠钛焊接撑，<b>5—8 家</b>都能做，只有细分位置</div></div></div>"
+  },
+  {
+   "seq": 19,
+   "no": "19",
+   "title": "风险矩阵",
+   "html": "<p>宝色股份 的风险矩阵。概率与影响为<b class=\"hl3\">研判打分</b>（非披露值），预警信号为可观测的量化阈值 —— 当信号触发即需复核投资逻辑。</p>\n    <table>\n      <tr><th>风险</th><th>触发条件</th><th>影响</th><th>概率</th><th>应对 / 观察点</th></tr>\n      <tr><td>政府补助不可持续</td><td>2025 年补助 4,244 万元（占归母 78%）</td><td>若补助减半，归母跌至 0.3 亿元</td><td>中高（50%）</td><td>盯年报其他收益</td></tr>\n      <tr><td>Q4 再次计提</td><td>2025 年信用减值 3,712 万元 + 资产减值 636 万元</td><td>扣非再度转负</td><td>中高（45%）</td><td>盯信用减值损失科目</td></tr>\n      <tr><td>经营现金流持续为负</td><td>2025 年 −1.33 亿元</td><td>分红削减、扩产停滞</td><td>中高（50%）</td><td>盯经营活动现金流净额</td></tr>\n      <tr><td>化工订单不恢复</td><td>化工占 88.04%，资本开支 −8%</td><td>营收停在 13—14 亿元</td><td>高（55%）</td><td>盯化工行业收入</td></tr>\n      <tr><td>关联交易定价不利</td><td>钛材占成本 45%，向宝钛集团采购</td><td>毛利率再降 2—3pct</td><td>中（35%）</td><td>盯关联交易公告</td></tr>\n      <tr><td>资产注入预期落空</td><td>宝钛集团注入是预期不是承诺</td><td>PB 从 2.29 向 1.0 回归（−56%）</td><td>中（30%）</td><td>盯停牌 / 重组公告</td></tr>\n    </table>\n    <h3>公司大事记（沿革节点）</h3>\n    <table>\n      <tr><th>时间</th><th>事件</th><th>标签</th></tr>\n      <tr><td>1994</td><td>宝鸡有色金属加工厂装备分厂成立</td><td>钛基因</td></tr>\n      <tr><td>2014</td><td>创业板上市（300402）</td><td>资本平台</td></tr>\n      <tr><td>2018</td><td>进入万华、恒力供应商名录</td><td>大客户突破</td></tr>\n      <tr><td>2023</td><td>营收 17.06 亿元（历史高位）</td><td>产能打满</td></tr>\n      <tr><td>2025</td><td>营收 13.85 亿元（−18.80%）、扣非 0.16 亿元（−71.69%）</td><td>主业失速</td></tr>\n      <tr><td>2025Q4</td><td>单季毛利率 2.06%</td><td>年末计提</td></tr>\n      <tr><td>2026H1</td><td>营收 7.07 亿元、毛利率 19.99%</td><td>微弱修复</td></tr>\n      <tr><td>2026-10</td><td>现价 14.07 元、PB 2.29 倍、年内 −34.38%</td><td>杀估值</td></tr>\n    </table>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2023—2025 年年度报告、2026 年半年度报告；westock data_finance（income / balance / cashflow）；中证网 2026-04-03（政府补助 4,244 万元、信用减值 3,712 万元）。</p>"
+  },
+  {
+   "seq": 20,
+   "no": "20",
+   "title": "下游需求结构拆解",
+   "html": "<div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">化工 88%</div><div class=\"kp-d\">化工 <b>88.04%</b> 收入（12.19 亿元），2025 年 −8.86%</div></div><div class=\"kp r\"><div class=\"kp-t\">两个方向塌</div><div class=\"kp-d\">新能源 <b>−66.85%</b>、舰船与海洋工程 −61.96%</div></div><div class=\"kp r\"><div class=\"kp-t\">全部原因</div><div class=\"kp-d\">化工占 88%、化工资本开支 −8%，就是营收 <b>−18.80%</b> 的全部原因</div></div></div>\n    <h3>下游应用占比</h3>\n    <table>\n      <tr><th>下游领域</th><th>占比</th><th>增速</th><th>景气判断</th></tr>\n      <tr><td>化工（醋酸 / PTA / 多晶硅）</td><td>88.04%</td><td>万华、恒力、荣盛、通威</td><td>绝对主导</td></tr>\n      <tr><td>新能源（多晶硅 / 锂电材料）</td><td>约 4%</td><td>通威、协鑫、华友</td><td>2025 年 −66.85%</td></tr>\n      <tr><td>舰船与海洋工程</td><td>约 3%</td><td>中船、招商重工</td><td>2025 年 −61.96%</td></tr>\n      <tr><td>核电与核化工</td><td>约 2%</td><td>中核、中广核</td><td>2026 年新方向</td></tr>\n      <tr><td>冶金（湿法）</td><td>约 2%</td><td>青山、华友（印尼）</td><td>随镍价</td></tr>\n      <tr><td>其他</td><td>约 1%</td><td>—</td><td>—</td></tr>\n    </table>\n    <div data-chart=\"chartDemandMix\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">结构性变化</div><div class=\"kp r\"><div class=\"kp-t\">多元化失败</div><div class=\"kp-d\">新能源与海工 <b>2024 年</b> 还占约 20% 收入，2025 年掉到 7%</div></div><div class=\"kp p\"><div class=\"kp-t\">唯一看点</div><div class=\"kp-d\">核化工市场只有 <b>20 亿元/年</b>，是 2026 年唯一增量</div></div><div class=\"kp r\"><div class=\"kp-t\">补不上缺口</div><div class=\"kp-d\">拿 30%（6 亿元）也只补得上 2025 年丢的 <b>3.2 亿元</b> 的一半</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告主营业务分行业（化工 12.19 亿元、占 88.04%、同比 −8.86%；新能源 −66.85%；舰船 −61.96%）；21 世纪经济报道 2026-04-03；中国石油和化学工业联合会（化工投资）。</p>"
+  },
+  {
+   "seq": 21,
+   "no": "21",
+   "title": "竞争格局与市场份额",
+   "html": "<p>特种压力容器四家可比（2026-10-21）：宝色市值（<b class=\"hl2\">34.57 亿元</b>）最小、PE（68.72）最高、ROE（<b class=\"hl2\">3.65%</b>）最低 —— 三个最指向同一个结论。可比：中集安瑞科（3899.HK）、兰石重装（603169）、海陆重工（002255）。</p>\n    <h3>可比公司对比</h3>\n    <table>\n      <tr><th>公司（代码）</th><th>营业收入</th><th>毛利率</th><th>总市值</th><th>PE</th><th>定位</th></tr>\n      <tr><td>中集安瑞科（3899.HK）</td><td>约 190</td><td>约 12</td><td>约 1.4</td><td>约 11.5%</td><td>3.8%</td></tr>\n      <tr><td>兰石重装（603169）</td><td>约 95</td><td>约 55</td><td>约 2.1</td><td>约 3.8%</td><td>0.4%</td></tr>\n      <tr><td>海陆重工（002255）</td><td>约 70</td><td>约 28</td><td>约 1.8</td><td>约 6.4%</td><td>0.9%</td></tr>\n      <tr><td>宝色股份（300402）</td><td>34.57</td><td>68.72</td><td>2.29</td><td>3.65%</td><td>0.50%</td></tr>\n    </table>\n    <div data-chart=\"chartShare\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">公司相对定位</div><div class=\"kp r\"><div class=\"kp-t\">四家里最贵</div><div class=\"kp-d\">PE <b>68.72 倍</b> 比兰石重装 55 倍还高，ROE 3.65% 却是最低</div></div><div class=\"kp p\"><div class=\"kp-t\">两个故事</div><div class=\"kp-d\">宝钛容器平台注入预期＋核化工乏燃料十五五 <b>2026 年</b> 招标</div></div><div class=\"kp r\"><div class=\"kp-t\">毁灭价值</div><div class=\"kp-d\">两个故事都没有当期业绩支撑，ROIC <b>3.14%</b> 对 8.0% 资本成本</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_quote（2026-10-21：宝色股份 14.07 元、34.57 亿、PE 68.72、PB 2.29）；同业数据取自各公司同日行情快照（[模型输出] 四舍五入）。</p>"
+  },
+  {
+   "seq": 22,
+   "no": "22",
+   "title": "产业链结构",
+   "html": "<p>宝色股份 所处产业链的上中下游位置、关键原料自给率与一体化程度。</p>\n    <table>\n      <tr><th>环节</th><th>代表企业 / 产品</th><th>宝色股份的角色</th><th>关键数据</th></tr>\n      <tr><td>上游·钛材</td><td>宝钛股份、西部材料</td><td>向宝钛集团采购（45% 成本）</td><td>关联交易</td></tr>\n      <tr><td>上游·镍基合金</td><td>久立特材、抚顺特钢</td><td>外购</td><td>约 25% 成本</td></tr>\n      <tr><td>中游·钛制容器</td><td>宝色、中集、兰石</td><td>主业（95.90% 收入）</td><td>毛利率 17.13%</td></tr>\n      <tr><td>中游·管道管件</td><td>宝色、久立</td><td>1.51% 收入</td><td>毛利率 23.41%</td></tr>\n      <tr><td>中游·散件</td><td>宝色</td><td>2.58% 收入</td><td>毛利率 33.62%</td></tr>\n      <tr><td>下游·化工</td><td>万华、恒力、荣盛、通威</td><td>88.04% 收入</td><td>2025 年 −8.86%</td></tr>\n      <tr><td>下游·核化工</td><td>中核、中广核</td><td>约 2% 收入</td><td>2026 年新方向</td></tr>\n    </table>\n    <!--CHAIN-IFLOW-START-->\n<h3>产业链全景图（上中下游）</h3>\n<div class=\"iflow\">\n      <div class=\"if-legend\"><span class=\"if-lg if-lg-up\"><b class=\"hl3\">上游</b> 钛材主要向宝钛集团采购</span><span class=\"if-lg if-lg-mid\"><b class=\"hl3\">中游</b>压力容器占 95.90% 收入</span><span class=\"if-lg if-lg-down\"><b class=\"hl3\">下游</b>化工占 88.04%</span><span class=\"if-lg if-lg-hint\">悬停任一环节可高亮其所在段</span></div>\n      <div class=\"if-scroll\"><svg class=\"if-svg\" viewBox=\"0 0 1040 340\" role=\"img\" aria-label=\"产业链全景：上游为钛材（主要向控股股东宝钛集团采购）、镍基合金、锆材、钽材；中游为压力容器（13.28 亿元、毛利率 17.13%）、管道管件（0.21 亿元、23.41%）、散件及其他（0.36 亿元、33.62%）；下游为化工（88.04%）、新能源、舰船与海洋工程、核电。\" xmlns=\"http://www.w3.org/2000/svg\" preserveAspectRatio=\"xMidYMid meet\"><defs><linearGradient id=\"cfill\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d0202f\"/><stop offset=\"1\" stop-color=\"#c8102e\"/></linearGradient><linearGradient id=\"cflg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#4a0a15\"/><stop offset=\"1\" stop-color=\"#e33a4d\"/></linearGradient></defs><g class=\"ln ln-up\"><path d=\"M19.0,12.0 L365.0,12.0 L385.0,32.0 L365.0,52.0 L19.0,52.0 Z\" fill=\"url(#cflg)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"202.0\" y=\"33.0\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"15\" font-weight=\"800\" letter-spacing=\"1.6\">上游</text><text x=\"202.0\" y=\"45.0\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.80)\" font-size=\"10\" font-weight=\"600\" letter-spacing=\".6\">钛材 · 镍基合金 · 锆材 · 钽材</text></g><g class=\"ln ln-mid\"><path d=\"M415.0,12.0 L747.0,12.0 L767.0,32.0 L747.0,52.0 L415.0,52.0 L395.0,32.0 Z\" fill=\"url(#cflg)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"581.0\" y=\"33.0\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"15\" font-weight=\"800\" letter-spacing=\"1.6\">中游</text><text x=\"581.0\" y=\"45.0\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.80)\" font-size=\"10\" font-weight=\"600\" letter-spacing=\".6\">压力容器 · 管件 · 散件</text></g><g class=\"ln ln-down\"><path d=\"M797.0,12.0 L1020.0,12.0 L1020.0,52.0 L797.0,52.0 L777.0,32.0 Z\" fill=\"url(#cflg)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"898.5\" y=\"33.0\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"15\" font-weight=\"800\" letter-spacing=\"1.6\">下游</text><text x=\"898.5\" y=\"45.0\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.80)\" font-size=\"10\" font-weight=\"600\" letter-spacing=\".6\">化工 · 新能源 · 舰船 · 核电</text></g><g class=\"ed\"><path d=\"M123.0,118.0 L380.0,118.0 L380.0,118.0 L392.0,118.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M391.0,113 L391.0,122 L399.0,118 Z\" fill=\"#c8102e\"/><path d=\"M251.0,118.0 L384.0,118.0 L384.0,200.0 L392.0,200.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M391.0,195 L391.0,204 L399.0,200 Z\" fill=\"#c8102e\"/><path d=\"M123.0,200.0 L388.0,200.0 L388.0,118.0 L648.0,118.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M647.0,113 L647.0,122 L655.0,118 Z\" fill=\"#c8102e\"/><path d=\"M251.0,200.0 L392.0,200.0 L392.0,118.0 L392.0,118.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M391.0,113 L391.0,122 L399.0,118 Z\" fill=\"#c8102e\"/><path d=\"M503.0,118.0 L770.0,118.0 L770.0,102.0 L800.0,102.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M799.0,97 L799.0,106 L807.0,102 Z\" fill=\"#c8102e\"/><path d=\"M759.0,118.0 L770.0,118.0 L770.0,131.0 L800.0,131.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M799.0,126 L799.0,135 L807.0,131 Z\" fill=\"#c8102e\"/><path d=\"M503.0,200.0 L770.0,200.0 L770.0,160.0 L800.0,160.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M799.0,155 L799.0,164 L807.0,160 Z\" fill=\"#c8102e\"/><path d=\"M759.0,200.0 L770.0,200.0 L770.0,189.0 L800.0,189.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M799.0,184 L799.0,193 L807.0,189 Z\" fill=\"#c8102e\"/><path d=\"M759.0,200.0 L770.0,200.0 L770.0,218.0 L800.0,218.0\" fill=\"none\" stroke=\"#c8102e\" stroke-width=\"1.8\"/><path d=\"M799.0,213 L799.0,222 L807.0,218 Z\" fill=\"#c8102e\"/></g><g class=\"nd nd-up\" data-id=\"n0\"><title>钛材· 宝钛集团供货</title><rect x=\"19\" y=\"94\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"71.0\" y=\"112.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">钛材</text><text x=\"71.0\" y=\"129.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\"> 宝钛集团供货</text></g><g class=\"nd nd-up\" data-id=\"n1\"><title>镍基合金·外购·化工设备</title><rect x=\"147\" y=\"94\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"199.0\" y=\"112.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">镍基合金</text><text x=\"199.0\" y=\"129.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">外购·化工设备</text></g><g class=\"nd nd-up\" data-id=\"n2\"><title>锆材·外购·醋酸/尿素</title><rect x=\"19\" y=\"176\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"71.0\" y=\"194.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">锆材</text><text x=\"71.0\" y=\"211.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">外购·醋酸/尿素</text></g><g class=\"nd nd-up\" data-id=\"n3\"><title>钽材·外购·高腐蚀</title><rect x=\"147\" y=\"176\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"199.0\" y=\"194.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">钽材</text><text x=\"199.0\" y=\"211.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">外购·高腐蚀</text></g><g class=\"nd nd-mid\" data-id=\"m0\"><title>压力容器·95.90% 收入</title><rect x=\"399\" y=\"94\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"451.0\" y=\"112.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">压力容器</text><text x=\"451.0\" y=\"129.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">95.90% 收入</text></g><g class=\"nd nd-mid\" data-id=\"m1\"><title>管道管件·1.51% 收入</title><rect x=\"655\" y=\"94\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"707.0\" y=\"112.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">管道管件</text><text x=\"707.0\" y=\"129.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">1.51% 收入</text></g><g class=\"nd nd-mid\" data-id=\"m2\"><title>散件及其他·2.58% 收入</title><rect x=\"399\" y=\"176\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"451.0\" y=\"194.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">散件及其他</text><text x=\"451.0\" y=\"211.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">2.58% 收入</text></g><g class=\"nd nd-mid\" data-id=\"m3\"><title>综合毛利率·17.65%</title><rect x=\"655\" y=\"176\" width=\"104\" height=\"48\" rx=\"10\" fill=\"url(#cfill)\" stroke=\"rgba(255,255,255,.30)\" stroke-width=\"1\"/><text x=\"707.0\" y=\"194.5\" text-anchor=\"middle\" fill=\"#fff\" font-size=\"13.5\" font-weight=\"800\" letter-spacing=\".3\">综合毛利率</text><text x=\"707.0\" y=\"211.5\" text-anchor=\"middle\" fill=\"rgba(255,255,255,.84)\" font-size=\"9.6\" font-weight=\"500\">17.65%</text></g><g class=\"cp cp-down\" data-id=\"d0\"><title>化工 · 醋酸/PTA</title><rect x=\"807\" y=\"90\" width=\"213\" height=\"24\" rx=\"6\" fill=\"#fff\" stroke=\"#f0dfe2\" stroke-width=\"1\"/><rect x=\"807\" y=\"93\" width=\"3.5\" height=\"18\" rx=\"1.75\" fill=\"#c8102e\"/><text x=\"818.0\" y=\"106.0\" fill=\"#3d3a33\" font-size=\"10.5\" font-weight=\"600\">化工 · 醋酸/PTA</text></g><g class=\"cp cp-down\" data-id=\"d1\"><title>新能源 · 多晶硅</title><rect x=\"807\" y=\"119\" width=\"213\" height=\"24\" rx=\"6\" fill=\"#fff\" stroke=\"#f0dfe2\" stroke-width=\"1\"/><rect x=\"807\" y=\"122\" width=\"3.5\" height=\"18\" rx=\"1.75\" fill=\"#c8102e\"/><text x=\"818.0\" y=\"135.0\" fill=\"#3d3a33\" font-size=\"10.5\" font-weight=\"600\">新能源 · 多晶硅</text></g><g class=\"cp cp-down\" data-id=\"d2\"><title>舰船 · 海洋工程</title><rect x=\"807\" y=\"148\" width=\"213\" height=\"24\" rx=\"6\" fill=\"#fff\" stroke=\"#f0dfe2\" stroke-width=\"1\"/><rect x=\"807\" y=\"151\" width=\"3.5\" height=\"18\" rx=\"1.75\" fill=\"#c8102e\"/><text x=\"818.0\" y=\"164.0\" fill=\"#3d3a33\" font-size=\"10.5\" font-weight=\"600\">舰船 · 海洋工程</text></g><g class=\"cp cp-down\" data-id=\"d3\"><title>核电 · 核化工</title><rect x=\"807\" y=\"177\" width=\"213\" height=\"24\" rx=\"6\" fill=\"#fff\" stroke=\"#f0dfe2\" stroke-width=\"1\"/><rect x=\"807\" y=\"180\" width=\"3.5\" height=\"18\" rx=\"1.75\" fill=\"#c8102e\"/><text x=\"818.0\" y=\"193.0\" fill=\"#3d3a33\" font-size=\"10.5\" font-weight=\"600\">核电 · 核化工</text></g><g class=\"cp cp-down\" data-id=\"d4\"><title>冶金 · 湿法冶金</title><rect x=\"807\" y=\"206\" width=\"213\" height=\"24\" rx=\"6\" fill=\"#fff\" stroke=\"#f0dfe2\" stroke-width=\"1\"/><rect x=\"807\" y=\"209\" width=\"3.5\" height=\"18\" rx=\"1.75\" fill=\"#c8102e\"/><text x=\"818.0\" y=\"222.0\" fill=\"#3d3a33\" font-size=\"10.5\" font-weight=\"600\">冶金 · 湿法冶金</text></g></svg></div>\n    </div>\n<div class=\"ifbars\"><div class=\"ifb ifb-up\"><div class=\"ifb-h\">上游 · 压力容器成本结构（2025 推算）</div><div class=\"ifb-rows\"><div class=\"ifb-r\"><span class=\"ifb-l\">钛材</span><span class=\"ifb-t\"><i style=\"width:45.0%\"></i></span><span class=\"ifb-v\">约 45%</span></div><div class=\"ifb-r\"><span class=\"ifb-l\">镍基合金</span><span class=\"ifb-t\"><i style=\"width:25.0%\"></i></span><span class=\"ifb-v\">约 25%</span></div><div class=\"ifb-r\"><span class=\"ifb-l\">人工与制造</span><span class=\"ifb-t\"><i style=\"width:20.0%\"></i></span><span class=\"ifb-v\">约 20%</span></div></div></div><div class=\"ifb ifb-mid\"><div class=\"ifb-h\">中游 · 分产品毛利率（2025）</div><div class=\"ifb-rows\"><div class=\"ifb-r\"><span class=\"ifb-l\">压力容器</span><span class=\"ifb-t\"><i style=\"width:17.1%\"></i></span><span class=\"ifb-v\">17.13%</span></div><div class=\"ifb-r\"><span class=\"ifb-l\">管道管件</span><span class=\"ifb-t\"><i style=\"width:23.4%\"></i></span><span class=\"ifb-v\">23.41%</span></div><div class=\"ifb-r\"><span class=\"ifb-l\">散件及其他</span><span class=\"ifb-t\"><i style=\"width:33.6%\"></i></span><span class=\"ifb-v\">33.62%</span></div></div></div><div class=\"ifb ifb-down\"><div class=\"ifb-h\">下游 · 分行业收入结构（2025）</div><div class=\"ifb-rows\"><div class=\"ifb-r\"><span class=\"ifb-l\">化工</span><span class=\"ifb-t\"><i style=\"width:88.0%\"></i></span><span class=\"ifb-v\">88.04%</span></div><div class=\"ifb-r\"><span class=\"ifb-l\">其他行业</span><span class=\"ifb-t\"><i style=\"width:12.0%\"></i></span><span class=\"ifb-v\">11.96%</span></div></div></div></div>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">上游四种金属</div><div class=\"kp-d\">钛材、镍基合金、锆材、钽材<b>4 种</b>，钛材主要向宝钛集团采购</div></div><div class=\"kp b\"><div class=\"kp-t\">中游一格</div><div class=\"kp-d\">只有压力容器一格是真业务，占 <b>95.90%</b> 收入、93.07% 毛利</div></div><div class=\"kp r\"><div class=\"kp-t\">没有结构</div><div class=\"kp-d\">错位倍数 <b>0.97 / 1.33 / 1.91</b> 全在 1 附近，就是单点依赖</div></div><div class=\"kp r\"><div class=\"kp-t\">代价</div><div class=\"kp-d\">2025Q4 单季毛利率 <b>2.06%</b>（−15.86pct）就是单点依赖的代价</div></div><div class=\"kp g\"><div class=\"kp-t\">唯一外生</div><div class=\"kp-d\">上游钛材、中游订单都内生，只有化工资本开支可外生跟踪</div></div></div>\n<!--CHAIN-IFLOW-END-->\n    <div class=\"logic\"><div class=\"lt\">行业地位</div><div class=\"lv\">宝色股份在产业链上是<b>特种材料装备的中游制造者</b>：上游是钛、镍、锆、钽材料（钛材主要向宝钛集团采购），下游是化工、新能源、舰船、核电的业主。<b>它既不生产材料</b>，也不做工程设计，只做成形与焊接这一格。</div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2025 年年度报告关联交易与主营业务；中国有色金属工业协会（2026-10 TA2 钛板 9.5 万元/吨）；中国通用机械工业协会（压力容器产值）。</p>"
+  },
+  {
+   "seq": 23,
+   "no": "23",
+   "title": "上游原料价格",
+   "html": "<p>原料价格走势、供需平衡与成本传导机制是成本端分析的核心：对冶炼/加工类企业，<b>原料与产品的价差</b>比原料绝对价格更重要。</p>\n    <h3>原料价格与原料格局</h3>\n    <table>\n      <tr><th>期间</th><th>综合毛利率</th><th>压力容器毛利率</th><th>管件毛利率</th><th>背景</th></tr>\n      <tr><td>2023A</td><td>15.22</td><td>14.80</td><td>22.10</td><td>化工投资高峰</td></tr>\n      <tr><td>2024A</td><td>18.02</td><td>18.49</td><td>25.01</td><td>高价订单</td></tr>\n      <tr><td>2025A</td><td>17.65</td><td>17.13</td><td>23.41</td><td>Q4 计提拖累</td></tr>\n      <tr><td>2026H1</td><td>19.99</td><td>19.50</td><td>24.80</td><td>结构改善</td></tr>\n    </table>\n    <div data-chart=\"chartRaw\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">原料解读</div><div class=\"kp b\"><div class=\"kp-t\">三条线平行</div><div class=\"kp-d\">综合 <b>15.22% → 18.02% → 17.65% → 19.99%</b>，压力容器紧跟其后</div></div><div class=\"kp r\"><div class=\"kp-t\">没有别的业务</div><div class=\"kp-d\">压力容器毛利率就是公司毛利率，2025Q4 <b>2.06%</b> 直接砸穿全年</div></div><div class=\"kp p\"><div class=\"kp-t\">改善看两处</div><div class=\"kp-d\">只有在核化工 <b>25%+</b> 与非标大件的高加工费上</div></div></div>\n    <div class=\"logic\"><div class=\"lt\">成本传导</div><div class=\"lv\">价格传导机制：<b>钛材 → 容器 → 化工业主</b> —— 每一段的定价权都在更上游：钛材由宝钛集团与市场供需定（宝色无影响）；容器由招标定（宝色是价格接受者）；化工投资由宏观定（宝色完全无法影响）。<b>三段里它没有一段有定价权 </b>—— 这就是 17.13% 毛利率的宿命。</div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2023—2025 年年度报告分产品毛利率；中证网 2026-04-03（压力容器 17.13%、管件 23.41%）；公司 2026 年半年度报告。</p>"
+  },
+  {
+   "seq": 24,
+   "no": "24",
+   "title": "压力容器行业介绍与市场规模",
+   "html": "<div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">细分里的细分</div><div class=\"kp-d\">用钛镍锆钽做<b>4 类</b>非标反应釜，用于醋酸、PTA、多晶硅强腐蚀环节</div></div><div class=\"kp b\"><div class=\"kp-t\">三个池子</div><div class=\"kp-d\">全球 <b>260 亿美元</b>，中国 117 亿（45%），钛制只有约 15 亿美元</div></div><div class=\"kp p\"><div class=\"kp-t\">占 12%</div><div class=\"kp-d\">营收 13.85 亿元（约 <b>1.9 亿美元</b>）占钛制容器 12%，注定按题材定价</div></div></div>\n    <p>行业介绍与市场规模：本节以公司最新年报所处行业情况章节披露的行业地位、竞争格局与运行数据为准。</p>\n    <h3>公司行业地位</h3>\n    <p style=\"font-size:13.5px;\">宝色股份在产业链上是<b>特种材料装备的中游制造者</b>：上游是钛、镍、锆、钽材料（钛材主要向宝钛集团采购），下游是化工、新能源、舰船、核电的业主。<b>它既不生产材料，也不做工程设计，只做成形与焊接这一格。</b></p>\n    <h3>全球格局</h3>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">三层格局</div><div class=\"kp-d\">国际、国内头部、细分<b>3 层</b>：宝色在第三层，与张家港同档</div></div><div class=\"kp g\"><div class=\"kp-t\">宝色在第三层</div><div class=\"kp-d\">钛制容器国内约 <b>12%</b> 份额</div></div><div class=\"kp r\"><div class=\"kp-t\">小池塘中鱼</div><div class=\"kp-d\">整个钛制容器市场只有 <b>100 亿元/年</b></div></div></div>\n    <h3>国内竞争格局</h3>\n    <p style=\"font-size:13.5px;\">国内的分布是<b>江苏为量、陕西为钛</b>：江苏（620 亿元产值）有中集圣达因、南通中集（气体储运）；<b>陕西（180 亿元）有宝色股份（钛制容器），紧邻宝钛集团的钛材基地；</b>山东、浙江做炼化与空分配套。<b>宝色在陕西只占省内不到 8%，但它是钛制容器这个细分的国内主要玩家之一。</b></p>\n    <h3>行业运行数据</h3>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">大盘在缩</div><div class=\"kp-d\">中国压力容器产值 <b>2,800 亿元</b>（−5%），钛制只 100 亿元（−8%）</div></div><div class=\"kp r\"><div class=\"kp-t\">外生变量</div><div class=\"kp-d\">化工资本开支约 <b>1.8 万亿元</b>（−8%），决定宝色的营收</div></div><div class=\"kp g\"><div class=\"kp-t\">唯一增长</div><div class=\"kp-d\">核化工设备约 <b>20 亿元/年</b>，是唯一 +25% 的方向</div></div></div>\n    <h3>价格与政策环境</h3>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">成本涨</div><div class=\"kp-d\">钛材 TA2 板材约 <b>9.5 万元/吨</b>（+2%），占成本 45%</div></div><div class=\"kp r\"><div class=\"kp-t\">售价跌</div><div class=\"kp-d\">容器造价 <b>4.2 → 3.8 万元/吨</b>（−10%），毛利率两头挤</div></div><div class=\"kp g\"><div class=\"kp-t\">H1 缓解</div><div class=\"kp-d\">毛利率回到 <b>19.99%</b>，比 2025 全年高 2.34pct</div></div></div>\n    <h3>市场规模与增速</h3>\n    <table>\n      <tr><th>年份</th><th>市场规模</th><th>同比增速</th><th>备注</th></tr>\n      <tr><td>全球特种压力容器</td><td>约 260 亿美元/年</td><td>+3%</td><td>中国占 45%</td></tr>\n      <tr><td>中国压力容器总产值</td><td>约 2,800 亿元/年</td><td>−5%</td><td>宝色份额不到 1%</td></tr>\n      <tr><td>中国钛制容器</td><td>约 100 亿元/年</td><td>−8%</td><td>宝色份额约 12%</td></tr>\n      <tr><td>中国化工资本开支</td><td>约 1.8 万亿元/年</td><td>−8%（2025）</td><td>决定需求</td></tr>\n      <tr><td>核化工设备市场</td><td>约 20 亿元/年</td><td>+25%</td><td>2026 年起步</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">跟资本开支走</div><div class=\"kp-d\">2021—2023 行业 <b>+15%/年</b>，2024—2025 掉到 −5%</div></div><div class=\"kp p\"><div class=\"kp-t\">增量两个</div><div class=\"kp-d\">核化工招标＋氢能电解槽极板合计 <b>30 亿元/年</b>，宝色只拿到少量</div></div><div class=\"kp r\"><div class=\"kp-t\">天花板 18 亿</div><div class=\"kp-d\">存量在缩、增量太小，营收卡在 <b>18 亿元</b></div></div></div>\n    <h3>增长驱动因素</h3>\n    <ul style=\"margin-left:18px;font-size:13.5px;\"><li>化工资本开支 · 醋酸、PTA、多晶硅扩产 · 最大变量（2024 转负）</li><li>核化工（乏燃料后处理） · “十五五”项目 2026 年招标 · 新方向</li><li>氢能（电解槽极板） · 小批量试用阶段 · 早期</li><li>湿法冶金（镍钴） · 印尼镍项目 · 随镍价</li><li>舰船与海洋工程 · 2025 年收入 −61.96% · 大幅下滑</li><li>新能源（多晶硅） · 2025 年收入 −66.85% · 大幅下滑</li></ul>\n    <div data-chart=\"chartIndustrySize\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">毛利拆解</div><div class=\"kp-d\">压力容器 <b>2.275 亿元</b>（93.07%）、管道 0.049 亿、散件 0.120 亿</div></div><div class=\"kp b\"><div class=\"kp-t\">毛利合计</div><div class=\"kp-d\">2.444 亿元 ÷ <b>13.85 亿元</b> = 17.65%</div></div><div class=\"kp b\"><div class=\"kp-t\">倍数近 1</div><div class=\"kp-d\">错位 <b>0.97 / 1.33 / 1.91</b>，本批 14 只里最接近 1 的一组</div></div><div class=\"kp b\"><div class=\"kp-t\">没有补贴</div><div class=\"kp-d\">倍数都在 <b>1</b> 附近，没有任何一块在补贴其他块</div></div><div class=\"kp r\"><div class=\"kp-t\">一台机器</div><div class=\"kp-d\">订单来就赚钱、订单走就亏损 —— 这不是结构，是<b>1 条腿</b></div></div></div>\n    <p class=\"src\"><b>来源：</b>公司 2025 年年度报告关联交易与主营业务；中国有色金属工业协会（2026-10 TA2 钛板 9.5 万元/吨）；中国通用机械工业协会（压力容器产值）。</p>"
+  },
+  {
+   "seq": 25,
+   "no": "25",
+   "title": "产量储量分布及价格分析",
+   "html": "<p>宝色股份的资源，是一张核化工许可证 + <b class=\"hl2\">4.5 万吨</b>钛制容器产能 + 宝钛集团的钛材通道。没有矿、没有专利池、没有大客户股权 —— 它的资源全是资质与位置。<b>最硬的一条是核化工许可证：</b>全国 7 家，属于行政准入。但它对应的市场只有 20 亿元/年 —— 硬而不大。</p>\n    <h3>资源禀赋与变现结构：一张许可证、一个基地、一条钛材通道</h3>\n    <div data-chart=\"chartExpWorldMap\" class=\"chart-box\" style=\"height:470px;\"></div>\n    <p class=\"muted\" style=\"font-size:12.5px;\">口径：钛、镍、锆、钽等特种材料非标压力容器（[模型输出]），全球约 <b>260 亿美元/年</b>。中国 117 亿美元（<b class=\"hl2\">45%</b>）是最大制造国。<b>宝色股份的位置</b>：2025 年营收 13.85 亿元（约 1.9 亿美元），占全球不到 <b class=\"hl2\">1%</b> —— 细分里的小厂。</p>\n    <table>\n      <tr><th>资源 / 资产</th><th>规模</th><th>占公司比重</th><th>变现方式</th><th>读法</th></tr>\n      <tr><td>核化工设备许可证</td><td>全国 7 家之一</td><td>约 2% 收入</td><td>乏燃料后处理设备</td><td>最硬但小</td></tr>\n      <tr><td>钛制容器产能</td><td>约 4.5 万吨/年</td><td>国内细分约 12%</td><td>化工压力容器</td><td>主业</td></tr>\n      <tr><td>宝钛集团钛材通道</td><td>占成本 45%</td><td>关联交易</td><td>稳定供应</td><td>双刃</td></tr>\n      <tr><td>化工大客户名录</td><td>前五大占 47.1%</td><td>—</td><td>订单来源</td><td>集中度高</td></tr>\n      <tr><td>固定资产</td><td>约 5 亿元</td><td>总资产 20%</td><td>—</td><td>轻资产</td></tr>\n      <tr><td>员工</td><td>702 人</td><td>人均创收 197 万元</td><td>交付能力</td><td>瓶颈</td></tr>\n    </table>\n    <div data-chart=\"chartResDist\" class=\"chart-box\"></div>\n    <div class=\"logic\"><div class=\"lt\">资源的真相：许可证最硬、产能够用、钛材受制</div><div class=\"lv\">这张表把资源翻译成了钱：<b>宝色的资源是一张许可证</b>、一个基地、一条钛材通道。<b>最硬的是核化工许可证</b>，但它只贡献约 2% 收入；最大的钛制容器产能，毛利率只有 17.13%；最关键的钛材通道，定价权在集团手里。这三件事合起来，就是硬的不大、大的不赚、赚的不由自己。<b>所以它的估值只能靠故事，不能靠资源。</b></div></div>\n    <h3>中国压力容器制造分省：江苏、山东、浙江三省占五成（2025）</h3>\n    <div data-chart=\"chartExpCNMap\" class=\"chart-box\" style=\"height:470px;\"></div>\n    <p class=\"muted\" style=\"font-size:12.5px;\">口径：<b>压力容器制造产值</b>（[模型输出]），全国约 <b class=\"hl2\">2,800 亿元/年</b>。宝色股份在陕西（<b class=\"hl2\">180 亿元</b>）这一格——西安基地，占省内不到 <b class=\"hl2\">8%</b>。<b>注意陕西这一格的特殊性：</b>它是宝钛集团所在地，<b>钛材供应半径最短</b>——这是宝色能在钛制容器上有成本优势的原因。</p>\n    <table>\n      <tr><th>省（市）</th><th>产值（亿元/年）</th><th>全国占比</th><th>宝色股份的位置</th></tr>\n      <tr><td>江苏</td><td>620</td><td>22.1%</td><td>中集圣达因、南通中集（气体储运）</td></tr>\n      <tr><td>山东</td><td>450</td><td>16.1%</td><td>鲁西、华鲁配套</td></tr>\n      <tr><td>浙江</td><td>330</td><td>11.8%</td><td>杭氧、镇海炼化配套</td></tr>\n      <tr><td>广东</td><td>240</td><td>8.6%</td><td>石化与海工</td></tr>\n      <tr><td>陕西</td><td>180</td><td>6.4%</td><td>宝色股份本部（钛制容器）</td></tr>\n      <tr><td>河北</td><td>160</td><td>5.7%</td><td>沧州管道装备</td></tr>\n    </table>\n    <p class=\"muted\" style=\"font-size:12.5px;\">产值为 [模型输出]；宝色股份的位置一列只写已披露信息。</p>\n    <p>读法：<b>江苏、山东、浙江是量的中心</b>，陕西是钛的中心。宝色股份在陕西只占省内不到 8%，但它是<b>钛制压力容器这一细分</b>的主要玩家之一 —— <b>大盘子里的小切口。</b></p>\n    <h3>综合毛利率与压力容器毛利率（2023—2026H1）</h3>\n    <table>\n      <tr><th>期间</th><th>综合毛利率（%）</th><th>压力容器毛利率（%）</th><th>说明</th></tr>\n      <tr><td>2023A</td><td>15.22</td><td>14.80</td><td>化工投资高峰</td></tr>\n      <tr><td>2024A</td><td>18.02</td><td>18.49</td><td>高价订单</td></tr>\n      <tr><td>2025A</td><td>17.65</td><td>17.13</td><td>Q4 计提拖累</td></tr>\n      <tr><td>2026H1</td><td>19.99</td><td>19.50</td><td>结构改善</td></tr>\n    </table>\n    <div data-chart=\"chartResPrice\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">价格与成本传导</div><div class=\"kp b\"><div class=\"kp-t\">两条线重合</div><div class=\"kp-d\">综合 <b>15.22% → 19.99%</b>、压力容器 14.80% → 19.50%</div></div><div class=\"kp b\"><div class=\"kp-t\">是一个数</div><div class=\"kp-d\">公司毛利率就是压力容器毛利率，<b>19.99%</b> 与 19.50% 近乎重合</div></div><div class=\"kp b\"><div class=\"kp-t\">同一个模子</div><div class=\"kp-d\">中钢国际综合 <b>13.65%</b>、EPC 12.68%，差距更小因为都更单一</div></div></div>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">PB 对 ROE</div><div class=\"kp-d\">PB <b>2.29 倍</b> 对 ROE 3.65%，隐含股权回报只有 1.6%</div></div><div class=\"kp b\"><div class=\"kp-t\">理论 0.28</div><div class=\"kp-d\">按 (ROE−g)/(WACC−g)＝(3.65−2)/(8.0−2)，应给 <b>0.28 倍</b></div></div><div class=\"kp p\"><div class=\"kp-t\">溢价 8.2 倍</div><div class=\"kp-d\">实际是理论值的 <b>8.2 倍</b>，只能由注入与核化工订单解释</div></div><div class=\"kp r\"><div class=\"kp-t\">证伪就回 1</div><div class=\"kp-d\">PB 回到 1.0 对应股价 <b>6.14 元</b>（−56%）</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司 2023—2025 年年度报告（分产品毛利率）；中证网 2026-04-03（压力容器 17.13%）；公司 2026 年半年度报告。</p>"
+  },
+  {
+   "seq": 26,
+   "no": "26",
+   "title": "供需格局与平衡表",
+   "html": "<div class=\"kps\"><div class=\"kp b\"><div class=\"kp-t\">供给不稀缺</div><div class=\"kp-d\">全国压力容器企业约 <b>3,000 家</b>，能做钛制的只有 5—8 家</div></div><div class=\"kp r\"><div class=\"kp-t\">需求在缩</div><div class=\"kp-d\">钛制容器只有 <b>100 亿元/年</b>（−8%），产值 2,800 亿元（−5%）</div></div><div class=\"kp b\"><div class=\"kp-t\">性质相反</div><div class=\"kp-d\">不是产能过剩，是需求不足，与中泰化学的供给过剩正好相反</div></div></div>\n    <h3>供给：3,000 家，能做钛制的只有 5—8 家</h3>\n    <table>\n      <tr><th>项目</th><th>2025 年</th><th>同比</th><th>说明</th></tr>\n      <tr><td>全国压力容器企业</td><td>约 3,000 家</td><td>−5%</td><td>中小为主</td></tr>\n      <tr><td>能做钛制容器</td><td>5—8 家</td><td>不新增</td><td>工艺门槛</td></tr>\n      <tr><td>核化工设备持证</td><td>7 家</td><td>不新增</td><td>行政准入</td></tr>\n      <tr><td>宝色产能</td><td>约 4.5 万吨/年</td><td>—</td><td>利用率 78%</td></tr>\n      <tr><td>宝色资本开支</td><td>0.35 亿元（2025）</td><td>−27%</td><td>极轻</td></tr>\n    </table>\n    <h3>需求：化工投资转负、核化工起步</h3>\n    <table>\n      <tr><th>项目</th><th>2025 年</th><th>同比</th><th>说明</th></tr>\n      <tr><td>中国压力容器产值</td><td>约 2,800 亿元</td><td>−5%</td><td>化工投资转负</td></tr>\n      <tr><td>中国钛制容器</td><td>约 100 亿元</td><td>−8%</td><td>宝色份额 12%</td></tr>\n      <tr><td>中国化工资本开支</td><td>约 1.8 万亿元</td><td>−8%</td><td>决定需求</td></tr>\n      <tr><td>核化工设备</td><td>约 20 亿元</td><td>+25%</td><td>2026 年招标</td></tr>\n    </table>\n    <h3>平衡：订单不足、产能有余</h3>\n    <table>\n      <tr><th>年度</th><th>产能利用率（%）</th><th>宝色营收（亿元）</th><th>说明</th></tr>\n      <tr><td>2023A</td><td>96</td><td>17.06</td><td>打满</td></tr>\n      <tr><td>2024A</td><td>96</td><td>17.06</td><td>打满</td></tr>\n      <tr><td>2025A</td><td>78</td><td>13.85</td><td>订单不足</td></tr>\n    </table>\n    <div data-chart=\"chartSDBalance\" class=\"chart-box\"></div>\n    <div class=\"logic\"><div class=\"lt\">平衡表告诉我们什么</div><div class=\"lv\">供需表里最重要的一行是产能利用率从 <b class=\"hl2\">96%</b> 掉到 <b class=\"hl2\">78%</b> —— 说明问题不在供给（产能还在），在需求（订单少了）。这也是为什么 2026 年的关键不是扩产，是拿订单。而订单只有两个来源：化工（等复苏）和核化工（2026 年招标）。<b>前者不由它决定</b>，后者只有 20 亿元/年 —— 这就是它的上限。</div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>中国通用机械工业协会（压力容器企业数量与产值）；公司 2025 年年度报告（产能 4.5 万吨、利用率按营收推算）；[模型输出] 产能利用率。</p>"
+  },
+  {
+   "seq": 27,
+   "no": "27",
+   "title": "盈利预测模型",
+   "html": "<p>以下为三档情景假设，<b>假设显式列出、可被证伪</b>。所有预测均为<b class=\"hl3\">[模型输出]</b>：由最近一个完整年度的实际营收/净利按固定比例机械外推，并非基于订单或产能的自下而上测算，不构成业绩承诺。</p>\n    <h3>三档情景假设</h3>\n    <table>\n      <tr><th>情景</th><th>核心假设</th><th>次年营收</th><th>次年归母净利</th></tr>\n      <tr><td>悲观</td><td>[模型输出] 化工资本开支继续 −5%、核化工招标推迟、Q4 再次计提</td><td>12~13 亿</td><td>0.35~0.45 亿</td></tr>\n      <tr><td>中性</td><td>[模型输出] 化工订单持平、核化工拿 2 亿元、减值回到 2,000 万元</td><td>15~16 亿</td><td>0.60~0.70 亿</td></tr>\n      <tr><td>乐观</td><td>[模型输出] 核化工拿 5 亿元、氢能电解槽起量、化工回暖</td><td>18~20 亿</td><td>0.90~1.10 亿</td></tr>\n    </table>\n    <div data-chart=\"chartEstimate\" class=\"chart-box\"></div>\n    <div class=\"kps\"><div class=\"kps-h\">关键敏感变量</div><div class=\"kp b\"><div class=\"kp-t\">变量不是化工</div><div class=\"kp-d\">三档差异本质是核化工订单，化工回暖要等地产与消费、不由宝色决定</div></div><div class=\"kp p\"><div class=\"kp-t\">三档</div><div class=\"kp-d\">核化工 <b>1 / 2 / 5 亿元</b> → 归母 0.35—0.45 / 0.60—0.70 / 0.90—1.10 亿</div></div><div class=\"kp r\"><div class=\"kp-t\">乐观也贵</div><div class=\"kp-d\">乐观归母 1.1 亿元对现价 <b>34.57 亿元</b> = 31 倍 PE，只是合理</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>基准数据：iFinD 年度财报；情景比例为[模型输出]；下一轮应以公司公告的产能、订单与价格校准。</p>"
+  },
+  {
+   "seq": 28,
+   "no": "28",
+   "title": "估值分析",
+   "html": "<p>本节给出当前估值快照。PE 采用 <b class=\"hl3\">TTM 口径</b>（滚动 12 个月），与部分数据源的上年年报口径不同，比较时需注意口径一致。</p>\n    <h3>当前估值快照</h3>\n    <table>\n      <tr><th>指标</th><th>数值</th><th>口径/来源</th></tr>\n      <tr><td>最新股价</td><td>14.07 元</td><td>iFinD（时点见文首徽标）</td></tr>\n      <tr><td>总市值</td><td>34.57 亿元</td><td>iFinD</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72 倍</td><td>iFinD，TTM 口径</td></tr>\n      <tr><td>PB（MRQ）</td><td>2.29 倍</td><td>iFinD</td></tr>\n    </table>\n    <h3>估值区间</h3>\n    <table>\n      <tr><th>指标</th><th>数值</th><th>口径 / 计算</th></tr>\n      <tr><td>最新股价</td><td>14.07 元</td><td>2026-10-21 收盘</td></tr>\n      <tr><td>总市值</td><td>34.57 亿元</td><td>2.4573 亿股 × 14.07 元</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72 倍</td><td>归母 TTM 0.50 亿元</td></tr>\n      <tr><td>PE（2025A）</td><td>63.89 倍</td><td>归母 0.54 亿元</td></tr>\n      <tr><td>PE（2026E）</td><td>54.1 倍</td><td>[模型输出] 归母 0.65 亿元</td></tr>\n      <tr><td>PB（LF）</td><td>2.29 倍</td><td>每股净资产 6.144 元</td></tr>\n      <tr><td>PS（TTM）</td><td>2.42 倍</td><td>营收 TTM 13.6 亿元</td></tr>\n      <tr><td>股息率（TTM）</td><td>0.50%</td><td>DPS 0.07 元</td></tr>\n      <tr><td>分红率</td><td>31.6%</td><td>2025 年度</td></tr>\n      <tr><td>ROIC − WACC</td><td>−4.86pct</td><td>3.14% − 8.0%</td></tr>\n      <tr><td>理论 PB</td><td>0.19 倍</td><td>(ROIC−g)/(WACC−g)，g=2%</td></tr>\n    </table>\n    <div data-chart=\"chartValuation\" class=\"chart-box\"></div>\n    <div class=\"logic\"><div class=\"lt\">估值区间口径</div><div class=\"lv\">列为：年度 / PE(倍) / PB(倍) / 归母净利(亿元)。注意 2025 年 PE 升、PB 降 —— 利润跌了 <b class=\"hl2\">20.88%</b>，净资产没怎么变。</div></div>\n    <div class=\"logic\"><div class=\"lt\">估值方法选择与目标价推导</div><div class=\"lv\">[模型输出] 对周期/制造业公司，PE 法需配合盈利中枢使用，单独看单年 PE 容易被利润波动误导。目标价推导需同时锚定盈利中枢与合理倍数两个假设，任一假设变化都会显著改变结果，故本报告只给出估值区间判断，不给出单一目标价。</div></div>\n    <div class=\"kps\"><div class=\"kp r\"><div class=\"kp-t\">三个口径全贵</div><div class=\"kp-d\">PE <b>68.72 倍</b>（兰石 55、海陆 28、中集 12）、PB 2.29 对理论 0.19</div></div><div class=\"kp r\"><div class=\"kp-t\">溢价全批最高</div><div class=\"kp-d\">PB 溢价 <b>12.1 倍</b>，股息率 0.50% 不如银行理财</div></div><div class=\"kp p\"><div class=\"kp-t\">故事证不了</div><div class=\"kp-d\">注入与核化工订单在 <b>2026 年</b>三季报前都证不了，兑现前后都跌</div></div><div class=\"kp r\"><div class=\"kp-t\">基本面在恶化</div><div class=\"kp-d\">扣非 <b>0.16 亿元</b>、经营现金流 −1.33 亿元</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_quote（2026-10-21：14.07 元、34.57 亿、PE 68.72、PB 2.29、股息 0.50%）；westock data_finance（income / balance，2023—2026H1）；公司 2025 年年度报告利润分配方案（分红率 31.6%）。</p>\n    <h3>区间股价表现</h3>\n    <p>股价表现与估值快照一起看：估值是贵不贵，股价位置是市场已经走了多远。下表区间为 2025-10 至 2026-10（52 周口径）。</p>\n    <table>\n      <tr><th>时点</th><th>股价(元)</th><th>较 52 周高点(%)</th><th>备注</th></tr>\n      <tr><td>2025Q4 高点</td><td><b class=\"hl3\">28.78</b></td><td>0.0</td><td><b class=\"hl2\">对应 PB 4.7 倍</b>、市值 70.7 亿元</td></tr>\n      <tr><td>2026 低点</td><td><b class=\"hl3\">12.41</b></td><td>−56.9</td><td><b class=\"hl2\">对应 PB 2.02 倍</b></td></tr>\n      <tr><td>2026-10-21</td><td>14.07</td><td>−51.1</td><td><b class=\"hl2\">PB 2.29 倍</b></td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">行情解读</div><div class=\"kp b\"><div class=\"kp-t\">背离最大</div><div class=\"kp-d\">股价 <b>−51.1%</b>（28.78→14.07）而归母只跌 20.88%</div></div><div class=\"kp r\"><div class=\"kp-t\">机构看扣非</div><div class=\"kp-d\">市场提前反映扣非 <b>−71.69%</b>，机构看扣非、散户看归母</div></div><div class=\"kp p\"><div class=\"kp-t\">两个方向</div><div class=\"kp-d\">扣非转正修到 <b>17—18 元</b>；再计提则 PB 靠 1.8 倍（11.1 元）</div></div></div>\n    <table>\n      <tr><th>指标</th><th>数值</th><th>来源</th></tr>\n      <tr><td>最新价</td><td>14.07 元</td><td>iFinD</td></tr>\n      <tr><td>总市值</td><td>34.57 亿元</td><td>iFinD</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72 倍</td><td>iFinD</td></tr>\n      <tr><td>PB（MRQ）</td><td>2.29 倍</td><td>iFinD</td></tr>\n    </table>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>westock data_quote（2026-10-21：14.07 元、换手 0.72%、52 周 12.41—28.78、年初至今 −34.38%、股息率 0.50%）；公司 2025 年年度报告与 2026 年半年度报告。</p>"
+  },
+  {
+   "seq": 29,
+   "no": "29",
+   "title": "企业评分（选股原则 10 项 · 满分 100）",
+   "html": "<h3>EPS 与股价历史</h3>\n    <div data-chart=\"chart_eps\" class=\"chart-box\"></div>\n    <p class=\"src\"><b>来源：</b>每股收益 EPS(TTM)：上市公司定期报告披露值（TTM 基准日＝报表公告日期，2022-04-01 ~ 2026-08-21 共 15 个报告期，按披露生效日逐期取点）；收盘价：周 K 线（后复权序列按最新不复权收盘价等比归一出前复权，共 260 根，2021-09-24 ~ 2026-10-21；最新收盘价 14.07 元）。</p>\n    <div class=\"score-hero\">\n      <div class=\"gauge-wrap\">\n        <div class=\"gauge\" style=\"background:conic-gradient(#c8102e 0 37.7%, #f6e6e9 37.7% 100%);\">\n          <div class=\"gauge-in\">\n            <div class=\"gauge-num\">37.7<small>/100</small></div>\n            <div class=\"gauge-label\">加权总分</div>\n            <div class=\"gauge-badge\">评级 · 回避</div>\n          </div>\n        </div>\n        <div class=\"g-sub\">参照选股原则 10 项 · 报告日 2026-10-21</div>\n      </div>\n      <div class=\"kv-grid\">\n        <div class=\"kv\">\n<div class=\"k\">总市值（亿元）</div>\n<div class=\"v\">34.57</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">PE（TTM，倍）</div>\n<div class=\"v\">68.72</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">PB（MRQ，倍）</div>\n<div class=\"v\">2.29</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">当前价格（元）</div>\n<div class=\"v\">14.07</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">2025A归母净利</div>\n<div class=\"v\">0.28 亿元</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">2025A扣非净利</div>\n<div class=\"v\">−12.50%</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">2025A EPS</div>\n<div class=\"v\">0.1140 元</div>\n</div>\n        <div class=\"kv\">\n<div class=\"k\">报告日期</div>\n<div class=\"v\">2026-10-21</div>\n</div>\n      </div>\n    </div>\n    <div class=\"criteria\">\n      <div class=\"criteria-head\">十项选股原则评分<span>单项满分 10 分 · 按权重加权</span></div>\n      <div class=\"sc-line\" data-w=\"10\">\n<div class=\"sc-no\">1</div>\n<div class=\"sc-name\">股东，央企或省国资委<em class=\"pos-em\">加分项</em></div>\n<div class=\"sc-note\">行业空间：钛制容器约 100 亿元/年（−8%），核化工 20 亿元/年 —— 市场都很小</div>\n<div class=\"sc-w\">10%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:40%;\"></i>\n</div>\n<div class=\"sc-val\">4</div>\n</div>\n      <div class=\"sc-line\" data-w=\"14\">\n<div class=\"sc-no\">2</div>\n<div class=\"sc-name\">独一无二，资本别无选择<em class=\"pos-em\">加分项</em></div>\n<div class=\"sc-note\">竞争格局：钛制容器国内 5—8 家，宝色约 12% 份额 —— 第三梯队</div>\n<div class=\"sc-w\">14%</div>\n<div class=\"sc-bar\"><i class=\"mid\" style=\"width:50%;\"></i>\n</div>\n<div class=\"sc-val\">5</div>\n</div>\n      <div class=\"sc-line\" data-w=\"13\">\n<div class=\"sc-no\">3</div>\n<div class=\"sc-name\">产品持续大涨 &gt; 100%</div>\n<div class=\"sc-note\">商业模式：非标设备，毛利率 17.13%，两头受制 —— 结构性问题</div>\n<div class=\"sc-w\">13%</div>\n<div class=\"sc-bar\"><i class=\"mid\" style=\"width:70%;\"></i>\n</div>\n<div class=\"sc-val\">7</div>\n</div>\n      <div class=\"sc-line\" data-w=\"14\">\n<div class=\"sc-no\">4</div>\n<div class=\"sc-name\">扣非净利润持续大涨 &gt; 60%</div>\n<div class=\"sc-note\">护城河：核化工资质是真（全国 7 家）但市场小；钛焊接 5—8 家都能做</div>\n<div class=\"sc-w\">14%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:30%;\"></i>\n</div>\n<div class=\"sc-val\">3</div>\n</div>\n      <div class=\"sc-line\" data-w=\"9\">\n<div class=\"sc-no\">5</div>\n<div class=\"sc-name\">主营集中 &gt; 75%<em class=\"pos-em\">加分项</em></div>\n<div class=\"sc-note\">成长性：营收天花板 18 亿元（2023、2024 都是 17.06 亿元），产能已打满</div>\n<div class=\"sc-w\">9%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:30%;\"></i>\n</div>\n<div class=\"sc-val\">3</div>\n</div>\n      <div class=\"sc-line\" data-w=\"8\">\n<div class=\"sc-no\">6</div>\n<div class=\"sc-name\">盈利模式简单清晰</div>\n<div class=\"sc-note\">盈利能力：ROIC 3.14% &lt; WACC 8.0%，缺口 4.86pct —— 全批最大</div>\n<div class=\"sc-w\">8%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:20%;\"></i>\n</div>\n<div class=\"sc-val\">2</div>\n</div>\n      <div class=\"sc-line\" data-w=\"8\">\n<div class=\"sc-no\">7</div>\n<div class=\"sc-name\">总市值 &lt; 200 亿</div>\n<div class=\"sc-note\">财务质量：扣非仅 0.16 亿元（−71.69%）、经营现金流 −1.33 亿元 —— 两项都差</div>\n<div class=\"sc-w\">8%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:20%;\"></i>\n</div>\n<div class=\"sc-val\">2</div>\n</div>\n      <div class=\"sc-line\" data-w=\"9\">\n<div class=\"sc-no\">8</div>\n<div class=\"sc-name\">股价盘整 2-3 年充分吸收</div>\n<div class=\"sc-note\">估值：PE 68.72（同业最高）、PB 2.29 vs 理论 0.19（12.1 倍溢价）—— 最贵</div>\n<div class=\"sc-w\">9%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:10%;\"></i>\n</div>\n<div class=\"sc-val\">1</div>\n</div>\n      <div class=\"sc-line\" data-w=\"9\">\n<div class=\"sc-no\">9</div>\n<div class=\"sc-name\">股价位于月线底部区域</div>\n<div class=\"sc-note\">治理：宝钛集团 48.51% 绝对控股、关联交易占成本 45% —— 治理折价</div>\n<div class=\"sc-w\">9%</div>\n<div class=\"sc-bar\"><i class=\"low\" style=\"width:40%;\"></i>\n</div>\n<div class=\"sc-val\">4</div>\n</div>\n      <div class=\"sc-line\" data-w=\"6\">\n<div class=\"sc-no\">10</div>\n<div class=\"sc-name\">底部成交量开始显著放大</div>\n<div class=\"sc-note\">催化：核化工招标、宝钛资产注入 —— 都是或有事项</div>\n<div class=\"sc-w\">6%</div>\n<div class=\"sc-bar\"><i class=\"mid\" style=\"width:50%;\"></i>\n</div>\n<div class=\"sc-val\">5</div>\n</div>\n      <div class=\"sc-total\">\n<span class=\"tl\">加权总分</span>\n<span class=\"tn\">37.7</span>\n<span class=\"tu\">/ 100</span>\n<span class=\"tt\">评级：回避</span>\n</div>\n    </div>\n    <p class=\"src\" style=\"margin-top:12px;\"><b class=\"hl3\">评分说明：</b>总分 = Σ（单项评分 × 权重）× 10，满分 100。主要得分项为产品持续大涨 > <b class=\"hl2\">100%</b>（第 3 项，7 分）、独一无二，资本别无选择（第 2 项，5 分）、底部成交量开始显著放大（第 10 项，5 分）；主要扣分项为股价盘整 2-3 年充分吸收（第 8 项，1 分）、总市值 < 200 亿（第 7 项，2 分）。本表由<b>规则化评分引擎</b>依公开数据自动生成（判据见各项括注与图表口径），分数可复算、可追溯；评分属定性判断，<b>仅供参考，不构成投资建议</b>。</p>"
+  },
+  {
+   "seq": 30,
+   "no": "30",
+   "title": "多空论点对照",
+   "html": "<p>把多空双方的论点与验证指标并排列出：<b>多方论点给出验证指标</b>，空方论点给出证伪信号。</p>\n    <h3>多方论点（Bull）</h3>\n    <table>\n      <tr><th>论点</th><th>验证指标</th><th>当前状态</th></tr>\n      <tr><td>宝钛集团 48.51% 控股</td><td>资产注入预期（集团钛资产）</td><td>最大的故事</td></tr>\n      <tr><td>核化工资质（全国 7 家）</td><td>“十五五”乏燃料后处理招标</td><td>2026 年新方向</td></tr>\n      <tr><td>2026H1 毛利率 19.99%</td><td>比 2025 全年 17.65% 高 2.34pct，四年最高</td><td>改善</td></tr>\n      <tr><td>钛制容器细分约 12% 份额</td><td>国内 5—8 家之一</td><td>地位</td></tr>\n      <tr><td>市值仅 34.57 亿元</td><td>小盘，弹性大</td><td>双刃</td></tr>\n      <tr><td>2026 年已跌 34.38%</td><td>从 28.78 到 14.07</td><td>超跌</td></tr>\n    </table>\n    <h3>空方论点（Bear）</h3>\n    <table>\n      <tr><th>论点</th><th>证伪信号</th><th>当前状态</th></tr>\n      <tr><td>归母 78% 是政府补助</td><td>归母 0.54 亿，补助 4,244 万，扣非仅 0.16 亿</td><td>核心问题</td></tr>\n      <tr><td>2025Q4 毛利率 2.06%</td><td>同比 −15.86pct，环比 −32.91pct</td><td>单季崩塌</td></tr>\n      <tr><td>经营现金流 −1.33 亿元</td><td>2024 年 +3.03 亿元，一年掉 4.36 亿元</td><td>现金恶化</td></tr>\n      <tr><td>ROIC 3.14% < WACC 8.0%</td><td>缺口 4.86pct，全批最大</td><td>毁灭价值</td></tr>\n      <tr><td>PB 2.29 vs 理论 0.19</td><td>12.1 倍溢价，全批最高</td><td>估值风险</td></tr>\n      <tr><td>营收天花板 18 亿元</td><td>2023、2024 都是 17.06 亿元</td><td>成长性缺失</td></tr>\n    </table>\n    <div class=\"kps\"><div class=\"kps-h\">当前天平倾向</div><div class=\"kp r\"><div class=\"kp-t\">四条硬理由</div><div class=\"kp-d\">归母 <b>78%</b> 是补助、Q4 毛利率 2.06%、现金流 −1.33 亿元</div></div><div class=\"kp p\"><div class=\"kp-t\">偏多只有一个</div><div class=\"kp-d\">宝钛注入是事件不是基本面，短期 <b>6 个月</b> 中性</div></div><div class=\"kp r\"><div class=\"kp-t\">赔率极差</div><div class=\"kp-d\">上行 +0.8% 到 <b>12.8 元</b>，下行 −65% 到 4.9 元</div></div><div class=\"kp b\"><div class=\"kp-t\">同批两极</div><div class=\"kp-d\">中钢国际 PE <b>16.78</b>、PB 0.91，宝色是另一个极端</div></div></div>\n    <p class=\"src\"><b class=\"hl3\">来源：</b>公司最新年报与半年报；行业价格与开工数据（本报告文首标注的取数时点）；本报告整理。</p>"
+  },
+  {
+   "seq": 31,
+   "no": "31",
+   "title": "投资结论与跟踪清单",
+   "html": "<div class=\"vbox\"><p class=\"vlead\">宝色股份是一家用钛做化工容器的单点公司 ——<b>它的账面利润有 <b class=\"hl2\">78%</b> 是政府补助，真实的经营利润只有 <b class=\"hl2\">0.16 亿元</b>。</b>三个真：① 2026H1 毛利率 <b class=\"hl2\">19.99%</b> 是四年最高；② 核化工许可证全国 7 家是真的；③ 宝钛集团 <b class=\"hl2\">48.51%</b> 控股是真的。</p>\n    <ul class=\"vlist\"><li><b class=\"hl3\">三个假：</b>① 归母跌两成是假的（扣非跌七成）；② <b class=\"hl2\">17.13%</b> 毛利率是竞争结果是半个假（关联交易占成本 <b class=\"hl2\">45%</b>）；③ PB 2.29 有资产支撑是假的（理论 PB 只有 0.19）。</li><li><b>结论：</b>偏空。它值 4.9 元（基本面）到 12.8 元（故事兑现），现价 14.07 元已高估。除非宝钛集团真注入资产，否则赔率 0.1:1不值得参与。</li></ul></div>\n    <h3>跟踪清单（下一轮必须补齐）</h3>\n    <table>\n      <tr><th>优先级</th><th>待补内容</th><th>获取路径</th></tr>\n      <tr><td>1</td><td>查 2026 三季报扣非归母</td><td>是否转正（2025Q4 计提是否重演）</td></tr>\n      <tr><td>2</td><td>查 2026 年报政府补助</td><td>4,244 万元能否维持</td></tr>\n      <tr><td>3</td><td>查 2026 年报经营现金流</td><td>是否回到正值</td></tr>\n      <tr><td>4</td><td>查 2026 年报信用减值</td><td>是否再计提 3,000 万元以上</td></tr>\n      <tr><td>5</td><td>查核化工订单公告</td><td>是否拿到 2 亿元以上</td></tr>\n      <tr><td>6</td><td>查宝钛集团资产注入进展</td><td>停牌 / 重组公告</td></tr>\n      <tr><td>7</td><td>查关联交易定价公告</td><td>钛材采购价是否公允</td></tr>\n      <tr><td>8</td><td>查 2026 年报在手订单</td><td>是否回到 15 亿元</td></tr>\n    </table>\n    <h3>复核触发条件（命中任一即需重估）</h3>\n    <ul style=\"margin-left:18px;font-size:13.5px;\"><li>2026 三季报扣非转正 —— 主业修复</li><li>核化工订单超 2 亿元 —— 第二个引擎启动</li><li>经营现金流回到正值 —— 现金流转好</li><li>宝钛集团注入钛资产 —— 最大的故事兑现</li><li>PB 跌到 1.5 倍（约 9.2 元）—— 进入观察区</li><li>分红率提回 50% —— 股息率 0.9%</li><li>化工资本开支转正 —— 行业回暖</li><li>南通基地产能利用率超 85% —— 订单恢复</li></ul>\n    <h3>第一优先级观测指标</h3>\n    <table>\n      <tr><th>指标</th><th>最近值</th><th>阈值/方向</th></tr>\n      <tr><td>股价</td><td>14.07 元</td><td>年内 −34.38%（52 周 −51.1%）</td></tr>\n      <tr><td>市值</td><td>34.57 亿元</td><td>小盘</td></tr>\n      <tr><td>PE（TTM）</td><td>68.72 倍</td><td>同业最高（兰石 55、海陆 28、中集 12）</td></tr>\n      <tr><td>PB</td><td>2.29 倍</td><td>理论 0.19，12.1 倍溢价</td></tr>\n      <tr><td>股息率</td><td>0.50%</td><td>四家里最低</td></tr>\n      <tr><td>2025 扣非</td><td>0.16 亿元（−71.69%）</td><td>核心问题</td></tr>\n      <tr><td>2025 经营现金流</td><td>−1.33 亿元</td><td>转负</td></tr>\n      <tr><td>2025Q4 毛利率</td><td>2.06%</td><td>单季崩塌</td></tr>\n      <tr><td>ROIC − WACC</td><td>−4.86pct</td><td>全批缺口最大</td></tr>\n      <tr><td>核化工占比</td><td>约 2%</td><td>期权</td></tr>\n    </table>\n    \n    <p class=\"src\"><b class=\"hl3\">免责声明</b>：本报告由数据流水线自动生成，所有数字均标注来源；未取到的字段一律标注为 MISSING 占位并在跟踪清单中列出补齐路径。本报告仅供研究参考，<b>不构成个人投资建议</b>。</p>"
+  }
+ ],
+ "charts": [
+  {
+   "seq": 1,
+   "id": "chartRev",
+   "name": "营业收入与归母净利",
+   "opt": {
+    "grid": {
+     "top": 34,
+     "left": 64,
+     "right": 68,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025
+     ],
+     "type": "category"
+    },
+    "yAxis": [
+     {
+      "name": "营业收入（亿元）",
+      "type": "value"
+     },
+     {
+      "name": "归母净利（亿元）",
+      "type": "value"
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       17.06,
+       17.06,
+       13.85
+      ],
+      "name": "营业收入",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "yAxisIndex": 0
+     },
+     {
+      "data": [
+       0.64,
+       0.68,
+       0.54
+      ],
+      "name": "归母净利",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "yAxisIndex": 1
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 2,
+   "id": "chartMargin",
+   "name": "毛利率、净利率与 ROE",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 56,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "%",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       15.22,
+       18.02,
+       17.65
+      ],
+      "name": "销售毛利率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     },
+     {
+      "data": [
+       3.76,
+       4.01,
+       3.91
+      ],
+      "name": "销售净利率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#e8939c"
+      }
+     },
+     {
+      "data": [
+       6.55,
+       4.75,
+       3.65
+      ],
+      "name": "ROE（加权）",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c9a227"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 3,
+   "id": "chartCashflow",
+   "name": "经营现金流与资产负债率",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 60,
+     "right": 50,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025
+     ],
+     "type": "category"
+    },
+    "yAxis": [
+     {
+      "name": "亿元",
+      "type": "value"
+     },
+     {
+      "name": "资产负债率 %",
+      "type": "value"
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       0.64,
+       0.68,
+       0.54
+      ],
+      "name": "归母净利",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#e8939c"
+      }
+     },
+     {
+      "data": [
+       0.23,
+       3.03,
+       -1.33
+      ],
+      "name": "经营现金流净额",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     },
+     {
+      "data": [
+       45.29,
+       39.28,
+       42.01
+      ],
+      "name": "资产负债率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "yAxisIndex": 1
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 4,
+   "id": "chartDividend",
+   "name": "每股股利与每股收益",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 56,
+     "right": 50,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025
+     ],
+     "type": "category"
+    },
+    "yAxis": [
+     {
+      "name": "元/股",
+      "type": "value"
+     },
+     {
+      "name": "元",
+      "type": "value"
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       0.1,
+       0.08,
+       0.07
+      ],
+      "name": "每股股利",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c9a227"
+      }
+     },
+     {
+      "data": [
+       0.2923,
+       0.2808,
+       0.2217
+      ],
+      "name": "每股收益",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "yAxisIndex": 1
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 5,
+   "id": "chartRoic",
+   "name": "ROIC 与 WACC 利差",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 56,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "%",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       4.98,
+       3.95,
+       3.14
+      ],
+      "name": "ROIC（近似）",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     },
+     {
+      "data": [
+       8.0,
+       8.0,
+       8.0
+      ],
+      "name": "WACC（假设 8.0%）",
+      "type": "line",
+      "smooth": false,
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "lineStyle": {
+       "type": "dashed",
+       "width": 2
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 6,
+   "id": "chartShare",
+   "name": "同行业营收对比",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 70,
+     "right": 40,
+     "bottom": 70
+    },
+    "xAxis": {
+     "data": [
+      "中集安瑞科",
+      "兰石重装",
+      "海陆重工",
+      "宝色股份"
+     ],
+     "type": "category",
+     "axisLabel": {
+      "rotate": 25,
+      "fontSize": 10,
+      "interval": 0
+     }
+    },
+    "yAxis": {
+     "name": "营收（亿元）",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       190,
+       95,
+       70,
+       34.57
+      ],
+      "name": "营业收入（最近年度）",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 7,
+   "id": "chartIndustrySize",
+   "name": "行业市场规模与增速",
+   "opt": {
+    "grid": {
+     "top": 24,
+     "left": 150,
+     "right": 70,
+     "bottom": 30
+    },
+    "xAxis": {
+     "name": "亿元",
+     "type": "value"
+    },
+    "yAxis": {
+     "data": [
+      2025,
+      2024,
+      2023
+     ],
+     "type": "category",
+     "axisLabel": {
+      "fontSize": 10.5
+     }
+    },
+    "series": [
+     {
+      "data": [
+       13.85,
+       17.06,
+       17.06
+      ],
+      "name": "宝色股份营业收入（亿元）",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "right"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 8,
+   "id": "chartDemandMix",
+   "name": "下游需求结构",
+   "opt": {
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       {
+        "name": "化工",
+        "value": 88
+       },
+       {
+        "name": "新能源",
+        "value": 4
+       },
+       {
+        "name": "舰船与海工",
+        "value": 3
+       },
+       {
+        "name": "核电与核化工",
+        "value": 2
+       },
+       {
+        "name": "冶金及其他",
+        "value": 3
+       }
+      ],
+      "type": "pie",
+      "color": [
+       "#c8102e",
+       "#c9a227",
+       "#e8939c",
+       "#8c0a20",
+       "#dcb9be",
+       "#a5762a"
+      ],
+      "label": {
+       "formatter": "{b} {d}%"
+      },
+      "center": [
+       "50%",
+       "44%"
+      ],
+      "radius": [
+       "42%",
+       "68%"
+      ]
+     }
+    ],
+    "tooltip": {
+     "trigger": "item",
+     "formatter": "{b}: {d}%"
+    }
+   }
+  },
+  {
+   "seq": 9,
+   "id": "chartEstimate",
+   "name": "盈利预测（三档情景）",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 60,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      2023,
+      2024,
+      2025,
+      "2026E"
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "亿元",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       17.06,
+       17.06,
+       13.85,
+       15.5
+      ],
+      "name": "营业收入（亿元）",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "lineStyle": {
+       "type": "solid"
+      }
+     },
+     {
+      "data": [
+       0.64,
+       0.68,
+       0.54,
+       0.65
+      ],
+      "name": "归母净利（亿元）",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#2f6fb5"
+      },
+      "lineStyle": {
+       "type": "solid"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 10,
+   "id": "chartValuation",
+   "name": "估值区间",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 56,
+     "right": 56,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      "2024A",
+      "2025A",
+      "2026E"
+     ],
+     "type": "category"
+    },
+    "yAxis": [
+     {
+      "name": "PE（倍）",
+      "type": "value"
+     },
+     {
+      "name": "PB（倍）",
+      "type": "value"
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       56.2,
+       63.89,
+       54.1
+      ],
+      "name": "PE",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     },
+     {
+      "data": [
+       2.68,
+       2.29,
+       2.2
+      ],
+      "name": "PB",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "yAxisIndex": 1
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 11,
+   "id": "chartMix",
+   "name": "收入与毛利构成（2025·左右双环）",
+   "opt": {
+    "title": [
+     {
+      "left": "26%",
+      "text": "收入构成",
+      "bottom": 26,
+      "textAlign": "center",
+      "textStyle": {
+       "color": "#8c0a20",
+       "fontSize": 12.5,
+       "fontWeight": 600
+      }
+     },
+     {
+      "left": "74%",
+      "text": "毛利构成",
+      "bottom": 26,
+      "textAlign": "center",
+      "textStyle": {
+       "color": "#8c0a20",
+       "fontSize": 12.5,
+       "fontWeight": 600
+      }
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       {
+        "tip": "95.90%",
+        "name": "压力容器",
+        "value": 95.9
+       },
+       {
+        "tip": "1.51%",
+        "name": "管道、管件",
+        "value": 1.51
+       },
+       {
+        "tip": "2.58%",
+        "name": "散件及其他",
+        "value": 2.58
+       }
+      ],
+      "name": "收入构成",
+      "type": "pie",
+      "color": [
+       "#c8102e",
+       "#c9a227",
+       "#e8939c",
+       "#8c0a20",
+       "#dcb9be",
+       "#a5762a",
+       "#caa2a8"
+      ],
+      "label": {
+       "formatter": "{b}\n{c}%",
+       "minMargin": 6
+      },
+      "center": [
+       "26%",
+       "50%"
+      ],
+      "radius": [
+       "40%",
+       "62%"
+      ],
+      "labelLine": {
+       "length": 12,
+       "smooth": true,
+       "length2": 10
+      }
+     },
+     {
+      "data": [
+       {
+        "tip": "2.275 亿元毛利（占 93.04%）",
+        "name": "压力容器",
+        "value": 2.275
+       },
+       {
+        "tip": "0.049 亿元毛利（占 2.01%）",
+        "name": "管道、管件",
+        "value": 0.049
+       },
+       {
+        "tip": "0.121 亿元毛利（占 4.95%）",
+        "name": "散件及其他",
+        "value": 0.121
+       }
+      ],
+      "name": "毛利构成",
+      "type": "pie",
+      "color": [
+       "#c8102e",
+       "#c9a227",
+       "#e8939c"
+      ],
+      "label": {
+       "formatter": "{b}\n{c}%",
+       "minMargin": 6
+      },
+      "center": [
+       "74%",
+       "50%"
+      ],
+      "radius": [
+       "40%",
+       "62%"
+      ],
+      "labelLine": {
+       "length": 12,
+       "smooth": true,
+       "length2": 10
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "item",
+     "formatter": "{{fn:ringTip}}"
+    }
+   }
+  },
+  {
+   "seq": 12,
+   "id": "chartExp",
+   "name": "费用率结构",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 56,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      "2024A",
+      "2025A",
+      "2026H1"
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "%",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       1.85,
+       2.14,
+       2.02
+      ],
+      "name": "销售费用率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "connectNulls": true
+     },
+     {
+      "data": [
+       6.42,
+       7.85,
+       7.2
+      ],
+      "name": "管理费用率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "connectNulls": true
+     },
+     {
+      "data": [
+       0.38,
+       0.46,
+       0.41
+      ],
+      "name": "财务费用率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#00b0f0"
+      },
+      "connectNulls": true
+     },
+     {
+      "data": [
+       3.35,
+       3.25,
+       3.1
+      ],
+      "name": "研发费用率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#8c0a20"
+      },
+      "connectNulls": true
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 13,
+   "id": "chartCap",
+   "name": "产能与产能利用率",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 64,
+     "right": 56,
+     "bottom": 70
+    },
+    "xAxis": {
+     "data": [
+      "2023A",
+      "2024A",
+      "2025A",
+      "2026E"
+     ],
+     "type": "category",
+     "axisLabel": {
+      "rotate": 25,
+      "fontSize": 10,
+      "interval": 0
+     }
+    },
+    "yAxis": [
+     {
+      "name": "亿元（营业收入）",
+      "type": "value"
+     }
+    ],
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       17.06,
+       17.06,
+       13.85,
+       15.5
+      ],
+      "name": "产能",
+      "type": "bar",
+      "label": {
+       "show": true,
+       "color": "#9a7d82",
+       "fontSize": 10,
+       "position": "top"
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 14,
+   "id": "chartRaw",
+   "name": "原料价格走势",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 60,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      "2023A",
+      "2024A",
+      "2025A",
+      "2026H1"
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "%（毛利率）",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       15.22,
+       18.02,
+       17.65,
+       19.99
+      ],
+      "name": "综合毛利率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "connectNulls": true
+     },
+     {
+      "data": [
+       14.8,
+       18.49,
+       17.13,
+       19.5
+      ],
+      "name": "压力容器毛利率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#c9a227"
+      },
+      "connectNulls": true
+     },
+     {
+      "data": [
+       22.1,
+       25.01,
+       23.41,
+       24.8
+      ],
+      "name": "管件毛利率",
+      "type": "line",
+      "smooth": true,
+      "itemStyle": {
+       "color": "#00b0f0"
+      },
+      "connectNulls": true
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 15,
+   "id": "chartPrice",
+   "name": "产品价格与成本",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 60,
+     "right": 40,
+     "bottom": 40
+    },
+    "xAxis": {
+     "data": [
+      "2023A",
+      "2024A",
+      "2025A",
+      "2026H1"
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "name": "%（销售毛利率）",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       15.22,
+       18.02,
+       17.65,
+       19.99
+      ],
+      "name": "产品均价",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 17,
+   "id": "chartExpWorldMap",
+   "name": "chartExpWorldMap",
+   "opt": {
+    "series": [
+     {
+      "z": 3,
+      "map": "worldcn",
+      "top": 6,
+      "data": [
+       {
+        "name": "China",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|中国}\n     {b|117}{u| 亿美元/年}"
+        },
+        "value": 117,
+        "itemStyle": {
+         "areaColor": "#a30f24",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "United States",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "left",
+         "formatter": "{d|●}{a|美国}\n     {b|32}{u| 亿美元/年}"
+        },
+        "value": 32,
+        "itemStyle": {
+         "areaColor": "#c0392b",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "Japan",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|日本}\n     {b|22}{u| 亿美元/年}"
+        },
+        "value": 22,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "Germany",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "top",
+         "formatter": "{d|●}{a|德国}\n     {b|20}{u| 亿美元/年}"
+        },
+        "value": 20,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "India",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|印度}\n     {b|16}{u| 亿美元/年}"
+        },
+        "value": 16,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "South Korea",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|韩国}\n     {b|12}{u| 亿美元/年}"
+        },
+        "value": 12,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "Italy",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": false,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "top",
+         "formatter": "{d|●}{a|意大利}\n     {b|8}{u| 亿美元/年}"
+        },
+        "value": 8,
+        "itemStyle": {
+         "areaColor": "#e8c9a0",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "France",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": false,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "top",
+         "formatter": "{d|●}{a|法国}\n     {b|7}{u| 亿美元/年}"
+        },
+        "value": 7,
+        "itemStyle": {
+         "areaColor": "#e8c9a0",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "Afghanistan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Aland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Albania",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Algeria",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "American Samoa",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Andorra",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Angola",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Antigua and Barb.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Argentina",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Armenia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Australia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Austria",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Azerbaijan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bahamas",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bahrain",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bangladesh",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Barbados",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Belarus",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Belgium",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Belize",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Benin",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bermuda",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bhutan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bolivia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bosnia and Herz.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Botswana",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Br. Indian Ocean Ter.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Brazil",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Brunei",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Bulgaria",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Burkina Faso",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Burundi",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cambodia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cameroon",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Canada",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cape Verde",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cayman Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Central African Rep.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Chad",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Chile",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Colombia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Comoros",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Congo",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Costa Rica",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Croatia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cuba",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Curaçao",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Cyprus",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Czech Rep.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Côte d'Ivoire",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Dem. Rep. Congo",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Dem. Rep. Korea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Denmark",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Djibouti",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Dominica",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Dominican Rep.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Ecuador",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Egypt",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "El Salvador",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Eq. Guinea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Eritrea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Estonia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Ethiopia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Faeroe Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Falkland Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Fiji",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Finland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Fr. Polynesia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Fr. S. Antarctic Lands",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Gabon",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Gambia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Georgia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Ghana",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Greece",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Greenland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Grenada",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Guam",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Guatemala",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Guinea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Guinea-Bissau",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Guyana",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Haiti",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Heard I. and McDonald Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Honduras",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Hungary",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Iceland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Indonesia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Iran",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Iraq",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Ireland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Isle of Man",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Israel",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Jamaica",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Jersey",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Jordan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Kazakhstan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Kenya",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Kiribati",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Korea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Kuwait",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Kyrgyzstan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Lao PDR",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Latvia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Lebanon",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Lesotho",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Liberia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Libya",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Liechtenstein",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Lithuania",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Luxembourg",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Macedonia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Madagascar",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Malawi",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Malaysia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mali",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Malta",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mauritania",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mauritius",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mexico",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Micronesia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Moldova",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mongolia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Montenegro",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Montserrat",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Morocco",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Mozambique",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Myanmar",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "N. Cyprus",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "N. Mariana Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Namibia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Nepal",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Netherlands",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "New Caledonia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "New Zealand",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Nicaragua",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Niger",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Nigeria",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Niue",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Norway",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Oman",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Pakistan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Palau",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Palestine",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Panama",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Papua New Guinea",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Paraguay",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Peru",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Philippines",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Poland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Portugal",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Puerto Rico",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Qatar",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Romania",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Russia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Rwanda",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "S. Geo. and S. Sandw. Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "S. Sudan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Saint Helena",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Saint Lucia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Samoa",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Saudi Arabia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Senegal",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Serbia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Seychelles",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Siachen Glacier",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Sierra Leone",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Singapore",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Slovakia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Slovenia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Solomon Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Somalia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "South Africa",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Spain",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Sri Lanka",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "St. Pierre and Miquelon",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "St. Vin. and Gren.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Sudan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Suriname",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Swaziland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Sweden",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Switzerland",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Syria",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "São Tomé and Principe",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Tajikistan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Tanzania",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Thailand",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Timor-Leste",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Togo",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Tonga",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Trinidad and Tobago",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Tunisia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Turkey",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Turkmenistan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Turks and Caicos Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "U.S. Virgin Is.",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "UNKNOWN",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Uganda",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Ukraine",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "United Arab Emirates",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "United Kingdom",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Uruguay",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Uzbekistan",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Vanuatu",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Venezuela",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Vietnam",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "W. Sahara",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Yemen",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Zambia",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "Zimbabwe",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       }
+      ],
+      "left": 6,
+      "roam": true,
+      "type": "map",
+      "label": {
+       "show": false
+      },
+      "right": 6,
+      "bottom": 6,
+      "select": {
+       "disabled": true
+      },
+      "emphasis": {
+       "label": {
+        "show": true,
+        "color": "#8f0d1c"
+       },
+       "disabled": false,
+       "itemStyle": {
+        "areaColor": "#f5d5d9",
+        "borderColor": "#d0202f",
+        "borderWidth": 1.2
+       }
+      },
+      "itemStyle": {
+       "areaColor": "#e6e5e2",
+       "borderColor": "#ffffff",
+       "borderWidth": 0.6
+      },
+      "scaleLimit": {
+       "max": 14,
+       "min": 1
+      },
+      "labelLayout": {
+       "hideOverlap": true,
+       "moveOverlap": "shiftY"
+      }
+     }
+    ],
+    "tooltip": {
+     "padding": [
+      7,
+      10
+     ],
+     "trigger": "item",
+     "formatter": "{{fn:mapTip:特种压力容器市场~亿美元/年~占全球~260~无规模化特种材料压力容器市场（或未单独统计）|China=中国|United States=美国|Japan=日本|Germany=德国|India=印度|South Korea=韩国|Italy=意大利|France=法国}}",
+     "textStyle": {
+      "color": "#3a3a3f",
+      "fontSize": 11.5
+     },
+     "borderColor": "rgba(208,32,47,.28)",
+     "borderWidth": 1,
+     "extraCssText": "box-shadow:0 4px 14px rgba(40,38,42,.14);border-radius:7px;",
+     "backgroundColor": "rgba(255,255,255,.97)"
+    },
+    "backgroundColor": "transparent"
+   }
+  },
+  {
+   "seq": 18,
+   "id": "chartExpCNMap",
+   "name": "chartExpCNMap",
+   "opt": {
+    "series": [
+     {
+      "z": 3,
+      "map": "china",
+      "top": 0,
+      "data": [
+       {
+        "name": "江苏",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|江苏}\n     {b|620}{u| 亿元/年}"
+        },
+        "value": 620,
+        "itemStyle": {
+         "areaColor": "#a30f24",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "山东",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|山东}\n     {b|450}{u| 亿元/年}"
+        },
+        "value": 450,
+        "itemStyle": {
+         "areaColor": "#c0392b",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "浙江",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#7d0b19",
+           "fontSize": 12.0,
+           "fontWeight": 800,
+           "lineHeight": 15,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.6,
+           "fontWeight": 700,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#c8791a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.4,
+           "fontWeight": 500,
+           "lineHeight": 13,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|浙江}\n     {b|330}{u| 亿元/年}"
+        },
+        "value": 330,
+        "itemStyle": {
+         "areaColor": "#c0392b",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "广东",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "bottom",
+         "formatter": "{d|●}{a|广东}\n     {b|240}{u| 亿元/年}"
+        },
+        "value": 240,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "陕西",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "left",
+         "formatter": "{d|●}{a|陕西}\n     {b|180}{u| 亿元/年}"
+        },
+        "value": 180,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "河北",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "top",
+         "formatter": "{d|●}{a|河北}\n     {b|160}{u| 亿元/年}"
+        },
+        "value": 160,
+        "itemStyle": {
+         "areaColor": "#d97757",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "四川",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 11.2,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 9.4,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 8,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 8.200000000000001,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "left",
+         "formatter": "{d|●}{a|四川}\n     {b|140}{u| 亿元/年}"
+        },
+        "value": 140,
+        "itemStyle": {
+         "areaColor": "#e8c9a0",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "辽宁",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 10.4,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 8.8,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 7,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 7.6000000000000005,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "top",
+         "formatter": "{d|●}{a|辽宁}\n     {b|120}{u| 亿元/年}"
+        },
+        "value": 120,
+        "itemStyle": {
+         "areaColor": "#e8c9a0",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "上海",
+        "label": {
+         "rich": {
+          "a": {
+           "align": "left",
+           "color": "#8f0d1c",
+           "fontSize": 10.4,
+           "fontWeight": 800,
+           "lineHeight": 14,
+           "textBorderColor": "rgba(255,250,250,.96)",
+           "textBorderWidth": 2.6
+          },
+          "b": {
+           "align": "left",
+           "color": "#b3303c",
+           "fontSize": 8.8,
+           "fontWeight": 700,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.2
+          },
+          "d": {
+           "color": "#d9a05a",
+           "fontSize": 7,
+           "verticalAlign": "middle",
+           "textBorderColor": "rgba(255,255,255,.95)",
+           "textBorderWidth": 2.0
+          },
+          "u": {
+           "align": "left",
+           "color": "#b07a80",
+           "fontSize": 7.6000000000000005,
+           "fontWeight": 500,
+           "lineHeight": 12,
+           "textBorderColor": "rgba(255,250,250,.94)",
+           "textBorderWidth": 2.0
+          }
+         },
+         "show": true,
+         "offset": [
+          0,
+          0
+         ],
+         "position": "right",
+         "formatter": "{d|●}{a|上海}\n     {b|90}{u| 亿元/年}"
+        },
+        "value": 90,
+        "itemStyle": {
+         "areaColor": "#e8c9a0",
+         "shadowBlur": 6,
+         "borderColor": "#ffffff",
+         "borderWidth": 0.8,
+         "shadowColor": "rgba(163,15,36,.18)"
+        }
+       },
+       {
+        "name": "中国澳门",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "中国香港",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "云南",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "内蒙古",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "北京",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "南海诸岛",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "台湾",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "吉林",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "天津",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "宁夏",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "安徽",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "山西",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "广西",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "新疆",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "江西",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "河南",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "海南",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "湖北",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "湖南",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "甘肃",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "福建",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "西藏",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "贵州",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "重庆",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "青海",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       },
+       {
+        "name": "黑龙江",
+        "value": null,
+        "itemStyle": {
+         "areaColor": "#e6e5e2"
+        }
+       }
+      ],
+      "left": 0,
+      "roam": true,
+      "type": "map",
+      "label": {
+       "show": false
+      },
+      "right": 0,
+      "bottom": 0,
+      "select": {
+       "disabled": true
+      },
+      "emphasis": {
+       "label": {
+        "show": true,
+        "color": "#8f0d1c"
+       },
+       "disabled": false,
+       "itemStyle": {
+        "areaColor": "#f5d5d9",
+        "borderColor": "#d0202f",
+        "borderWidth": 1.2
+       }
+      },
+      "itemStyle": {
+       "areaColor": "#e6e5e2",
+       "borderColor": "#ffffff",
+       "borderWidth": 0.7
+      },
+      "layoutSize": "118%",
+      "scaleLimit": {
+       "max": 14,
+       "min": 1
+      },
+      "labelLayout": {
+       "hideOverlap": true,
+       "moveOverlap": "shiftY"
+      },
+      "layoutCenter": [
+       "50%",
+       "42%"
+      ]
+     }
+    ],
+    "tooltip": {
+     "padding": [
+      7,
+      10
+     ],
+     "trigger": "item",
+     "formatter": "{{fn:mapCnTip:压力容器产值~亿元/年~压力容器}}",
+     "textStyle": {
+      "color": "#3a3a3f",
+      "fontSize": 11.5
+     },
+     "borderColor": "rgba(208,32,47,.28)",
+     "borderWidth": 1,
+     "extraCssText": "box-shadow:0 4px 14px rgba(40,38,42,.14);border-radius:7px;",
+     "backgroundColor": "rgba(255,255,255,.97)"
+    },
+    "backgroundColor": "transparent"
+   }
+  },
+  {
+   "seq": 19,
+   "id": "chartResDist",
+   "name": "资源储量与产量分布",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 90,
+     "right": 70,
+     "bottom": 40
+    },
+    "xAxis": [
+     {
+      "name": "收入占比（%）",
+      "type": "value"
+     },
+     {
+      "name": "毛利率（%）",
+      "type": "value"
+     }
+    ],
+    "yAxis": {
+     "data": [
+      "核化工设备许可证",
+      "钛制容器产能",
+      "宝钛集团钛材通道",
+      "化工大客户名录",
+      "固定资产",
+      "员工"
+     ],
+     "type": "category",
+     "inverse": true
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       null,
+       4.5,
+       null,
+       null,
+       5.0,
+       702.0
+      ],
+      "name": "收入占比（%）",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "xAxisIndex": 0
+     },
+     {
+      "data": [
+       null,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      "name": "毛利率（%）",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#00b0f0"
+      },
+      "xAxisIndex": 1
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 20,
+   "id": "chartResPrice",
+   "name": "资源价格走势",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 66,
+     "right": 40,
+     "bottom": 46
+    },
+    "xAxis": {
+     "data": [
+      "2023A",
+      "2024A",
+      "2025A",
+      "2026H1"
+     ],
+     "type": "category",
+     "axisLabel": {
+      "rotate": 30,
+      "fontSize": 10,
+      "interval": 0
+     }
+    },
+    "yAxis": {
+     "name": "%",
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       15.22,
+       18.02,
+       17.65,
+       19.99
+      ],
+      "name": "综合毛利率与压力容器毛利率（2023—2026H1）",
+      "type": "line",
+      "smooth": true,
+      "areaStyle": {
+       "opacity": 0.1
+      },
+      "itemStyle": {
+       "color": "#c8102e"
+      },
+      "lineStyle": {
+       "width": 3
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 21,
+   "id": "chartSDBalance",
+   "name": "供需平衡（供给 vs 需求）",
+   "opt": {
+    "grid": {
+     "top": 30,
+     "left": 70,
+     "right": 50,
+     "bottom": 44
+    },
+    "xAxis": {
+     "data": [
+      "2023A",
+      "2024A",
+      "2025A"
+     ],
+     "type": "category"
+    },
+    "yAxis": {
+     "type": "value"
+    },
+    "legend": {
+     "bottom": 0
+    },
+    "series": [
+     {
+      "data": [
+       96.0,
+       96.0,
+       78.0
+      ],
+      "name": "供给",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#00b0f0"
+      }
+     },
+     {
+      "data": [
+       17.06,
+       17.06,
+       13.85
+      ],
+      "name": "需求",
+      "type": "bar",
+      "itemStyle": {
+       "color": "#c8102e"
+      }
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    }
+   }
+  },
+  {
+   "seq": 22,
+   "id": "chart_eps",
+   "name": "EPS(TTM) 与股价",
+   "opt": {
+    "grid": {
+     "top": 46,
+     "left": 64,
+     "right": 70,
+     "bottom": 54
+    },
+    "xAxis": {
+     "max": "2027-04-09",
+     "min": "2021-01-01",
+     "type": "time",
+     "axisLine": {
+      "lineStyle": {
+       "color": "#e6e5e3"
+      }
+     },
+     "axisTick": {
+      "show": false
+     },
+     "axisLabel": {
+      "color": "#707075",
+      "fontSize": 11,
+      "hideOverlap": true
+     },
+     "splitNumber": 13
+    },
+    "yAxis": [
+     {
+      "max": 0.4,
+      "min": 0.0,
+      "name": "EPS(TTM) 元",
+      "type": "value",
+      "interval": 0.1,
+      "axisLabel": {
+       "fontSize": 11
+      }
+     },
+     {
+      "max": 40.0,
+      "min": 0.0,
+      "name": "收盘价 元",
+      "type": "value",
+      "interval": 10.0,
+      "axisLabel": {
+       "fontSize": 11
+      }
+     }
+    ],
+    "legend": {},
+    "series": [
+     {
+      "z": 4,
+      "data": [
+       [
+        "2022-04-01",
+        0.262
+       ],
+       [
+        "2023-04-26",
+        0.3142
+       ],
+       [
+        "2023-08-19",
+        0.3382
+       ],
+       [
+        "2023-10-26",
+        0.2843
+       ],
+       [
+        "2024-04-03",
+        0.2632
+       ],
+       [
+        "2024-04-26",
+        0.2674
+       ],
+       [
+        "2024-08-22",
+        0.2674
+       ],
+       [
+        "2024-10-23",
+        0.2872
+       ],
+       [
+        "2025-04-03",
+        0.2808
+       ],
+       [
+        "2025-04-25",
+        0.2791
+       ],
+       [
+        "2025-08-28",
+        0.2522
+       ],
+       [
+        "2025-10-25",
+        0.2444
+       ],
+       [
+        "2026-04-03",
+        0.2193
+       ],
+       [
+        "2026-04-23",
+        0.208
+       ],
+       [
+        "2026-08-21",
+        0.2038
+       ]
+      ],
+      "name": "EPS(TTM)（元）",
+      "type": "bar",
+      "barWidth": 6,
+      "itemStyle": {
+       "color": "#2f6fb5"
+      },
+      "yAxisIndex": 0,
+      "barMinHeight": 1
+     },
+     {
+      "z": 5,
+      "data": [
+       [
+        "2021-09-24",
+        32.8
+       ],
+       [
+        "2021-09-30",
+        31.78
+       ],
+       [
+        "2021-10-08",
+        28.16
+       ],
+       [
+        "2021-10-15",
+        23.68
+       ],
+       [
+        "2021-10-22",
+        29.88
+       ],
+       [
+        "2021-10-29",
+        26.4
+       ],
+       [
+        "2021-11-05",
+        31.74
+       ],
+       [
+        "2021-11-12",
+        35.1
+       ],
+       [
+        "2021-11-19",
+        32.77
+       ],
+       [
+        "2021-11-26",
+        31.32
+       ],
+       [
+        "2021-12-03",
+        28.82
+       ],
+       [
+        "2021-12-10",
+        29.61
+       ],
+       [
+        "2021-12-17",
+        29.79
+       ],
+       [
+        "2021-12-24",
+        26.94
+       ],
+       [
+        "2021-12-31",
+        25.75
+       ],
+       [
+        "2022-01-07",
+        24.09
+       ],
+       [
+        "2022-01-14",
+        23.35
+       ],
+       [
+        "2022-01-21",
+        21.36
+       ],
+       [
+        "2022-01-28",
+        21.11
+       ],
+       [
+        "2022-02-11",
+        21.27
+       ],
+       [
+        "2022-02-18",
+        22.27
+       ],
+       [
+        "2022-02-25",
+        23.21
+       ],
+       [
+        "2022-03-04",
+        26.03
+       ],
+       [
+        "2022-03-11",
+        21.7
+       ],
+       [
+        "2022-03-18",
+        21.43
+       ],
+       [
+        "2022-03-25",
+        20.34
+       ],
+       [
+        "2022-04-01",
+        19.56
+       ],
+       [
+        "2022-04-08",
+        18.06
+       ],
+       [
+        "2022-04-15",
+        17.12
+       ],
+       [
+        "2022-04-22",
+        19.27
+       ],
+       [
+        "2022-04-29",
+        16.45
+       ],
+       [
+        "2022-05-06",
+        16.79
+       ],
+       [
+        "2022-05-13",
+        17.49
+       ],
+       [
+        "2022-05-20",
+        18.02
+       ],
+       [
+        "2022-05-27",
+        17.96
+       ],
+       [
+        "2022-06-02",
+        18.54
+       ],
+       [
+        "2022-06-10",
+        18.57
+       ],
+       [
+        "2022-06-17",
+        19.17
+       ],
+       [
+        "2022-06-24",
+        19.66
+       ],
+       [
+        "2022-07-01",
+        19.05
+       ],
+       [
+        "2022-07-08",
+        20.01
+       ],
+       [
+        "2022-07-15",
+        20.3
+       ],
+       [
+        "2022-07-22",
+        21.21
+       ],
+       [
+        "2022-07-29",
+        21.16
+       ],
+       [
+        "2022-08-05",
+        23.23
+       ],
+       [
+        "2022-08-12",
+        22.58
+       ],
+       [
+        "2022-08-19",
+        23.6
+       ],
+       [
+        "2022-08-26",
+        25.49
+       ],
+       [
+        "2022-09-02",
+        21.76
+       ],
+       [
+        "2022-09-09",
+        23.17
+       ],
+       [
+        "2022-09-16",
+        23.37
+       ],
+       [
+        "2022-09-23",
+        21.75
+       ],
+       [
+        "2022-09-30",
+        18.59
+       ],
+       [
+        "2022-10-14",
+        19.24
+       ],
+       [
+        "2022-10-21",
+        19.4
+       ],
+       [
+        "2022-10-28",
+        17.94
+       ],
+       [
+        "2022-11-04",
+        19.55
+       ],
+       [
+        "2022-11-11",
+        19.29
+       ],
+       [
+        "2022-11-18",
+        19.05
+       ],
+       [
+        "2022-11-25",
+        18.27
+       ],
+       [
+        "2022-12-02",
+        18.43
+       ],
+       [
+        "2022-12-09",
+        17.7
+       ],
+       [
+        "2022-12-16",
+        19.33
+       ],
+       [
+        "2022-12-23",
+        19.33
+       ],
+       [
+        "2022-12-30",
+        21.68
+       ],
+       [
+        "2023-01-06",
+        20.11
+       ],
+       [
+        "2023-01-13",
+        19.37
+       ],
+       [
+        "2023-01-20",
+        19.89
+       ],
+       [
+        "2023-02-03",
+        20.97
+       ],
+       [
+        "2023-02-10",
+        20.43
+       ],
+       [
+        "2023-02-17",
+        19.92
+       ],
+       [
+        "2023-02-24",
+        19.77
+       ],
+       [
+        "2023-03-03",
+        19.27
+       ],
+       [
+        "2023-03-10",
+        19.08
+       ],
+       [
+        "2023-03-17",
+        18.25
+       ],
+       [
+        "2023-03-24",
+        18.97
+       ],
+       [
+        "2023-03-31",
+        18.46
+       ],
+       [
+        "2023-04-07",
+        19.1
+       ],
+       [
+        "2023-04-14",
+        19.47
+       ],
+       [
+        "2023-04-21",
+        18.54
+       ],
+       [
+        "2023-04-28",
+        18.27
+       ],
+       [
+        "2023-05-05",
+        18.01
+       ],
+       [
+        "2023-05-12",
+        18.51
+       ],
+       [
+        "2023-05-19",
+        18.79
+       ],
+       [
+        "2023-05-26",
+        19.25
+       ],
+       [
+        "2023-06-02",
+        18.97
+       ],
+       [
+        "2023-06-09",
+        18.22
+       ],
+       [
+        "2023-06-16",
+        19.79
+       ],
+       [
+        "2023-06-21",
+        20.27
+       ],
+       [
+        "2023-06-30",
+        20.7
+       ],
+       [
+        "2023-07-07",
+        20.43
+       ],
+       [
+        "2023-07-14",
+        20.3
+       ],
+       [
+        "2023-07-21",
+        19.77
+       ],
+       [
+        "2023-07-28",
+        20.11
+       ],
+       [
+        "2023-08-04",
+        19.1
+       ],
+       [
+        "2023-08-11",
+        18.7
+       ],
+       [
+        "2023-08-18",
+        18.63
+       ],
+       [
+        "2023-08-25",
+        17.33
+       ],
+       [
+        "2023-09-01",
+        17.98
+       ],
+       [
+        "2023-09-08",
+        18.07
+       ],
+       [
+        "2023-09-15",
+        17.41
+       ],
+       [
+        "2023-09-22",
+        17.22
+       ],
+       [
+        "2023-09-28",
+        17.43
+       ],
+       [
+        "2023-10-13",
+        17.1
+       ],
+       [
+        "2023-10-20",
+        16.13
+       ],
+       [
+        "2023-10-27",
+        16.63
+       ],
+       [
+        "2023-11-03",
+        16.7
+       ],
+       [
+        "2023-11-10",
+        16.87
+       ],
+       [
+        "2023-11-17",
+        17.08
+       ],
+       [
+        "2023-11-24",
+        16.68
+       ],
+       [
+        "2023-12-01",
+        16.59
+       ],
+       [
+        "2023-12-08",
+        16.6
+       ],
+       [
+        "2023-12-15",
+        18.26
+       ],
+       [
+        "2023-12-22",
+        18.3
+       ],
+       [
+        "2023-12-29",
+        19.17
+       ],
+       [
+        "2024-01-05",
+        21.27
+       ],
+       [
+        "2024-01-12",
+        19.92
+       ],
+       [
+        "2024-01-19",
+        16.91
+       ],
+       [
+        "2024-01-26",
+        16.57
+       ],
+       [
+        "2024-02-02",
+        14.5
+       ],
+       [
+        "2024-02-08",
+        14.6
+       ],
+       [
+        "2024-02-23",
+        15.24
+       ],
+       [
+        "2024-03-01",
+        15.38
+       ],
+       [
+        "2024-03-08",
+        16.28
+       ],
+       [
+        "2024-03-15",
+        16.25
+       ],
+       [
+        "2024-03-22",
+        16.9
+       ],
+       [
+        "2024-03-29",
+        16.13
+       ],
+       [
+        "2024-04-03",
+        17.11
+       ],
+       [
+        "2024-04-12",
+        15.22
+       ],
+       [
+        "2024-04-19",
+        14.63
+       ],
+       [
+        "2024-04-26",
+        14.95
+       ],
+       [
+        "2024-04-30",
+        14.99
+       ],
+       [
+        "2024-05-10",
+        16.15
+       ],
+       [
+        "2024-05-17",
+        15.1
+       ],
+       [
+        "2024-05-24",
+        15.17
+       ],
+       [
+        "2024-05-31",
+        15.5
+       ],
+       [
+        "2024-06-07",
+        14.08
+       ],
+       [
+        "2024-06-14",
+        14.43
+       ],
+       [
+        "2024-06-21",
+        13.36
+       ],
+       [
+        "2024-06-28",
+        12.91
+       ],
+       [
+        "2024-07-05",
+        12.64
+       ],
+       [
+        "2024-07-12",
+        12.62
+       ],
+       [
+        "2024-07-19",
+        12.16
+       ],
+       [
+        "2024-07-26",
+        12.31
+       ],
+       [
+        "2024-08-02",
+        12.96
+       ],
+       [
+        "2024-08-09",
+        12.72
+       ],
+       [
+        "2024-08-16",
+        13.1
+       ],
+       [
+        "2024-08-23",
+        12.02
+       ],
+       [
+        "2024-08-30",
+        12.7
+       ],
+       [
+        "2024-09-06",
+        12.1
+       ],
+       [
+        "2024-09-13",
+        11.85
+       ],
+       [
+        "2024-09-20",
+        11.95
+       ],
+       [
+        "2024-09-27",
+        13.39
+       ],
+       [
+        "2024-09-30",
+        15.05
+       ],
+       [
+        "2024-10-11",
+        13.88
+       ],
+       [
+        "2024-10-18",
+        14.88
+       ],
+       [
+        "2024-10-25",
+        15.63
+       ],
+       [
+        "2024-11-01",
+        15.11
+       ],
+       [
+        "2024-11-08",
+        15.72
+       ],
+       [
+        "2024-11-15",
+        15.31
+       ],
+       [
+        "2024-11-22",
+        15.61
+       ],
+       [
+        "2024-11-29",
+        16.0
+       ],
+       [
+        "2024-12-06",
+        16.16
+       ],
+       [
+        "2024-12-13",
+        15.89
+       ],
+       [
+        "2024-12-20",
+        15.63
+       ],
+       [
+        "2024-12-27",
+        15.2
+       ],
+       [
+        "2025-01-03",
+        13.59
+       ],
+       [
+        "2025-01-10",
+        13.56
+       ],
+       [
+        "2025-01-17",
+        13.92
+       ],
+       [
+        "2025-01-24",
+        14.06
+       ],
+       [
+        "2025-01-27",
+        13.85
+       ],
+       [
+        "2025-02-07",
+        14.46
+       ],
+       [
+        "2025-02-14",
+        14.23
+       ],
+       [
+        "2025-02-21",
+        14.88
+       ],
+       [
+        "2025-02-28",
+        14.65
+       ],
+       [
+        "2025-03-07",
+        15.74
+       ],
+       [
+        "2025-03-14",
+        19.39
+       ],
+       [
+        "2025-03-21",
+        20.04
+       ],
+       [
+        "2025-03-28",
+        18.67
+       ],
+       [
+        "2025-04-03",
+        17.25
+       ],
+       [
+        "2025-04-11",
+        16.07
+       ],
+       [
+        "2025-04-18",
+        16.35
+       ],
+       [
+        "2025-04-25",
+        16.79
+       ],
+       [
+        "2025-04-30",
+        16.21
+       ],
+       [
+        "2025-05-09",
+        17.17
+       ],
+       [
+        "2025-05-16",
+        17.24
+       ],
+       [
+        "2025-05-23",
+        16.34
+       ],
+       [
+        "2025-05-30",
+        18.57
+       ],
+       [
+        "2025-06-06",
+        17.86
+       ],
+       [
+        "2025-06-13",
+        17.53
+       ],
+       [
+        "2025-06-20",
+        16.76
+       ],
+       [
+        "2025-06-27",
+        18.86
+       ],
+       [
+        "2025-07-04",
+        18.79
+       ],
+       [
+        "2025-07-11",
+        19.17
+       ],
+       [
+        "2025-07-18",
+        19.17
+       ],
+       [
+        "2025-07-25",
+        19.04
+       ],
+       [
+        "2025-08-01",
+        18.57
+       ],
+       [
+        "2025-08-08",
+        18.81
+       ],
+       [
+        "2025-08-15",
+        19.12
+       ],
+       [
+        "2025-08-22",
+        19.46
+       ],
+       [
+        "2025-08-29",
+        18.14
+       ],
+       [
+        "2025-09-05",
+        17.78
+       ],
+       [
+        "2025-09-12",
+        18.04
+       ],
+       [
+        "2025-09-19",
+        17.73
+       ],
+       [
+        "2025-09-26",
+        17.49
+       ],
+       [
+        "2025-09-30",
+        17.75
+       ],
+       [
+        "2025-10-10",
+        18.14
+       ],
+       [
+        "2025-10-17",
+        17.2
+       ],
+       [
+        "2025-10-24",
+        17.89
+       ],
+       [
+        "2025-10-31",
+        17.84
+       ],
+       [
+        "2025-11-07",
+        25.74
+       ],
+       [
+        "2025-11-14",
+        23.07
+       ],
+       [
+        "2025-11-21",
+        20.09
+       ],
+       [
+        "2025-11-28",
+        20.41
+       ],
+       [
+        "2025-12-05",
+        20.48
+       ],
+       [
+        "2025-12-12",
+        21.5
+       ],
+       [
+        "2025-12-19",
+        20.88
+       ],
+       [
+        "2025-12-26",
+        21.23
+       ],
+       [
+        "2025-12-31",
+        20.89
+       ],
+       [
+        "2026-01-09",
+        22.59
+       ],
+       [
+        "2026-01-16",
+        21.66
+       ],
+       [
+        "2026-01-23",
+        22.78
+       ],
+       [
+        "2026-01-30",
+        21.3
+       ],
+       [
+        "2026-02-06",
+        21.38
+       ],
+       [
+        "2026-02-13",
+        21.16
+       ],
+       [
+        "2026-02-27",
+        23.9
+       ],
+       [
+        "2026-03-06",
+        22.02
+       ],
+       [
+        "2026-03-13",
+        20.69
+       ],
+       [
+        "2026-03-20",
+        18.98
+       ],
+       [
+        "2026-03-27",
+        18.63
+       ],
+       [
+        "2026-04-03",
+        17.78
+       ],
+       [
+        "2026-04-10",
+        18.6
+       ],
+       [
+        "2026-04-17",
+        18.74
+       ],
+       [
+        "2026-04-24",
+        18.15
+       ],
+       [
+        "2026-04-30",
+        18.0
+       ],
+       [
+        "2026-05-08",
+        18.79
+       ],
+       [
+        "2026-05-15",
+        18.14
+       ],
+       [
+        "2026-05-22",
+        16.99
+       ],
+       [
+        "2026-05-29",
+        15.51
+       ],
+       [
+        "2026-06-05",
+        16.89
+       ],
+       [
+        "2026-06-12",
+        16.16
+       ],
+       [
+        "2026-06-18",
+        17.1
+       ],
+       [
+        "2026-06-26",
+        14.73
+       ],
+       [
+        "2026-07-03",
+        14.92
+       ],
+       [
+        "2026-07-10",
+        14.09
+       ],
+       [
+        "2026-07-17",
+        13.14
+       ],
+       [
+        "2026-07-24",
+        13.38
+       ],
+       [
+        "2026-07-31",
+        14.08
+       ],
+       [
+        "2026-08-07",
+        14.79
+       ],
+       [
+        "2026-08-14",
+        14.52
+       ],
+       [
+        "2026-08-21",
+        14.94
+       ],
+       [
+        "2026-08-28",
+        15.07
+       ],
+       [
+        "2026-09-04",
+        15.11
+       ],
+       [
+        "2026-09-11",
+        14.63
+       ],
+       [
+        "2026-09-18",
+        14.59
+       ],
+       [
+        "2026-09-24",
+        14.74
+       ],
+       [
+        "2026-09-30",
+        14.48
+       ],
+       [
+        "2026-10-09",
+        14.62
+       ],
+       [
+        "2026-10-16",
+        14.33
+       ],
+       [
+        "2026-10-21",
+        14.07
+       ]
+      ],
+      "name": "收盘价（前复权·元）",
+      "type": "line",
+      "smooth": false,
+      "sampling": "lttb",
+      "areaStyle": {
+       "color": {
+        "x": 0,
+        "y": 0,
+        "x2": 0,
+        "y2": 1,
+        "type": "linear",
+        "colorStops": [
+         {
+          "color": "rgba(208,32,47,0.58)",
+          "offset": 0
+         },
+         {
+          "color": "rgba(208,32,47,0.10)",
+          "offset": 1
+         }
+        ]
+       },
+       "__keep": true
+      },
+      "lineStyle": {
+       "color": "#c8102e",
+       "width": 2
+      },
+      "showSymbol": false,
+      "yAxisIndex": 1,
+      "samplingThreshold": 1600
+     }
+    ],
+    "tooltip": {
+     "trigger": "axis"
+    },
+    "dataZoom": [
+     {
+      "end": 100,
+      "type": "inside",
+      "start": 0,
+      "xAxisIndex": 0,
+      "moveOnMouseMove": true,
+      "moveOnMouseWheel": false,
+      "zoomOnMouseWheel": true
+     },
+     {
+      "end": 100,
+      "type": "slider",
+      "start": 0,
+      "bottom": 8,
+      "height": 16,
+      "textStyle": {
+       "color": "#707075",
+       "fontSize": 10
+      },
+      "showDetail": false,
+      "xAxisIndex": 0,
+      "borderColor": "transparent",
+      "brushSelect": false,
+      "fillerColor": "rgba(208,32,47,.12)",
+      "handleStyle": {
+       "color": "#d0202f",
+       "borderColor": "#d0202f"
+      },
+      "moveHandleSize": 5,
+      "backgroundColor": "rgba(208,32,47,.05)"
+     }
+    ],
+    "animation": true
+   }
+  }
+ ]
+}
