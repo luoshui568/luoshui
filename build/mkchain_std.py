@@ -57,6 +57,7 @@ MK_E = '<!--CHAIN-IFLOW-END-->'
 VB_W = 1040              # SVG 坐标宽（实际按容器等比缩放）
 VB_H = 376               # SVG 坐标高（可用规格 h 覆盖）
 LANE_Y, LANE_H = 12, 40  # 泳道横幅
+TOP_Y = 90               # 首节点起笔 y（横幅 12..52，留 38 呼吸；旧规格一律 90~96）
 NOTCH = 20               # 横幅燕尾深度
 NODE_RX = 10
 BADGE_H = 19
@@ -78,8 +79,18 @@ def _tw(s, fs):
     return sum(fs * (1.0 if ord(ch) > 0x2E80 else 0.55) for ch in str(s))
 
 
+DECOR = re.compile(r'[★☆「」『』【】]')
+
+
 def _esc(s):
-    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    """XML 转义 + **顺手清掉装饰符号**（2026-10-20）。
+
+    为什么放在这里：`<title>`（悬浮提示）里的文字也会被用户看到 ——
+    实测 600328 的 m22 提示里残留 172 处 `&lt;b&gt;★★`（提示文字原样是转义后的标签）。
+    在唯一的出口上清一次，比在每个字段上补更可靠。
+    """
+    s = DECOR.sub('', str(s))
+    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
 def _lane_path(x, y, w, h, first, last):
@@ -171,10 +182,40 @@ def _arrow_poly(pts, dashed=False):
            % (body, C_MAIN, d, _head(pts[-1][0], pts[-1][1], dashed))
 
 
+def _merge_xms(spec, gap=12.0):
+    """把 `t` 边里**挨得太近的竖线**并成一条通道，返回 {原 xm: 合并后 xm}。
+
+    ★ 2026-12-07 用户令「有很多多余的线条清理掉」：600963 上游→中游的四条边
+      xm 分别是 380 / 384 / 388 / 392 —— 四条竖线挤在 12px 里平行排列，
+      1x 屏上看就是「同一条线画了四遍」，是这张图最刺眼的脏。
+      并成一条之后中间只剩一根竖线（语义仍是「汇流通道」，只是不再重复画）。
+    ★ 只并 `t` 边、只并**间距 < gap** 的：真正分开的两条通道（如 340 与 600）
+      必须留着，否则两条不同路径会叠成一条、指向也乱了。
+    """
+    xs = sorted({round(float(e['xm']), 1) for e in spec.get('edges', [])
+                 if e.get('kind') == 't' and e.get('xm') is not None})
+    groups, cur = [], []
+    for x in xs:
+        if cur and x - cur[-1] < gap:
+            cur.append(x)
+        else:
+            if cur:
+                groups.append(cur)
+            cur = [x]
+    if cur:
+        groups.append(cur)
+    remap = {}
+    for g in groups:
+        for x in g:
+            remap[x] = g[0]
+    return remap
+
+
 def _edges(spec):
     by = {n['id']: n for n in spec['nodes']}
     for c in spec.get('chips', []):
         by[c['id']] = c
+    xmap = _merge_xms(spec)
     out = []
     for e in spec.get('edges', []):
         a = by.get(e['from'])
@@ -193,9 +234,16 @@ def _edges(spec):
         elif k == 'v':
             out.append(_arrow_poly([(axm, a['y'] + a['h']), (axm, b['y'])], dash))
         elif k == 't':      # 右侧横出 → 中点 → 竖走 → 汇入目标左侧
+            yb = b['y'] + b['h'] / 2.0
+            if abs(aym - yb) < 1.0:
+                # ★ 同高就别绕：原来会画出「横→零长竖→横」两个无用拐点，
+                #   视觉上和一条直线一样，但把 3 个元素塞进了图里（用户要「线条少」）。
+                out.append(_arrow_h(a['x'] + a['w'], b['x'], aym, dash))
+                continue
             xm = e.get('xm', (a['x'] + a['w'] + b['x']) / 2.0)
-            out.append(_arrow_poly([(a['x'] + a['w'], aym), (xm, aym), (xm, b['y'] + b['h'] / 2.0),
-                                    (b['x'], b['y'] + b['h'] / 2.0)], dash))
+            xm = xmap.get(round(float(xm), 1), xm)
+            out.append(_arrow_poly([(a['x'] + a['w'], aym), (xm, aym), (xm, yb),
+                                    (b['x'], yb)], dash))
         elif k == 'e':      # 底部下走 → ym → 右行汇入目标左侧（x 可指定起点，避开徽章）
             x0 = e.get('x', axm)
             ym = e['ym']
@@ -260,6 +308,46 @@ def build_bars(spec):
     return ''.join(out)
 
 
+def _md(s):
+    """规格里的 `**着重**` 就地转 `<b>`。
+
+    为什么必须在渲染器里做：规格的 `note` 普遍写成 `**链条读法：…**`，
+    早先靠流水线后面的 `_norm_bold.py` 兜住；但只要单独重跑 `--write/--push`
+    （修图、改坐标时经常发生），模块 22 就会把字面 `**` 重新写回 seed 与线上。
+    2026-10-19 实踩：改完坐标重推，000657 / 000833 / 600111 三篇线上露出 `**`。
+    """
+    # ★ 2026-10-22：规格里的 note 有时候写成 tuple/list（多行用逗号分隔），
+    #   直接 `'%s' %` 会把 `['这张图要讲的是…']` 印在「读图」下面（688779 实踩）。
+    if isinstance(s, (list, tuple)):
+        s = ''.join(str(x or '') for x in s)
+    if not isinstance(s, str) or '**' not in s:
+        return s
+    try:
+        from _norm_bold import convert
+        out, _ = convert(s)
+        return out
+    except Exception:                                        # noqa: BLE001
+        return s
+
+
+def _note(s):
+    """图注：`**着重**` → `<b>`，再清掉 ★/☆ 这类装饰符号。
+
+    ★ 2026-12-07：`_esc()` 只在 SVG 文本与 `<title>` 上清装饰符，图注走的是
+      `_md()` 直接输出 HTML ⇒ 58/97 份图注里露着 `**★ …**`、`★★★` 裸星号
+      （用户本轮截图里 600963 就有一处 `★★★`）。清在唯一出口上。
+    ★ 顺序不能反：先 `_md()` 转 `<b>`，再去星，否则 `**★` 的星号夹在
+      `**` 中间会把 Markdown 配对打断、整段变不回粗体。
+    """
+    s = _md(s)
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r'[★☆]+\s*', '', s)
+    s = re.sub(r'(<b>)\s+', r'\1', s)
+    s = re.sub(r'<b>\s*</b>', '', s)
+    return s
+
+
 def build(spec):
     t = spec.get('titles') or {}
     lg = ''.join('<span class="if-lg if-lg-%s"><b>%s</b>%s</span>'
@@ -273,7 +361,7 @@ def build(spec):
         '      <div class="if-scroll">%s</div>' % build_svg(spec),
         '    </div>',
         build_bars(spec),
-        '    <p class="if-note"><b>读图：</b>%s</p>' % spec['note'],
+        '    <p class="if-note"><b>读图：</b>%s</p>' % _note(spec['note']),
         MK_E,
     ])
 
@@ -322,6 +410,15 @@ def lint(spec):
         l = lanes.get(c.get('lane'))
         if l and not (c['x'] >= l['x'] - 2 and c['x'] + c['w'] <= l['x'] + l['w'] + 2):
             bad.append('下游条越出泳道 [%s]' % c['id'])
+
+    # 节点是否压到泳道横幅（2026-10-19 补：横幅固定 y=12..52，首节点必须 ≥58）
+    #   实踩：9 篇新研报把首节点写成 y=24~30，压在上游/中游/下游横幅上，
+    #   而旧 lint 只查「越出泳道」与「超出画布」，全部放行 ⇒ 肉眼才发现。
+    top_lim = LANE_Y + LANE_H + 6
+    for n in spec['nodes'] + chips:
+        if n['y'] < top_lim:
+            bad.append('压泳道横幅 [%s] y=%d < %d（建议 %d）'
+                       % (n['id'], n['y'], top_lim, TOP_Y))
 
     # 底部是否被裁
     h = spec.get('h', VB_H)
@@ -486,6 +583,12 @@ def main():
     print('自检：%s' % ('全部通过 ✓' if not bad else '%d 项待修 ⚠' % len(bad)))
     for b in bad:
         print('  · %s' % b)
+    # 2026-10-19：自检从「提示」改为「阻断」。起因是 9 篇规格把首节点写成 y=24~30、
+    # 整块压在泳道横幅上，而当时 lint 只打印不拦，--write/--push 照写不误，
+    # 线上全靠用户截图才发现。现在不通过就不写盘、不推库（确需强推加 --force）。
+    if bad and ('--write' in flags or '--push' in flags) and '--force' not in flags:
+        sys.exit('\n[已阻止] 自检 %d 项未过 —— 未写盘、未推库。修完重跑；'
+                 '确需带病推送加 --force。' % len(bad))
     section = build(sp)
     if '--dump' in flags:
         p = args[1] if len(args) > 1 else '/tmp/chain_%s.html' % code

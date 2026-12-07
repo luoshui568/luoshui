@@ -1457,11 +1457,16 @@
   .if-svg{display:block;width:100%;min-width:740px;height:auto;}
 
   /* 悬停聚焦：进入图内先把所有环节压暗，指向谁谁亮起 */
-  .iflow .nd,.iflow .cp,.iflow .ln{transition:opacity .18s ease,filter .18s ease;}
-  .iflow:hover .nd,.iflow:hover .cp{opacity:.55;}
+  .iflow .nd,.iflow .cp,.iflow .ln,.iflow .ed{transition:opacity .18s ease,filter .18s ease;}
+  .iflow:hover .nd,.iflow:hover .cp{opacity:.62;}
+  /* ★ 2026-12-07 用户令「线条不要在文字上层挡着字」：节点 opacity .55 变半透明后，
+     底下穿过的箭头会透出来压在字上。连线一起淡出，问题从根上没了 ——
+     只把节点调不透明没用（.55 本身就透）。 */
+  .iflow:hover .ed{opacity:.22;}
   .iflow .nd:hover,.iflow .cp:hover{opacity:1;
     filter:drop-shadow(0 5px 12px rgba(179,45,34,.30));}
-  .iflow .nd,.iflow .cp{cursor:help;}
+  /* ★ cursor 不能是 help：浏览器会画一个问号光标（用户 2026-12-07「不要显示问号」） */
+  .iflow .nd,.iflow .cp{cursor:default;}
 
   /* 三段比例尺 */
   .ifbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 6px;}
