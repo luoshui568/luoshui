@@ -154,6 +154,53 @@ body::after{
 /* 手机上本来就铺满，不需要这个入口；侧栏也隐藏了，留着只会挤占页头按钮行 */
 @media(max-width:980px){ #stkWide{display:none} }
 
+/* ---------- 沉浸全屏（⛶） ----------
+   「这块全屏整个浏览器显示」：不只是内容变宽，而是把侧栏、左侧红底衬、本地提示条
+   全部让位，整个浏览器窗口只留这一页（投资标的页的表格吃掉剩余全部高度）。
+   同时调 Fullscreen API 让地址栏也收起来（浏览器允许时），按 Esc 退出。 */
+html.fs{overflow:hidden}
+html.fs .wrap{display:block;height:100vh;overflow:hidden}
+html.fs .wrap::before{display:none}
+html.fs .side,html.fs .localBar,html.fs .opsHint{display:none !important}
+html.fs .main{
+  height:100vh;overflow:auto;align-items:stretch;
+  padding:48px 14px 12px;   /* 48px = 顶部全屏工具条的高度 */
+}
+html.fs .page{max-width:none}
+/* 投资标的：标题压成一行小字，统计卡让位，表格撑满剩下的高度 */
+html.fs #pg-stock.on{display:flex;flex-direction:column;height:calc(100vh - 60px)}
+html.fs #pg-stock .head{margin:0 0 10px;justify-content:flex-start;gap:10px}
+html.fs #pg-stock .head>div:first-child{flex:0 1 auto;text-align:left;margin-right:auto}
+html.fs #pg-stock .head h2{font-size:19px;letter-spacing:.4px;line-height:1.2}
+html.fs #pg-stock .head h2::after{display:none}
+html.fs #pg-stock .head p{display:none}
+html.fs #pg-stock .stkKpi{display:none}
+html.fs #pg-stock .stkGrps,html.fs #pg-stock .stkBar{margin-bottom:8px}
+html.fs #pg-stock .stkWrap{flex:1 1 auto;min-height:0;max-height:none}
+/* 整屏时列也收紧一点：20 列的宽表在 1080p 以上能一屏放全，不必横向拖 */
+html.fs #pg-stock .stkTab{font-size:12.6px}
+html.fs #pg-stock .stkTab thead th{padding:8px 8px;font-size:11.8px}
+html.fs #pg-stock .stkTab tbody td{padding:6px 8px}
+
+/* 顶部全屏工具条（只在 fs 时出现）：告诉你现在全屏、一眼就能退出 */
+.fsBar{display:none}
+html.fs .fsBar{
+  display:flex;position:fixed;left:0;right:0;top:0;height:48px;z-index:95;
+  align-items:center;justify-content:space-between;padding:0 16px;
+  background:linear-gradient(100deg,#b31527,#c81a33 55%,#a30f24);color:#fff;
+  box-shadow:0 3px 18px -4px rgba(51,49,53,.45);
+}
+html.fs .fsBar .t{font-size:13.5px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:9px}
+html.fs .fsBar .t em{font-style:normal;font-weight:500;opacity:.8;font-size:12.5px}
+html.fs .fsBar .x{
+  display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;
+  font-family:inherit;font-size:13px;font-weight:700;transition:.18s;
+}
+html.fs .fsBar .x:hover{background:rgba(255,255,255,.3);border-color:#fff}
+html.fs .fsBar .x em{font-style:normal;font-weight:500;opacity:.75;font-size:11.5px;
+  border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:0 4px}
+
 /* ---------- 通用 ---------- */
 .card{
   background:linear-gradient(180deg,#fff,#fcfcfc);border:1px solid var(--line);border-radius:var(--r);padding:24px;
@@ -952,6 +999,11 @@ html.localfile .localBar{display:block}
   🖥 <b>本机离线模式</b>　当前用桌面文件（file://）打开，没有云端连接，数据只存在本机浏览器，
   删除只影响本机缓存。要使用数据库中的管理员账号与云端数据，请通过线上链接打开。
 </div>
+<!-- 沉浸全屏时唯一的一条工具条：证明「现在在整屏模式」，并给一个显眼的退出口 -->
+<div class="fsBar" id="fsBar">
+  <span class="t">⛶ 整屏模式 <em id="fsPageName">—</em></span>
+  <button class="x" onclick="App.toggleFS()">✕ 退出全屏 <em>Esc</em></button>
+</div>
 <div class="wrap">
   <!-- ============ 侧边栏 ============ -->
   <aside class="side">
@@ -960,11 +1012,11 @@ html.localfile .localBar{display:block}
       <h1>矿产战略工作台<em>CAPITAL → RESOURCE → VALUE</em></h1>
     </div>
     <nav class="nav" id="nav"></nav>
-    <!-- 全屏（满宽）：默认铺满窗口，点一下恢复 1360 居中，选择记在本机。
+    <!-- 全屏（沉浸）：整个浏览器只留下内容，宽表能多看到几列；Esc 或再点一次退出。
          ★ 放在导航正下方而不是 sideFoot 末尾 —— 11 项导航 + 页脚已把 1080 高的屏占满，
            放最下面要滚侧栏才看得见，等于没有。 -->
-    <button class="wideBtn" id="wideBtn" data-wide-toggle onclick="App.toggleWide()"
-            title="内容铺满整个窗口宽度（宽表不再被 1360px 卡住）；再点一次恢复居中">⛶ 全屏显示</button>
+    <button class="wideBtn" id="wideBtn" data-fs-toggle onclick="App.toggleFS()"
+            title="整屏只显示当前页（隐藏侧栏，宽表铺满整个浏览器）；再点一次或按 Esc 退出">⛶ 全屏显示</button>
     <div class="opsHint" id="opsHint" style="display:none"></div>
     <div class="sideFoot">
       <div><span class="dot" id="dotCloud"></span><span id="txtCloud">云同步检测中…</span></div>
@@ -1145,8 +1197,8 @@ html.localfile .localBar{display:block}
         <div><h2>投资<span>标的</span></h2><p id="stockSub">—</p></div>
         <div class="sp"></div>
         <span class="stkLive" id="stkLive" onclick="App.toggleLive()" title="实时行情：点击暂停 / 继续">⏱ 实时 1s</span>
-        <button class="btn gh sm" id="stkWide" data-wide-toggle data-wide-style="ico" onclick="App.toggleWide()"
-                title="内容铺满整个窗口宽度（宽表不再被 1360px 卡住）">⛶ 满屏</button>
+        <button class="btn gh sm" id="stkWide" data-fs-toggle data-wide-style="ico" onclick="App.toggleFS()"
+                title="整屏只显示这张表（隐藏侧栏，铺满整个浏览器）；再点一次或按 Esc 退出">⛶ 全屏</button>
         <button class="btn sm" id="stockSyncBtn" onclick="App.syncQuotes()">🔄 同步行情</button>
         <button class="btn sm" onclick="App.stockImportDlg()">📥 批量导入</button>
         <button class="btn pri sm" onclick="App.openStock(null)">＋ 添加标的</button>
@@ -3972,19 +4024,60 @@ function wideOn(){
 }
 function applyWide(on){
   document.documentElement.classList.toggle('wide', !!on);
-  /* 两个入口（侧栏 / 投资标的页头）共用一套状态：data-wide-toggle 标出来的全部同步 */
-  var bs = document.querySelectorAll('[data-wide-toggle]');
+}
+
+/* ---------- 沉浸全屏（⛶） ----------
+   html.fs 把侧栏、左侧红底衬、本地提示条全部让位，整个浏览器只留当前页；
+   投资标的页的表格吃掉剩余全部高度（表头 sticky 本来就跟着滚，不动它）。
+   同时尽力调 Fullscreen API 把地址栏也收起来 —— 被拒绝也不影响版式上的整屏。 */
+var FS_NAMES = { dash:'总览', stock:'投资标的', res:'资源池', log:'复盘日志', set:'数据与设置', permit:'准入许可' };
+function fsPageName(){
+  var on = document.querySelector('.page.on');
+  if(!on) return '当前页面';
+  var k = on.id.replace('pg-', '');
+  return FS_NAMES[k] || k;
+}
+function applyFS(on){
+  document.documentElement.classList.toggle('fs', !!on);
+  if(on) document.documentElement.classList.add('wide');   /* 整屏必然满宽，退出后也保持 */
+  var nm = $('fsPageName'); if(nm) nm.textContent = fsPageName();
+  var bs = document.querySelectorAll('[data-fs-toggle]');
   for(var i = 0; i < bs.length; i++){
     var b = bs[i];
     b.classList.toggle('on', !!on);
     if(b.getAttribute('data-wide-style') === 'ico'){
-      b.textContent = on ? '⛶ 居中' : '⛶ 满屏';
-      b.title = on ? '当前已铺满窗口 · 点一下恢复 1360 居中版式' : '内容铺满整个窗口宽度（宽表不再被 1360px 卡住）';
+      b.textContent = on ? '✕ 退出全屏' : '⛶ 全屏';
+      b.title = on ? '退出整屏模式（也可以直接按 Esc）' : '整屏只显示这张表（隐藏侧栏，铺满整个浏览器）';
     } else {
-      b.textContent = on ? '⛶ 已全屏 · 点此恢复居中' : '⛶ 全屏显示';
+      b.textContent = on ? '✕ 退出全屏' : '⛶ 全屏显示';
+      b.title = on ? '退出整屏模式（也可以直接按 Esc）' : '整屏只显示当前页（隐藏侧栏，宽表铺满整个浏览器）';
     }
   }
 }
+function enterFS(){
+  applyFS(true);
+  try{
+    var el = document.documentElement;
+    if(el.requestFullscreen && !document.fullscreenElement){
+      var p = el.requestFullscreen({ navigationUI:'hide' });
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+  toast('已进入整屏模式 · 按 Esc 退出', 'ok');
+}
+function exitFS(){
+  applyFS(false);
+  try{
+    if(document.fullscreenElement && document.exitFullscreen){
+      var p = document.exitFullscreen();
+      if(p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+/* ★ 退出全屏只认「按 Esc」和「点按钮」两条路。
+   刻意不监听 fullscreenchange：浏览器拒绝 requestFullscreen 时（iframe、无用户手势、
+   部分 WebView）也会派发一次 fullscreenchange，若拿它当退出信号，刚进整屏就被弹回常规版式。
+   ★ 整屏状态不落 localStorage：刷新即恢复常规版式，避免下次打开以为页面坏了。 */
 
 /* ==================== 13. 交互控制器 ==================== */
 var App = {
@@ -4009,6 +4102,8 @@ var App = {
     if(id==='res') renderRes();
     if(id==='log') renderLog();
     if(id==='set') renderSet();
+    /* 整屏模式下换页：工具条上的页名要跟上 */
+    if(document.documentElement.classList.contains('fs')) applyFS(true);
   },
   /* 打开独立页面（研报库 research.html 等）—— 与 index 同目录，相对路径即可 */
   ext:function(u){ location.href = String(u || ''); },
@@ -4046,13 +4141,11 @@ var App = {
     if(liveOn){ liveStart(); toast('实时刷新已开启 · 盘中每 1 秒', 'ok'); }
     else{ liveStop(); livePill(); toast('实时刷新已暂停'); }
   },
-  /* 全屏（满宽）开关：铺满窗口 ↔ 1360 居中，选择记在本机 */
-  toggleWide:function(){
-    var on = !wideOn();
-    try{ localStorage.setItem(WIDE_KEY, on ? '1' : '0'); }catch(e){}
-    applyWide(on);
-    toast(on ? '已切到全屏：内容铺满整个窗口宽度' : '已恢复 1360px 居中版式', 'ok');
+  /* 全屏（沉浸）开关：整屏只留当前页 ↔ 常规版式。不落库，刷新即恢复 */
+  toggleFS:function(){
+    if(document.documentElement.classList.contains('fs')) exitFS(); else enterFS();
   },
+  exitFS:function(){ exitFS(); },
   stockKw:function(v){ UI.stockKw = v; renderStockTable(); },
   stockGrp:function(v){ UI.stockGrp = v; renderStockGrps(); renderStockTable(); },
   /* 标签条点选：按下标取键（避免板块名里的引号破坏内联 onclick） */
@@ -5461,7 +5554,10 @@ function bootCloud(){
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if($('pmask') && $('pmask').className.indexOf('on') >= 0){ App.cancelDanger(); return; }
-    closeModal();
+    /* 有弹窗先关弹窗；没有弹窗且正处于整屏模式，才退出整屏 */
+    var m = $('mask');
+    if(m && m.className.indexOf('on') >= 0){ closeModal(); return; }
+    if(document.documentElement.classList.contains('fs')) exitFS();
   });
 
   /* 桌面文件模式：无云端连接，但行情接口是公开的（带 CORS），仍可刷新 */
