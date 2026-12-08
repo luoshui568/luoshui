@@ -135,9 +135,13 @@ body::after{
    默认锁 1360px 居中，24 寸以上的屏左右会空出一大片；
    点侧栏底部「⛶ 全屏显示」后内容直接铺满窗口宽度（宽表最受益）。
    选择记在 localStorage（wb_wide_v1），默认开启。 */
-html.wide .main{padding:18px 18px 72px;align-items:stretch}
-html.wide .page{max-width:none}
-html.wide .localBar{max-width:none}
+/* ★ 只在 >980px 生效：手机上 .main 的 18/14/104 是给底部 tabbar 留位的，
+   被 .wide 的 72px 覆盖会把最后一行压在 tabbar 底下。 */
+@media(min-width:981px){
+  html.wide .main{padding:18px 18px 72px;align-items:stretch}
+  html.wide .page{max-width:none}
+  html.wide .localBar{max-width:none}
+}
 .wideBtn{
   width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;cursor:pointer;font-family:inherit;
   font-size:13px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:7px;
@@ -147,6 +151,8 @@ html.wide .localBar{max-width:none}
 .wideBtn.on{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.5);color:#ffe08a}
 /* 投资标的页头那个同款入口：已满屏时点它=恢复居中 */
 #stkWide.on{background:rgba(201,162,39,.16);border-color:rgba(201,162,39,.5);color:#8a6d10;font-weight:700}
+/* 手机上本来就铺满，不需要这个入口；侧栏也隐藏了，留着只会挤占页头按钮行 */
+@media(max-width:980px){ #stkWide{display:none} }
 
 /* ---------- 通用 ---------- */
 .card{
