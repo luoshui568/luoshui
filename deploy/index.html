@@ -131,6 +131,23 @@ body::after{
 .head>.chips{justify-content:center}
 .grow{flex:1}
 
+/* ---------- 全屏（满宽）模式 ----------
+   默认锁 1360px 居中，24 寸以上的屏左右会空出一大片；
+   点侧栏底部「⛶ 全屏显示」后内容直接铺满窗口宽度（宽表最受益）。
+   选择记在 localStorage（wb_wide_v1），默认开启。 */
+html.wide .main{padding:18px 18px 72px;align-items:stretch}
+html.wide .page{max-width:none}
+html.wide .localBar{max-width:none}
+.wideBtn{
+  width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;cursor:pointer;font-family:inherit;
+  font-size:13px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid rgba(255,255,255,.32);background:rgba(255,255,255,.13);color:#fff;transition:.18s;
+}
+.wideBtn:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.55)}
+.wideBtn.on{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.5);color:#ffe08a}
+/* 投资标的页头那个同款入口：已满屏时点它=恢复居中 */
+#stkWide.on{background:rgba(201,162,39,.16);border-color:rgba(201,162,39,.5);color:#8a6d10;font-weight:700}
+
 /* ---------- 通用 ---------- */
 .card{
   background:linear-gradient(180deg,#fff,#fcfcfc);border:1px solid var(--line);border-radius:var(--r);padding:24px;
@@ -707,6 +724,20 @@ html.localfile .localBar{display:block}
   background:rgba(201,162,39,.13);color:#8a6d10;border:1px solid rgba(201,162,39,.34)}
 .stkTab td.ops{text-align:center;white-space:nowrap}
 .stkTab td.ops button{padding:3px 8px;font-size:11.5px;border-radius:8px;margin:0 1px}
+/* —— 剔除标记（软删除）：整行置灰，数据一条不删，随时可点回来 ——
+   只灰「数据格」（td:not(.ops)），操作列保持可点；置灰靠 td 背景压掉斑马纹。 */
+.stkTab tbody tr.excl > td:not(.ops){background:rgba(92,92,96,.075);color:#a6a6ab !important}
+.stkTab tbody tr.excl > td:not(.ops) *{color:#a6a6ab !important}
+.stkTab tbody tr.excl > td:not(.ops) .tagx,
+.stkTab tbody tr.excl > td:not(.ops) .tagg{
+  background:rgba(92,92,96,.07) !important;border-color:rgba(92,92,96,.18) !important;color:#9c9ca1 !important}
+.stkTab tbody tr.excl > td:not(.ops) a.rptLink{border-bottom-color:transparent}
+.stkTab tbody tr.excl > td:first-child{box-shadow:inset 3px 0 0 rgba(92,92,96,.42)}
+.stkTab tbody tr.excl:hover > td:not(.ops){background:rgba(92,92,96,.12)}
+/* 剔除按钮：未标记空心灰、已标记实心深灰 */
+.stkTab td.ops button.ex{color:#6d6d72;border-style:dashed}
+.stkTab td.ops button.ex:hover{background:#efeff1;border-color:#6d6d72}
+.stkTab td.ops button.ex.on{background:linear-gradient(135deg,#6d6d72,#44444a);border-color:transparent;border-style:solid;color:#fff}
 /* 名称 / 代码 → 跳转到独立的研究报告页（report.html?code=…） */
 .stkTab a.rptLink{color:inherit;text-decoration:none;border-bottom:1px dashed rgba(208,32,47,.34);
   transition:.15s;cursor:pointer}
@@ -923,6 +954,11 @@ html.localfile .localBar{display:block}
       <h1>矿产战略工作台<em>CAPITAL → RESOURCE → VALUE</em></h1>
     </div>
     <nav class="nav" id="nav"></nav>
+    <!-- 全屏（满宽）：默认铺满窗口，点一下恢复 1360 居中，选择记在本机。
+         ★ 放在导航正下方而不是 sideFoot 末尾 —— 11 项导航 + 页脚已把 1080 高的屏占满，
+           放最下面要滚侧栏才看得见，等于没有。 -->
+    <button class="wideBtn" id="wideBtn" data-wide-toggle onclick="App.toggleWide()"
+            title="内容铺满整个窗口宽度（宽表不再被 1360px 卡住）；再点一次恢复居中">⛶ 全屏显示</button>
     <div class="opsHint" id="opsHint" style="display:none"></div>
     <div class="sideFoot">
       <div><span class="dot" id="dotCloud"></span><span id="txtCloud">云同步检测中…</span></div>
@@ -931,7 +967,7 @@ html.localfile .localBar{display:block}
       <!-- 版本戳：构建时注入。用户看不到「哪一版」是历史上反复扯皮的点，
            留着这一行，遇到「我这儿没生效」时先对一眼时间戳即可。 -->
       <div id="buildTag" title="构建时间 · 用于确认浏览器拿到的是哪一版"
-           style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);font-size:11px;opacity:.62;letter-spacing:.3px">构建 12-01 12:14</div>
+           style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);font-size:11px;opacity:.62;letter-spacing:.3px">构建 12-08 12:26</div>
     </div>
   </aside>
 
@@ -1103,6 +1139,8 @@ html.localfile .localBar{display:block}
         <div><h2>投资<span>标的</span></h2><p id="stockSub">—</p></div>
         <div class="sp"></div>
         <span class="stkLive" id="stkLive" onclick="App.toggleLive()" title="实时行情：点击暂停 / 继续">⏱ 实时 1s</span>
+        <button class="btn gh sm" id="stkWide" data-wide-toggle data-wide-style="ico" onclick="App.toggleWide()"
+                title="内容铺满整个窗口宽度（宽表不再被 1360px 卡住）">⛶ 满屏</button>
         <button class="btn sm" id="stockSyncBtn" onclick="App.syncQuotes()">🔄 同步行情</button>
         <button class="btn sm" onclick="App.stockImportDlg()">📥 批量导入</button>
         <button class="btn pri sm" onclick="App.openStock(null)">＋ 添加标的</button>
@@ -1451,6 +1489,8 @@ function defaults(kind, row){
   }
   if(kind==='stocks'){
     row.code = row.code || ''; row.name = row.name || ''; row.exchange = row.exchange || '';
+    /* 剔除标记：库里是 boolean，历史本机缓存 / 种子数据里可能没有这个键 */
+    row.excl = stkExcluded(row);
     row.grp = row.grp || ''; row.note = row.note || ''; row.sub_industry = row.sub_industry || '';
     row.region = row.region || ''; row.sort = row.sort || 99;
     row.quote_date = row.quote_date || ''; row.quote_time = row.quote_time || '';
@@ -3624,6 +3664,12 @@ function dedupeStocks(){
 /* ---------------- 展示格式化 ---------------- */
 var STK_DASH = '<span class="fl">—</span>';
 function stkHas(v){ return v !== null && v !== undefined && v !== '' && !isNaN(parseFloat(v)); }
+/* 剔除标记（软删除）：库里是 boolean，老本机缓存可能是 'true' / 1 / 't'，统一认成布尔。
+   语义：只置灰 + 沉底，**不删数据、不影响研报与板块关系**，点一下就能回来。 */
+function stkExcluded(r){
+  var v = r && r.excl;
+  return v === true || v === 1 || v === '1' || v === 'true' || v === 't';
+}
 function fmtPct(v){
   if(!stkHas(v)) return STK_DASH;
   var n = parseFloat(v), cls = n > 0 ? 'up' : (n < 0 ? 'dn' : 'fl');
@@ -3710,6 +3756,9 @@ function stockSortRows(rows){
   var col = STK_COLS.filter(function(c){ return c.k === k; })[0];
   var isText = !!(col && col.l);
   return rows.slice().sort(function(a, b){
+    /* 已剔除的永远沉底：排序怎么点都在最后，翻表时不占视线 */
+    var ea = stkExcluded(a) ? 1 : 0, eb = stkExcluded(b) ? 1 : 0;
+    if(ea !== eb) return ea - eb;
     var x = a[k], y = b[k];
     if(isText){
       return String(x == null ? '' : x).localeCompare(String(y == null ? '' : y), 'zh') * dir;
@@ -3831,9 +3880,10 @@ function renderStockKpi(){
   var sumCap = capRows.reduce(function(a,b){ return a + (stkHas(b.mkt_cap) ? parseFloat(b.mkt_cap) : 0); }, 0);
   var latest = all.map(function(r){ return r.quote_date || ''; }).filter(Boolean).sort().pop() || '';
   var dated = all.filter(function(r){ return (r.quote_date || '') === latest; }).length;
+  var exclN = all.filter(stkExcluded).length;
   kpi.innerHTML =
     '<div class="k-box"><div class="kk">📈 标的数量</div><div class="vv">' + all.length + '<small>只</small></div>' +
-      '<div class="ss">已取到行情 ' + dated + ' 只</div></div>' +
+      '<div class="ss">已取到行情 ' + dated + ' 只' + (exclN ? ' · ⊘ 剔除 ' + exclN + ' 只' : '') + '</div></div>' +
     '<div class="k-box"><div class="kk">🔴 上涨 / 🟢 下跌</div><div class="vv">' +
       '<span class="up">' + up + '</span> / <span class="dn">' + dn + '</span></div>' +
       '<div class="ss">平盘 ' + (all.length - up - dn) + ' 只</div></div>' +
@@ -3921,12 +3971,17 @@ function renderStockTable(){
   h += '<th class="nohov">操作</th></tr></thead><tbody>';
   rows.forEach(function(r){
     /* data-code / data-k 是「1s 实时刷新」的锚点：只按它们就地改文本，不重建行 */
-    h += '<tr data-code="' + esc(String(r.code || '')) + '">' + STK_COLS.map(function(c){
+    var ex = stkExcluded(r);
+    h += '<tr data-code="' + esc(String(r.code || '')) + '"' + (ex ? ' class="excl"' : '') + '>' +
+      STK_COLS.map(function(c){
       return '<td class="' + (c.l ? 'l' : '') + '" data-k="' + c.k + '">' + c.fmt(r) + '</td>';
     }).join('') +
     '<td class="ops">' +
       '<button class="btn sm" onclick="App.openReport(\'' + r.code + '\')" title="打开深度研究报告（独立页面）">📄</button>' +
       '<button class="btn sm" onclick="App.openStock(\'' + r.id + '\')">改</button>' +
+      '<button class="btn sm ex' + (ex ? ' on' : '') + '" onclick="App.toggleExcl(\'' + r.id + '\')" ' +
+        'title="' + (ex ? '已剔除（整行置灰）· 点一下取消标记，数据一直都在'
+                        : '剔除标记：只把整行置灰、沉到列表底部，不删数据') + '">⊘</button>' +
       '<button class="btn sm red" onclick="App.delStock(\'' + r.id + '\')">删</button>' +
     '</td></tr>';
   });
@@ -3940,9 +3995,11 @@ function renderStock(){
     var latest = S.stocks.map(function(r){ return r.quote_date || ''; }).filter(Boolean).sort().pop() || '';
     var infoDay = S.stocks.map(function(r){ return String(r.info_at || '').slice(0, 10); })
       .filter(Boolean).sort().pop() || '';
+    var exclN = S.stocks.filter(stkExcluded).length;
     sub.textContent = S.stocks.length
       ? ('股票池 · ' + S.stocks.length + ' 只标的 · 19 项行情与基本面字段' +
          (stkGroupNames().length ? ' · ' + stkGroupNames().length + ' 个自定义板块（一只标的可同时属于多个）' : '') +
+         (exclN ? ' · ⊘ 已剔除 ' + exclN + ' 只（灰行，数据保留）' : '') +
          (latest ? ' · 行情日期 ' + latest : '') +
          ' · 4 项基本面（行业PE/细分行业/总资产/地区）' + (infoDay ? ' 更新于 ' + infoDay : ' 待同步') +
          ' · 点标的名称即可打开它的深度研究报告（独立页面） · 每交易日收盘后云端自动更新')
@@ -3954,6 +4011,33 @@ function renderStock(){
   renderStockTable();
   liveKpiSig = kpiSigNow();          /* 与刚绘制的 KPI 对齐，避免首帧白刷一次 */
   liveStart();                        /* 进「投资标的」页就开始实时刷新（离开页面自动静默） */
+}
+
+/* ==================== 12.9 全屏（满宽）模式 ====================
+   默认开启：内容不再锁在 max-width:1360px 居中 —— 24 寸以上的屏左右各空一大片，
+   宽表（投资标的 20 列）更是被挤成横向滚动。
+   选择存 localStorage（wb_wide_v1，'0' = 居中），换设备各记各的。
+   ⚠️ 与浏览器 F11 无关：这里只改版心宽度，不动浏览器窗口。 */
+var WIDE_KEY = 'wb_wide_v1';
+function wideOn(){
+  var v = '1';
+  try{ v = localStorage.getItem(WIDE_KEY) || '1'; }catch(e){}
+  return v !== '0';
+}
+function applyWide(on){
+  document.documentElement.classList.toggle('wide', !!on);
+  /* 两个入口（侧栏 / 投资标的页头）共用一套状态：data-wide-toggle 标出来的全部同步 */
+  var bs = document.querySelectorAll('[data-wide-toggle]');
+  for(var i = 0; i < bs.length; i++){
+    var b = bs[i];
+    b.classList.toggle('on', !!on);
+    if(b.getAttribute('data-wide-style') === 'ico'){
+      b.textContent = on ? '⛶ 居中' : '⛶ 满屏';
+      b.title = on ? '当前已铺满窗口 · 点一下恢复 1360 居中版式' : '内容铺满整个窗口宽度（宽表不再被 1360px 卡住）';
+    } else {
+      b.textContent = on ? '⛶ 已全屏 · 点此恢复居中' : '⛶ 全屏显示';
+    }
+  }
 }
 
 /* ==================== 13. 交互控制器 ==================== */
@@ -4015,6 +4099,13 @@ var App = {
     try{ localStorage.setItem(LIVE_KEY, liveOn ? '1' : '0'); }catch(e){}
     if(liveOn){ liveStart(); toast('实时刷新已开启 · 盘中每 1 秒', 'ok'); }
     else{ liveStop(); livePill(); toast('实时刷新已暂停'); }
+  },
+  /* 全屏（满宽）开关：铺满窗口 ↔ 1360 居中，选择记在本机 */
+  toggleWide:function(){
+    var on = !wideOn();
+    try{ localStorage.setItem(WIDE_KEY, on ? '1' : '0'); }catch(e){}
+    applyWide(on);
+    toast(on ? '已切到全屏：内容铺满整个窗口宽度' : '已恢复 1360px 居中版式', 'ok');
   },
   stockKw:function(v){ UI.stockKw = v; renderStockTable(); },
   stockGrp:function(v){ UI.stockGrp = v; renderStockGrps(); renderStockTable(); },
@@ -4207,6 +4298,22 @@ var App = {
     this.closeModal(true); renderStock(); counts();
     toast('已添加，正在拉取行情与基本面…', 'ok');
     syncQuotes({silent:false});
+  },
+  /* 剔除标记（软删除）：写入 wb_stocks.excl = true/false。
+     ★ 与「删」不是一回事 —— 数据一条不删，研报链接、板块归属、历史行情全保留，
+       只是整行置灰 + 排到列表底部；再点一次即恢复。
+     ★ 走 requireAdmin（act='修改'，非危险动作）→ 勾过「15 分钟免重复输入」的
+       可以连着标很多只，不用一行输一次密码。 */
+  toggleExcl:function(id){
+    var r = findRow('stocks', id); if(!r) return;
+    var on = !stkExcluded(r);
+    requireAdmin('标的「' + r.code + ' ' + (r.name || '') + '」',
+      function(){
+        updateRow('stocks', id, {excl: on});
+        renderStockKpi(); renderStockTable();
+        toast(on ? '已标记剔除 · 整行置灰，数据保留（再点 ⊘ 可取消）'
+                 : '已取消剔除标记', 'ok');
+      }, {act:'修改', danger:false});
   },
   delStock:function(id){
     var r = findRow('stocks', id); if(!r) return;
@@ -5148,7 +5255,7 @@ var App = {
 var NON_TEXT_COLS = ['info_at', 'sync_at',
                      'chg_pct', 'price', 'amount', 'ind_pe', 'pe_fwd', 'pe_ttm', 'pb',
                      'div_yield', 'mkt_cap', 'chg_ytd', 'chg_10d', 'chg_20d', 'chg_60d',
-                     'total_assets', 'net_assets',
+                     'total_assets', 'net_assets', 'excl',
                      'minutes', 'progress', 'seq', 'week_no', 'sort'];
 function dropEmptyNonText(o){
   NON_TEXT_COLS.forEach(function(k){ if(o[k] === '') delete o[k]; });
@@ -5164,7 +5271,7 @@ function cleanRow(kind, r){
    /* wb_stocks 专用 */
    'exchange','chg_pct','price','amount','ind_pe','pe_fwd','pe_ttm','pb','div_yield','mkt_cap',
    'chg_ytd','chg_10d','chg_20d','chg_60d','sub_industry','total_assets','net_assets','region','grp',
-   'quote_date','quote_time','sync_at','lock_fields','info_at'
+   'quote_date','quote_time','sync_at','lock_fields','info_at','excl'
   ].forEach(function(k){ if(r[k]!==undefined && r[k]!==null) o[k] = r[k]; });
   if(typeof o.minutes === 'number') o.minutes = Math.round(o.minutes);
   if(typeof o.progress === 'number') o.progress = Math.round(o.progress);
@@ -5377,6 +5484,8 @@ function bootCloud(){
      否则普通管理员会先渲染一次总览（私人工作区）再被跳走 —— 留下一帧内容闪现。 */
   var hadSession = false;
   try{ hadSession = authRestore(); }catch(e){ hadSession = false; }
+  /* 全屏（满宽）：先把 class 挂上再画首屏，避免先居中一帧再铺开（跳一下） */
+  try{ applyWide(wideOn()); }catch(e){}
   buildNav();
   loadLocal();
   /* 历史数据里可能有同代码重复（早期导入未去重），启动时先合并一次，保留最新的一条 */
