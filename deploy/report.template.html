@@ -206,6 +206,14 @@ table.rpt-grid tr:hover td{background:#fcfcfc}
 table.rpt-grid td.ix .gx{font:inherit;font-size:11px;line-height:1;margin-left:4px;padding:2px 4px;
   border:1px solid #e7e7e7;border-radius:0;background:#fff;color:#c6c6ca;cursor:pointer;vertical-align:middle}
 table.rpt-grid td.ix .gx:hover{background:#f1f0ee;border-color:#e0a4ab;color:#c0392b}
+/* 表头「类别」列里的排序按钮：一整列都靠它排（整行搬，价格联动）。 */
+table.rpt-grid th .gsort{font:inherit;font-size:11px;line-height:1;margin-left:6px;padding:2px 5px;
+  border:1px solid #e9c9cc;border-radius:0;background:#fff;color:#b3545a;cursor:pointer;vertical-align:middle}
+table.rpt-grid th .gsort:hover{background:#c0392b;border-color:#c0392b;color:#fff}
+/* 被删掉的图表按原位置重建时的提示条 */
+.rpt-restore{margin:0 0 10px;padding:10px 12px;font-size:12.5px;line-height:1.75;
+  background:#fff8e8;border:1px solid #e8c98a;border-left:3px solid #b8860b;color:#7a5b12}
+.rpt-restore code{background:#fff;border:1px solid #e8d9b4;padding:0 4px;font-size:11.5px;color:#8a5a00}
 
 /* 提示条 */
 .rpt-toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:600;
@@ -848,6 +856,11 @@ function renderBar(){
   h += '<button class="rbtn" onclick="Rpt.openDrawer(\'new\')">＋ 新建研报</button>';
   h += '<button class="rbtn" onclick="window.print()">🖨 打印 / PDF</button>';
   h += '<button class="rbtn" onclick="Rpt.files()" title="上传 / 查看 / 下载这家公司的资料">📂 公司资料库</button>';
+  /* 整屏阅读（2026-12-10）：标签按当前状态生成，renderBar 重跑也不会回退成「全屏」 */
+  var _fs = document.documentElement.classList.contains('rfs');
+  h += '<button class="rbtn" id="rfsBtn" onclick="toggleRFS()" title="' +
+       (_fs ? '退出整屏阅读（也可以直接按 Esc）' : '整屏阅读：收起浏览器栏与顶部工具条，版心铺满') + '">' +
+       (_fs ? '✕ 退出全屏' : '⛶ 全屏') + '</button>';
   if(opts) h += '<select class="rsel" onchange="Rpt.go(this.value)">' + opts + '</select>';
   $('rbar').innerHTML = h;
 }
@@ -2683,6 +2696,16 @@ function btAxis(ax, color, isX){
   ax.axisLabel = ax.axisLabel || {};
   ax.axisLabel.color = cat ? BT.ink : color;
   if(!ax.axisLabel.fontSize) ax.axisLabel.fontSize = 11;
+  if(cat){
+    /* ★ 类别轴标签兜底（2026-12-10）：数据一多、或有人把 interval 写成 0，
+       整条 x 轴会挤成一片灰。auto 让 ECharts 自己抽稀，hideOverlap 再兜一层。
+       只动「超过 8 个类别」的图 —— 4~6 个大类（行业 / 省份）该全显示还全显示。 */
+    var ncat = (ax.data && ax.data.length) || 0;
+    if(ncat > 8 && (ax.axisLabel.interval === 0 || ax.axisLabel.interval === undefined)){
+      ax.axisLabel.interval = 'auto';
+    }
+    ax.axisLabel.hideOverlap = true;
+  }
   if(!cat){
     ax.splitLine = { show: true, lineStyle: { type:'dashed', color: btA(color, .10) } };
     ax.nameTextStyle = ax.nameTextStyle || {};
@@ -4194,6 +4217,7 @@ var Rpt = {
         body:[{id:id, report_id:St.code, code:St.code, seq:rec.seq, name:rec.name, opt:opt, up:nowTs()}]
       });
     }).then(function(){
+      delete rec.__restore;                 /* 已经落到库里了，不再算「重建中的空壳」 */
       toast('图表「' + rec.name + '」已保存', 'ok');
       render(); Rpt.renderDrawer();
     }).catch(function(e){ toast('保存失败：' + String(e.message || e).slice(0, 100), 'bad'); });
@@ -4225,6 +4249,15 @@ var Rpt = {
   },
   delChart: function(key){
     var rec = this.findChart(key) || {};
+    /* 只是「重建中的空壳」——还没写过库，删除就是撤销重建，不用走后端 */
+    if(rec.__restore){
+      delete St.charts[key];
+      St.chartKeys = St.chartKeys.filter(function(k){ return k !== key; });
+      UI.selChart = '';
+      toast('已取消重建（没有写过数据库）', 'ok');
+      render(); Rpt.renderDrawer();
+      return;
+    }
     this.askPass('删除图表「' + (rec.name || key) + '」（模块正文里的占位会变成空框）', function(pw){
       rpc('wb_admin_delete_row', {p_token:Auth.token, p_kind:'reportchart', p_id:rec.id, p_pass:pw})
         .then(function(r){
@@ -4382,6 +4415,44 @@ var Rpt = {
     if(r === null || r === undefined || r === '') r = readGrid().rows.length - 1;
     return this.gridDelRow(parseInt(r, 10));
   },
+  /* 按第一列（类别 / 日期）排序：整行一起搬 —— 价格自然跟着日期走，不会串行。
+     dir=1 正序（旧→新）、dir=-1 倒序（新→旧）；表头那个 ⇅ 也是轮流切换。
+     与增删行一样只改编辑框 DOM，点「💾 保存图表」才写库。 */
+  gridSort: function(dir){
+    var g = $('c-grid');
+    if(!g){ toast('先点进一张图表，再排序', 'bad'); return false; }
+    var m = readGrid();
+    if(m.rows.length < 2){ toast('只有 1 行，没有可排的', 'bad'); return false; }
+    var d = parseInt(dir, 10);
+    if(d !== 1 && d !== -1) d = (UI.gridSortDir === 1) ? -1 : 1;   /* 表头 ⇅：正/倒轮换 */
+    var rows = m.rows.slice();
+    rows.sort(function(a, b){ return gridCmp(a && a[0], b && b[0]); });
+    if(d < 0) rows.reverse();
+    /* 空类别行永远沉底 —— 否则倒序时它们会翻到最上面，看着像数据丢了 */
+    var blank = [];
+    rows = rows.filter(function(r){ var v = String((r && r[0]) == null ? '' : r[0]).trim(); if(!v){ blank.push(r); return false; } return true; });
+    rows = rows.concat(blank);
+    UI.gridSortDir = d;
+    this.gridPaint({rows: rows});
+    toast((d > 0 ? '已按日期正序' : '已按日期倒序') + '排好（' + rows.length + ' 行，价格列跟着一起走）' +
+          ' —— 点「💾 保存图表」才写入数据库', 'ok');
+    return true;
+  },
+  /* 按原 key 重建一张被删掉的图表（只在内存里，保存才写库） */
+  restoreChart: function(key){
+    if(!key || !St || !St.code) return null;
+    var rec = {
+      id: St.code + '_' + key, report_id: St.code, code: St.code,
+      seq: (St.chartKeys ? St.chartKeys.length : 0) + 1,
+      name: key,
+      opt: emptyChartOpt(),
+      __restore: true
+    };
+    St.charts[key] = rec;
+    if(St.chartKeys.indexOf(key) < 0) St.chartKeys.push(key);
+    return rec;
+  },
+
   /* 拿一份新的 model 重画数据表（表头沿用界面上现有的 → 系列数不变） */
   gridPaint: function(m){
     var g = $('c-grid'); if(!g) return false;
@@ -4761,10 +4832,23 @@ function chartList(){
 }
 function chartForm(key){
   var c = Rpt.findChart(key);
-  if(!c) return '<div class="rhint">图表不存在</div>';
+  /* 图表记录被删掉、但模块正文里还留着占位 —— 以前这里只回一句「图表不存在」，
+     用户没有任何入口：想去「＋新增图表」只能造出 newchartN，模块里那张还是空的。
+     现在直接按原 key 重建一份空记录（只在内存里，点「保存图表」才写库）。 */
+  var restored = false;
+  if(!c){
+    c = Rpt.restoreChart(key);
+    if(!c) return '<div class="rhint">图表不存在</div>';
+    restored = true;
+  }
   var opt = c.opt || {};
   var model = chartModel(opt);
   var h = '';
+  if(restored){
+    h += '<div class="rpt-restore">🛠 这张图表（<code>' + esc(key) + '</code>）已经从数据库里删掉了，' +
+         '模块正文里还留着它的位置 —— 现在按<b>空图</b>重建：填数据（或导入 Excel / CSV）后点' +
+         '「💾 保存图表」，就会重新写回数据库。</div>';
+  }
   h += '<div class="rhint">上面这张表就是图表里的数字：<b>类别</b>列是横坐标，后面每列是一个系列。' +
         '改完保存即生效。留空表示该点没有数据。' +
         (model.kind === 'pie' ? '（这张是饼图：两列分别是扇区名称和数值）' : '') + '</div>';
@@ -4774,6 +4858,8 @@ function chartForm(key){
   /* 导入工具条：原来只能一个一个格子敲，现在可以把 Excel / CSV 直接灌进来。
      ⚠️ 门禁在 Rpt.impTable 上（RGATE，act='导入'，danger）—— 整表覆盖，属不可逆操作。 */
   h += '<div class="rpt-iotools">' +
+       '<button class="rbtn sm" onmousedown="return false" onclick="Rpt.gridSort(1)">↑ 日期正序</button>' +
+       '<button class="rbtn sm" onmousedown="return false" onclick="Rpt.gridSort(-1)">↓ 日期倒序</button>' +
        '<button class="rbtn sm" onmousedown="return false" onclick="Rpt.gridAddRow()">＋ 增加行</button>' +
        '<button class="rbtn sm gh" onmousedown="return false" onclick="Rpt.gridDelFocus()">－ 删除行</button>' +
        '<button class="rbtn sm" onclick="Rpt.impPick()">📥 导入 Excel / CSV</button>' +
@@ -4804,9 +4890,60 @@ function ioForm(){
        '· 想彻底清空请用「删除整份研报」。</div>';
   return h;
 }
+/* ----------------------------------------------------------------
+   数据表排序（2026-12-10 用户令）
+   「类型日期这里加一个倒序和正序，后面的价格也要联动上」——
+   整行一起搬就是联动：日期动了，同行的价格跟着动，不会串行。
+   ★ 比较规则：日期（2026-1-9 / 2026/01/09 / 2026年1月9日）统一补零后比大小；
+     纯数字按数值比；其余按中文拼音序 + 数字感知（11 < 12 而不是 1 < 11）。
+   ★ 空类别行永远沉底（正序倒序都不许浮上去）。
+   ---------------------------------------------------------------- */
+function gridDateKey(s){
+  var str = String(s == null ? '' : s);
+  var m = /^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/.exec(str);
+  if(m) return m[1] + ('0' + m[2]).slice(-2) + ('0' + m[3]).slice(-2);
+  var y = /^(\d{4})\s*年?$/.exec(str);
+  if(y) return y[1];
+  return null;
+}
+function gridCmp(a, b){
+  var x = String(a == null ? '' : a).trim(), y = String(b == null ? '' : b).trim();
+  if(!x && !y) return 0;
+  if(!x) return 1;                       /* 空值沉底 */
+  if(!y) return -1;
+  var dx = gridDateKey(x), dy = gridDateKey(y);
+  if(dx && dy) return dx < dy ? -1 : (dx > dy ? 1 : 0);
+  var isNum = function(v){ return /^[-+]?\d+(\.\d+)?$/.test(v); };
+  if(isNum(x) && isNum(y)){
+    var nx = parseFloat(x), ny = parseFloat(y);
+    if(nx !== ny) return nx - ny;
+  }
+  try{ return x.localeCompare(y, 'zh-Hans-CN', {numeric:true}); }
+  catch(e){ return x < y ? -1 : (x > y ? 1 : 0); }
+}
+/* 被删掉的图表重建时用的空骨架：干净的两列（类别 + 系列1），不带任何历史样式 */
+function emptyChartOpt(){
+  return {
+    tooltip:{trigger:'axis'},
+    grid:{left:50, right:30, top:40, bottom:40},
+    xAxis:{type:'category', data:[]},
+    yAxis:{type:'value'},
+    series:[{name:'系列1', type:'line', data:[]}]
+  };
+}
+
 function gridHTML(m){
   var h = '<div class="rpt-gridwrap"><table class="rpt-grid"><thead><tr><th>#</th>';
-  m.cols.forEach(function(c){ h += '<th>' + esc(c) + '</th>'; });
+  m.cols.forEach(function(c, ci){
+    /* data-col 存「干净的列名」：表头里再插排序按钮/箭头也不会污染导出的 CSV（readGridCols 认它） */
+    h += '<th data-col="' + attr(c) + '">' + esc(c);
+    if(ci === 0){
+      /* 第一列（类别 / 日期）排序：整行跟着走，价格自然联动 */
+      h += '<button type="button" class="gsort" title="按这一列排序：正序 / 倒序切换（整行一起动，只改编辑框）" ' +
+           'onmousedown="return false" onclick="Rpt.gridSort()">⇅</button>';
+    }
+    h += '</th>';
+  });
   h += '</tr></thead><tbody>';
   m.rows.forEach(function(r, i){
     /* 行号 + 「删这一行」按钮。
@@ -4854,6 +4991,33 @@ function chartModel(opt){
             rows:s[0].data.map(function(d){ return [d.name, d.value]; })};
   }
   var xa = Array.isArray(opt.xAxis) ? opt.xAxis[0] : opt.xAxis;
+  /* ★ 时间轴（xAxis.type='time'）：数据不是「类别 + 数值」，而是 [日期, 数值] 对。
+     以前这里只认 xAxis.data，时间轴一律读成空类别 + 「[对象/数组]」字符串，
+     表里既改不了日期、改完保存还会把时间轴打散（用户 2026-12-10 踩的坑）。 */
+  if(xa && xa.type === 'time'){
+    var n2 = 0;
+    s.forEach(function(x){ n2 = Math.max(n2, (x.data || []).length); });
+    var rows2 = [];
+    for(var i2 = 0; i2 < n2; i2++){
+      var row2 = [''];
+      s.forEach(function(x){
+        var d = (x.data || [])[i2];
+        if(Array.isArray(d)){
+          if(!row2[0]) row2[0] = chartDateText(d[0]);
+          row2.push(d[1]);
+        } else if(d && typeof d === 'object' && d.value !== undefined){
+          var vv = d.value;
+          if(Array.isArray(vv)){ if(!row2[0]) row2[0] = chartDateText(vv[0]); row2.push(vv[1]); }
+          else row2.push(vv);
+        } else {
+          row2.push(d);
+        }
+      });
+      rows2.push(row2);
+    }
+    var cols2 = ['日期'].concat(s.map(function(x, i){ return x.name || ('系列' + (i + 1)); }));
+    return {kind:'series', time:true, cols:cols2, rows:rows2};
+  }
   var cats = (xa && Array.isArray(xa.data)) ? xa.data.slice() : null;
   var cols = ['类别'].concat(s.map(function(x, i){ return x.name || ('系列' + (i + 1)); }));
   var n = cats ? cats.length : 0;
@@ -4869,6 +5033,17 @@ function chartModel(opt){
   }
   return {kind:'series', cols:cols, rows:rows};
 }
+/* 时间轴单元格 → 可编辑的日期文本：字符串原样，时间戳转 YYYY-MM-DD */
+function chartDateText(v){
+  if(v == null) return '';
+  if(typeof v === 'number' && isFinite(v)){
+    var d = new Date(v);
+    if(isNaN(d.getTime())) return String(v);
+    var p2 = function(x){ return ('0' + x).slice(-2); };
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  return String(v);
+}
 function applyGrid(opt, model){
   var s = opt.series || [];
   if(!s.length) return opt;
@@ -4882,6 +5057,63 @@ function applyGrid(opt, model){
     return opt;
   }
   var xa = Array.isArray(opt.xAxis) ? opt.xAxis[0] : opt.xAxis;
+  /* ★ 时间轴：写回 [日期, 数值] 对，并清掉旧的 min / max。
+     用户 2026-12-10 的坑就在这儿：xAxis 写死 min=2007、max=2027，他把数据换成
+     11 条 2026-11~12 的日频记录后，这些点全被压在轴最右端 0.4% 的宽度里 ——
+     图上看着就是「日期全叠成一条」。清掉固定范围让它按实际数据自适应就分开了。 */
+  if(xa && xa.type === 'time'){
+    /* 只保留真日期行，series 与 xAxis 用同一份，避免空行造成错位 */
+    var rowsT = model.rows.filter(function(r){ return String(r[0] == null ? '' : r[0]).trim() !== ''; });
+    var datesT = rowsT.map(function(r){ return String(r[0]).trim(); });
+    s.forEach(function(x, i){
+      x.data = rowsT.map(function(r){
+        var v = r[i + 1];
+        var num = (v === '' || v === null || v === undefined) ? null : parseFloat(v);
+        return [String(r[0]).trim(), (num !== null && isNaN(num)) ? null : num];
+      });
+    });
+    delete xa.min; delete xa.max;                        /* 让 ECharts 按新数据重算 */
+    delete xa.interval;
+    /* ★ 极端密集点（2026-12-10 用户：「两条数据是自己添加进来的，日期全叠一起」）：
+       在 20 年月频序列末尾塞两条相隔一天的记录 —— 时间轴上只差 0.5px，永远看不出是两点。
+       判据：相邻时间间隔的中位数 med，只要出现 < med/20 的间隔，就说明有「挤在一起」的点。
+       这时把轴降级成类别轴（按行等距，一个日期一格），才分得开。
+       均匀的季度 / 日频序列间隔都接近 med，永远不会命中 —— EPS 那类原生时间图不受影响。 */
+    var ts = [];
+    datesT.forEach(function(d){
+      var t = Date.parse(d.replace(/\./g, '-').replace(/\//g, '-'));
+      if(isFinite(t)) ts.push(t);
+    });
+    ts.sort(function(a, b){ return a - b; });
+    if(ts.length >= 3){
+      var gaps = [], gi;
+      for(gi = 1; gi < ts.length; gi++){ var gp = ts[gi] - ts[gi - 1]; if(gp > 0) gaps.push(gp); }
+      gaps.sort(function(a, b){ return a - b; });
+      var med = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 0;
+      var dense = false;
+      for(gi = 0; gi < gaps.length; gi++){ if(gaps[gi] * 20 < med){ dense = true; break; } }
+      if(dense){
+        xa.type = 'category';
+        xa.data = datesT;
+        delete xa.min; delete xa.max; delete xa.splitNumber; delete xa.interval;
+        if(xa.axisLabel) delete xa.axisLabel.formatter;   /* time 的 {yyyy}-{MM} 模板在类别轴下不认 */
+        s.forEach(function(x, i2){
+          x.data = rowsT.map(function(r){
+            var v = r[i2 + 1];
+            var num = (v === '' || v === null || v === undefined) ? null : parseFloat(v);
+            return (num !== null && isNaN(num)) ? null : num;
+          });
+        });
+      }
+    }
+    if(Array.isArray(opt.dataZoom)){
+      opt.dataZoom.forEach(function(z){   /* 缩略图滑块回到「全量」，否则还停在旧的区间 */
+        if(!z) return;
+        z.start = 0; z.end = 100;
+      });
+    }
+    return opt;
+  }
   var cats = model.rows.map(function(r){ return String(r[0] == null ? '' : r[0]); });
   if(xa && Array.isArray(xa.data)){
     xa.data = cats;
@@ -4962,10 +5194,14 @@ function rowsFromText(text){
   cur.push(cell); rows.push(cur);
   return rows;
 }
-/* 数据表表头（跳过最左边的「#」列）；导出 CSV 时当表头用 */
+/* 数据表表头（跳过最左边的「#」列）；导出 CSV 时当表头用。
+   ★ 优先读 th 的 data-col：表头里可能嵌了排序按钮（⇅），textContent 会把符号一起带出去。 */
 function readGridCols(){
   var ths = document.querySelectorAll('.rpt-grid thead th'), out = [];
-  for(var i = 1; i < ths.length; i++) out.push(String(ths[i].textContent || '').trim());
+  for(var i = 1; i < ths.length; i++){
+    var t = ths[i].getAttribute('data-col');
+    out.push(String(t == null ? ths[i].textContent : t).trim());
+  }
   return out;
 }
 
