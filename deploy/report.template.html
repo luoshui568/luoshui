@@ -223,7 +223,7 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
 .rpt-impmap td.imc{width:34px;text-align:center;padding-left:11px}
 .rpt-impmap th.imc{width:34px;padding-left:11px}
 .rpt-impmap th.imo{width:212px}
-.rpt-impmap th.hsm{width:152px}
+.rpt-impmap th.hsm{width:258px}
 .rpt-impmap .imf label.imall{font-size:11.5px;color:#8a8a8f;display:flex;align-items:center;gap:5px;cursor:pointer}
 .rpt-impmap .imf label.imall input{cursor:pointer;width:13px;height:13px;margin:0}
 .rpt-impmap td.imc input{cursor:pointer;width:14px;height:14px;margin:0}
@@ -235,6 +235,13 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
   color:#4a484c;border-radius:0;cursor:pointer;width:100%}
 .rpt-impmap tr.off td.nm,.rpt-impmap tr.off td.sm{color:#bcbcc0;font-weight:400}
 .rpt-impmap tr.off select{opacity:.4}
+/* 横坐标那一列（第 0 列）：也列出来给人看，但它不进系列、不能勾 */
+.rpt-impmap tr.imx{background:#fbf6f4}
+.rpt-impmap tr.imx td{border-bottom:1px solid #f3e6e3}
+.rpt-impmap .imxt{display:inline-block;font-size:10px;font-weight:700;line-height:1;letter-spacing:.5px;
+  color:#fff;background:#96281e;padding:3px 5px;vertical-align:middle}
+.rpt-impmap tr.imx td.nm{color:#7c4a44;font-weight:600}
+.rpt-impmap .imxo{color:#a0827e;font-size:11px}
 .rpt-impmap .imw{padding:7px 11px;font-size:11px;line-height:1.7;color:#b8322a;background:#fdf1ef;
   border-top:1px solid #f3dedb}
 .rpt-impmap .imf{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;background:#fdf7f6;
@@ -6000,6 +6007,19 @@ function impColStat(rows, ci){
   }
   return {filled:filled, nums:nums, mn:nums ? mn : null, mx:nums ? mx : null};
 }
+/* 横坐标列（第 0 列）的概况：日期给起止日、纯数字给区间、其余只报个数。
+   ★ 排序靠 gridCmp（它认 2026-01-05 这种日期键），别拿字符串比 —— 01 月 / 12 月会乱。 */
+function impXStat(rows){
+  var filled = 0, lo = '', hi = '', i;
+  for(i = 0; i < (rows || []).length; i++){
+    var v = cellText((rows[i] || [])[0]);
+    if(v === '') continue;
+    filled++;
+    if(lo === '' || gridCmp(v, lo) < 0) lo = v;
+    if(hi === '' || gridCmp(v, hi) > 0) hi = v;
+  }
+  return {filled:filled, lo:lo, hi:hi};
+}
 function impColName(fm, ci){
   var n = String((fm && fm.cols && fm.cols[ci]) == null ? '' : fm.cols[ci]).trim();
   return n || ('第 ' + (ci + 1) + ' 列');
@@ -6018,6 +6038,18 @@ function impMapHTML(opt, fm, fname){
   var curCols = cur.cols || ['类别'];
   var blank = !(cur.rows && cur.rows.length);      /* 空表：刚插出来的新图，占位系列还没填过数 */
   var n = fm.rows.length, rowsH = '', picked = 0, i, c;
+  /* ★ 第 0 列是横坐标（日期 / 类别），以前只在表头一句话里提一句，列表里根本看不见 ——
+     用户 2026-12-10 问「日期列没有显示出来」。现在把它作为一行「X」摆在最上面：
+     有行数、有起止日期，但没有勾选框（它不进系列，换了也没意义）。 */
+  var xs = impXStat(fm.rows);
+  var xName = impColName(fm, 0);
+  var xRange = xs.lo === '' ? '' : (xs.lo === xs.hi ? xs.lo : xs.lo + '~' + xs.hi);
+  var xStat = xs.filled === 0 ? '整列为空' : xs.filled + ' 个值' + (xRange ? ' · ' + xRange : '');
+  rowsH += '<tr class="imx" data-src="0">' +
+    '<td class="imc"><span class="imxt">X</span></td>' +
+    '<td class="nm" title="' + attr(xName) + '">' + esc(xName) + '</td>' +
+    '<td class="sm' + (xs.filled === 0 ? ' nul' : '') + '" title="' + attr(xStat) + '">' + esc(xStat) + '</td>' +
+    '<td class="imo"><span class="imxo">横坐标 · 不进系列</span></td></tr>';
   for(i = 1; i < fm.cols.length; i++){
     var nm = impColName(fm, i);
     var st = impColStat(fm.rows, i);
@@ -6052,7 +6084,8 @@ function impMapHTML(opt, fm, fname){
   }
   var total = Math.max(0, fm.cols.length - 1);
   return '<div class="imh">从 <b>' + esc(String(fname || '文件').slice(0, 40)) + '</b> 读到 ' + n + ' 行 · ' +
-    total + ' 列数据，第一列「' + esc(impColName(fm, 0)) + '」当横坐标。<br>' +
+    fm.cols.length + ' 列（1 列横坐标 + ' + total + ' 列数据），第 1 列「' + esc(impColName(fm, 0)) +
+    '」当横坐标（X）—— 它排在列表第一行、标着 X，不用勾，也不占系列名额。<br>' +
     '勾掉不要的列；要更新图表里已有的系列就选「覆盖：…」（列名相同会自动对上），否则「新增一列」。' +
     (blank ? '这张表还是空的，勾中的列会依次填进占位系列（列名沿用文件里的）。' : '没勾的列保持原样。') + '</div>' +
     '<table><thead><tr><th class="imc"></th><th>文件里的列</th>' +
