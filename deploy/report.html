@@ -2133,6 +2133,11 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
 .rpt-axmap select.x{border-color:rgba(192,57,43,.5);color:#96281e;font-weight:700;background:rgba(192,57,43,.04)}
 .rpt-axmap select.r{border-color:rgba(124,182,222,.65);color:#3a6f96;font-weight:700;background:rgba(124,182,222,.08)}
 .rpt-axmap .axw{font-size:11.5px;color:#9c9ca1;margin-left:9px}
+/* 行尾那枚「删掉这一列」：横坐标那行留空（它不能删），系列行才有 */
+.rpt-axmap th.axd,.rpt-axmap td.axd{width:36px;text-align:center;padding-left:0;padding-right:9px}
+.rpt-axmap .axdel{font:inherit;font-size:11px;line-height:1;padding:5px 7px;border:1px solid #e6e6e6;
+  background:#fff;color:#9c9ca1;cursor:pointer;border-radius:0}
+.rpt-axmap .axdel:hover{border-color:rgba(192,57,43,.55);color:#96281e;background:rgba(192,57,43,.05)}
 /* 导入时的「要哪几列」面板（2026-12-10 用户令：文件里有好几列价格，只想要其中一列 / 全要）
    贴在一次性的浅朱底上，和上面「坐标轴对应」的白色小表区分开 —— 它不是常驻控件。 */
 .rpt-impmap{border:1px solid #e3b4ae;background:#fffbfa;margin:0 0 10px}
@@ -2192,7 +2197,7 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
      结果整张表连同下面的摘要句一起溢出到屏幕外（420 宽实测过）。 */
 @media(max-width:640px){
   .rpt-axmap{width:100%;max-width:none;table-layout:fixed}
-  .rpt-axmap th:last-child{width:112px}
+  .rpt-axmap th:nth-child(2){width:112px}
   .rpt-axmap td.n{max-width:none;white-space:normal;word-break:break-all;line-height:1.5}
   .rpt-axmap th,.rpt-axmap td{padding:5px 6px}
   .rpt-axmap select{width:100%;font-size:11.5px;padding:4px 2px}
@@ -4496,6 +4501,7 @@ function render(){
   sqSvg();               /* 内联 SVG（股权结构图等）的 rx 圆角压平 —— CSS 管不到 */
   btFoldSrc();           /* 来源脚注：默认收起，点一下展开（2026-12-07） */
   btRepaint();           /* 库里内联旧色 → 新色板（2026-12-07） */
+  scPaintAll(document);  /* 评分三色：库里的模块 html 只带环色，数字/徽标/总分条在这里统一刷 */
   renderNotes();
   foldLongTables();      /* 长表格先折到 10 行，再量图表高度 */
   /* 等布局稳定后再初始化图表，否则 echarts 取到的容器宽高是 0 */
@@ -4914,6 +4920,7 @@ function renderMods(){
   /* 槽 29 评分卡的「动态调整」也在渲染层接（见下方 scoreLive 段）——
      ★ 必须排在这之后：它要读 `.sc-line` / `.sc-bar` 的最终 DOM。 */
   scoreLive(box);
+  scPaintAll(box);   /* 评分三色：模块 html 落进 DOM 之后再刷环/数字/徽标/总分条 */
   /* ⚠️ 顺序不能反：tlFit 会改列宽 ⇒ 改折行 ⇒ 改「有没有被截断」，
      必须先定宽度再判截断，否则「展开全文」标记会按旧折行算错。 */
   tlFit();
@@ -5267,6 +5274,52 @@ function scGrade(t){
   for(var i = 0; i < SC_GRADE.length; i++){ if(t >= SC_GRADE[i][0]) return SC_GRADE[i][1]; }
   return SC_GRADE[SC_GRADE.length - 1][1];
 }
+/* ---- 评分三色（用户令 2026-12-07 首令 / 2026-12-10 复令）
+   **< 60 绿 · 60~68 蓝 · > 68 红**（60 与 68 两端都归蓝）。
+   ★ 与后端 `build/score_lock.py` 的 `TONES` / `tone_of()` **必须同值**，改一处就得同步另一处，
+     否则「页面看到的色」与「库里的色」会不一样。
+   ★ 数字与总分用 backgroundImage（不是 background 简写）—— 简写会把 background-clip
+     重置成 border-box，而 .gauge-num / .sc-total .tn 靠 clip:text 做渐变字 ⇒ 会变成白方块。 */
+var SC_COLORS = {
+  low:  { c:'#2f8f5b', c2:'#6fbf90', bg:'rgba(47,143,91,.13)'  },
+  mid:  { c:'#2f6da8', c2:'#4084ca', bg:'rgba(47,109,168,.13)' },
+  high: { c:'#c0392b', c2:'#e0684f', bg:'rgba(192,57,43,.12)'  }
+};
+function scTone(v){
+  if(v === null || v === undefined || !isFinite(v)) return null;
+  if(v < 60) return SC_COLORS.low;
+  if(v > 68) return SC_COLORS.high;
+  return SC_COLORS.mid;
+}
+/* 把三色刷到环 / 环内数字 / 徽标 / 总分条。空分态（—/100）一律跳过、落回 CSS 默认；
+   `.sc-dirty`（临时调整）恒用红档，与 CSS 里 .gauge-wrap.sc-dirty 的语义一致。 */
+function scPaintAll(root){
+  var scope = (root && root.querySelectorAll) ? root : document;
+  var wraps = scope.querySelectorAll('.gauge-wrap');
+  for(var i = 0; i < wraps.length; i++){
+    var gw = wraps[i], numEl = gw.querySelector('.gauge-num');
+    if(!numEl) continue;
+    var v = parseFloat(String(numEl.textContent).replace(/[^\d.]/g, ''));
+    if(!isFinite(v)) continue;
+    var t = (String(gw.className).indexOf('sc-dirty') >= 0) ? SC_COLORS.high : scTone(v);
+    var g = gw.querySelector('.gauge');
+    if(g) g.style.background = 'conic-gradient(' + t.c + ' 0 ' + v + '%, ' + t.bg + ' ' + v + '% 100%)';
+    numEl.style.backgroundImage = 'linear-gradient(180deg,' + t.c2 + ',' + t.c + ')';
+    var bd = gw.querySelector('.gauge-badge');
+    if(bd) bd.style.background = 'linear-gradient(135deg,' + t.c + ',' + t.c2 + ')';
+    /* 总分条在 .criteria 里，与 .score-hero 是兄弟 —— 从 hero 往上一层找 */
+    var hero = gw.parentNode, box = null;
+    if(hero){
+      box = hero.querySelector('.sc-total') ||
+            (hero.parentNode && hero.parentNode.querySelector('.sc-total'));
+    }
+    if(box){
+      var tn = box.querySelector('.tn'), tt = box.querySelector('.tt');
+      if(tn) tn.style.backgroundImage = 'linear-gradient(135deg,' + t.c + ',' + t.c2 + ',' + t.c + ')';
+      if(tt){ tt.style.borderColor = t.c; tt.style.color = t.c; }
+    }
+  }
+}
 function scFn(v){
   if(v === null || v === undefined || v === '') return null;
   var f = parseFloat(String(v).replace(/[，,\s%]/g, '').replace('−', '-'));
@@ -5598,9 +5651,10 @@ function scBuildHtml(mod, scores){
   html = html.replace(/(<div class="sc-val">)([\s\S]*?)(<\/div>)/g, function(m, a, x, c){
     return a + String(scores[vi++]) + c;
   });
-  /* 3) 环形刻度 */
+  /* 3) 环形刻度 —— 按三色档着色（写库路径也必须走 scTone，否则「复制到模块」又把红色写回去） */
+  var tone3 = scTone(total) || SC_COLORS.mid;
   html = html.replace(/(<div class="gauge" style=")[^"]*(">)/, function(m, a, c){
-    return a + 'background:conic-gradient(#b32d22 0 ' + num + '%, #f6e6e9 ' + num + '% 100%);' + c;
+    return a + 'background:conic-gradient(' + tone3.c + ' 0 ' + num + '%, ' + tone3.bg + ' ' + num + '% 100%);' + c;
   });
   /* 4) 环内数字  5) 徽标  6) 副标题（报告日从原文抠，不重算） */
   html = html.replace(/(<div class="gauge-num">)[\s\S]*?(<small>)/, function(m, a, c){ return a + num + c; });
@@ -5707,11 +5761,18 @@ function scPaint(mod, opt){
   }
   var total = Math.round(sum) / 10, rating = scGrade(total), ts = scF1(total);
 
-  /* 环形卡 / 总分条：与 score_lock.render() 的两种形态逐字对齐 */
+  /* 环形卡 / 总分条：与 score_lock.render() 的两种形态逐字对齐；配色走三色档 */
+  var toneL = graded ? (dirty ? SC_COLORS.high : scTone(total)) : null;
   if(mod.num) mod.num.innerHTML = graded ? (ts + '<small>/100</small>') : '—<small>/100</small>';
   if(mod.gauge) mod.gauge.style.background = graded
-    ? ('conic-gradient(#b32d22 0 ' + ts + '%, #f6e6e9 ' + ts + '% 100%)')
+    ? ('conic-gradient(' + toneL.c + ' 0 ' + ts + '%, ' + toneL.bg + ' ' + ts + '% 100%)')
     : 'conic-gradient(#e6e5e3 0 100%)';
+  if(graded && toneL){
+    if(mod.num) mod.num.style.backgroundImage = 'linear-gradient(180deg,' + toneL.c2 + ',' + toneL.c + ')';
+    if(mod.badge) mod.badge.style.background = 'linear-gradient(135deg,' + toneL.c + ',' + toneL.c2 + ')';
+    if(mod.tn) mod.tn.style.backgroundImage = 'linear-gradient(135deg,' + toneL.c + ',' + toneL.c2 + ',' + toneL.c + ')';
+    if(mod.tt){ mod.tt.style.borderColor = toneL.c; mod.tt.style.color = toneL.c; }
+  }
   if(mod.badge) mod.badge.textContent = graded ? ('评级 · ' + rating) : '待评分';
   if(mod.tn) mod.tn.textContent = graded ? ts : '—';
   if(mod.tt) mod.tt.textContent = graded ? ('评级：' + rating) : '待评分';
@@ -7519,11 +7580,13 @@ function boot(){
       if(SEED && SEED.report) St.code = St.code || SEED.report.code;
     }
     render();
-    loadAllReports().then(function(){ renderBar(); });
+    loadAllReports().then(function(){ renderBar(); scPaintAll(document); });
   });
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
+/* 异步取库会二次渲染评分卡 ⇒ 加载完再兜一次三色（幂等） */
+window.addEventListener('load', function(){ scPaintAll(document); });
 /* ============================================================================
    研报页 · 编辑（数据管理面板）
    —— 改标题 / 改正文 / 改表格里的数字 / 改图表数据，全部直接写回数据库
@@ -8389,6 +8452,70 @@ var Rpt = {
     if(r === null || r === undefined || r === '') r = readGrid().rows.length - 1;
     return this.gridDelRow(parseInt(r, 10));
   },
+  /* 删掉一整列（2026-12-10 用户令：「加一个可以删除某一列的数据」）
+     入口在「坐标轴对应」表每行右边的 ✕ —— 用户圈的正是那块。
+     ① 只改编辑框（DOM）：摘掉表头 th + 每行对应的 td，再把后面那些 input 的 data-c 往前挪一位。
+        不重建整张表 —— 四千多行的表重建一次会跳回顶部，光标也没了。
+     ② 高级 JSON 里的 series / legend 同步摘掉同一位置：保存时 applyGrid 只按表里的列写数据，
+        不摘的话被删掉的那条系列会带着旧数据继续赖在图上。
+     ③ 第 1 列（横坐标）不给删；只剩一个系列也不给删（图上会空）。 */
+  axDelColumn: function(ci){
+    var g = $('c-grid');
+    if(!g){ toast('先点进一张图表，再删列', 'bad'); return false; }
+    var c = parseInt(ci, 10), cols = readGridCols();
+    if(isNaN(c) || c < 1 || c >= cols.length){
+      toast('第 1 列是横坐标，不能删 —— 想换掉它，先把另一列选成「横坐标 X」并保存', 'bad');
+      return false;
+    }
+    if(cols.length - 1 <= 1){
+      toast('只剩一个系列了，删掉图上就空了 —— 整张图不要了请用下面的「🗑 删除图表」', 'bad');
+      return false;
+    }
+    var ax = readAxisMap() || {x:0, plan:{}};
+    var yax = [], k;
+    for(k = 1; k < cols.length; k++) yax.push(ax.plan[k] === 'r' ? 'r' : 'l');
+    var newY = yax.filter(function(_, i){ return (i + 1) !== c; });
+
+    var ths = g.querySelectorAll('thead th');
+    if(ths[c + 1] && ths[c + 1].parentNode) ths[c + 1].parentNode.removeChild(ths[c + 1]);
+    var trs = g.querySelectorAll('tbody tr');
+    for(k = 0; k < trs.length; k++){
+      if(trs[k].children[c + 1]) trs[k].removeChild(trs[k].children[c + 1]);
+    }
+    var ins = g.querySelectorAll('tbody input[data-c]');
+    for(k = 0; k < ins.length; k++){
+      var cc = parseInt(ins[k].getAttribute('data-c'), 10);
+      if(cc > c) ins[k].setAttribute('data-c', cc - 1);
+    }
+    var ncol = cols.filter(function(_, i){ return i !== c; });
+    var gi = $('c-gridinfo');
+    if(gi) gi.textContent = trs.length + ' 行 × ' + Math.max(0, ncol.length - 1) + ' 个系列';
+    this.paintAx({kind:'series', cols:ncol, rows:[], yax:newY});
+
+    var cj = $('c-json'), opt = null;
+    try{ opt = JSON.parse((cj && cj.value) || '{}'); }catch(e){ opt = null; }
+    if(opt && Array.isArray(opt.series) && opt.series.length){
+      /* 摘哪一条：优先按列名找（列与系列的对应关系本来就是「名字」）；
+         名字不唯一 / 表里的列比系列多（多出来的列本来就没系列）时按位置兜底，
+         但只在「系列数正好等于数据列数」时才敢按位置删，否则会误删隔壁那条。 */
+      var nm = String(cols[c] || '').trim(), hit = [], del = -1;
+      opt.series.forEach(function(x, i){ if(String((x && x.name) || '').trim() === nm) hit.push(i); });
+      if(hit.length === 1) del = hit[0];
+      else if(opt.series.length === cols.length - 1) del = c - 1;
+      if(del >= 0 && del < opt.series.length && opt.series.length > 1){
+        if(opt.legend && Array.isArray(opt.legend.data) && opt.legend.data.length > del){
+          opt.legend.data.splice(del, 1);
+        }
+        opt.series.splice(del, 1);
+        /* 顺手把右轴归位：没人挂在右轴上就撤掉，免得 JSON 里留一条空轴 */
+        applyAxisPlan(opt, opt.series.map(function(x){ return (x && x.yAxisIndex === 1) ? 'r' : 'l'; }));
+        if(cj) cj.value = JSON.stringify(opt, null, 1);
+      }
+    }
+    toast('已删掉第 ' + (c + 1) + ' 列「' + String(cols[c] || '').slice(0, 16) + '」，现在 ' +
+          Math.max(0, ncol.length - 1) + ' 个系列 —— 点「💾 保存图表」才写入数据库', 'ok');
+    return true;
+  },
   /* 按第一列（类别 / 日期）排序：整行一起搬 —— 价格自然跟着日期走，不会串行。
      dir=1 正序（旧→新）、dir=-1 倒序（新→旧）；表头那个 ⇅ 也是轮流切换。
      与增删行一样只改编辑框 DOM，点「💾 保存图表」才写库。 */
@@ -8477,9 +8604,11 @@ var Rpt = {
       b.parentNode.removeChild(b);
     }
   },
-  /* 导入 / 列结构变了 ⇒ 重画坐标轴对应表 */
+  /* 导入 / 列结构变了 ⇒ 重画坐标轴对应表
+     ★ 先把旧表清空再算 HTML：axSummaryHTML 在旧下拉还在 DOM 里时会读旧值（摘要句张冠李戴）。 */
   paintAx: function(model, opt){
     var box = $('c-ax'); if(!box) return false;
+    box.innerHTML = '';
     box.innerHTML = axBoxHTML(model, opt);
     return true;
   },
@@ -8874,7 +9003,7 @@ function chartForm(key){
         '改完保存即生效。留空表示该点没有数据。' +
         (model.kind === 'pie' ? '（这张是饼图：两列分别是扇区名称和数值）'
           : '两列以上数据时，下面的「坐标轴对应」可以把<b>任意一列改成横坐标</b>，' +
-            '也可以把某个系列挂到<b>右边那条纵轴</b>上。') + '</div>';
+            '也可以把某个系列挂到<b>右边那条纵轴</b>上；不要的列点行尾的 <b>✕</b> 整列删掉。') + '</div>';
   h += fld('c-name', '图表名称（只在管理面板里用）', c.name || key);
   /* 坐标轴对应（2026-12-10 用户令）—— 放在数据表**上面**：表有四千多行，选项埋下面找不到。
      只有「类别 + 系列」型、且≥2 个系列、且是单图单轴结构时才出现；
@@ -8938,13 +9067,18 @@ function axSelHTML(ci, cur){
 function axBoxHTML(model, opt){
   if(!chartAxable(model, opt === undefined ? currentChartOpt() : opt)) return '';
   var cols = model.cols, yax = model.yax || [];
-  var h = '<div class="rfld"><label>坐标轴对应 <em>哪种数据当横坐标、哪几列挂左边的轴 / 右边的轴</em></label>' +
-          '<table class="rpt-axmap"><thead><tr><th>数据表列</th><th style="width:120px">用途</th></tr></thead><tbody>';
+  var h = '<div class="rfld"><label>坐标轴对应 <em>哪种数据当横坐标、哪几列挂左边的轴 / 右边的轴；行尾 ✕ 删掉整列</em></label>' +
+          '<table class="rpt-axmap"><thead><tr><th>数据表列</th><th style="width:120px">用途</th>' +
+          '<th class="axd">删</th></tr></thead><tbody>';
   cols.forEach(function(name, ci){
     var cur = (ci === 0) ? 'x' : (yax[ci - 1] === 'r' ? 'r' : 'l');
     h += '<tr><td class="n" title="' + attr(name) + '">' + esc(name) +
          '<i>' + (ci === 0 ? '第 1 列' : '第 ' + (ci + 1) + ' 列') + '</i></td><td>' +
-         axSelHTML(ci, cur) + '</td></tr>';
+         axSelHTML(ci, cur) + '</td>' +
+         /* 横坐标那列不给删：删了整张图就没有 X 了。要换横坐标，先把别的列选成 X 再保存。 */
+         '<td class="axd">' + (ci === 0 ? '' :
+           '<button type="button" class="axdel" title="删掉这一整列（连同它全部数据；只改编辑框，保存才写库）" ' +
+           'onmousedown="return false" onclick="Rpt.axDelColumn(' + ci + ')">✕</button>') + '</td></tr>';
   });
   h += '</tbody></table><div class="axsum" id="c-axsum">' + axSummaryHTML(model) + '</div></div>';
   return h;
@@ -8977,7 +9111,8 @@ function axSummaryHTML(model){
   } else return '';
   var h = '横坐标 <b>' + esc(x || '—') + '</b>　·　左轴 <b>' + esc(left.join('、') || '—') + '</b>';
   if(right.length) h += '　·　右轴 <b class="r">' + esc(right.join('、')) + '</b>';
-  h += '<br>改完点「💾 保存图表」才写入数据库；选作横坐标的那一列会自动排到第 1 列。';
+  h += '<br>改完点「💾 保存图表」才写入数据库；选作横坐标的那一列会自动排到第 1 列。' +
+       '不要的列点行尾 <b>✕</b> 整列删掉（横坐标那列不给删 —— 想换它就先把另一列选成 X）。';
   return h;
 }
 function ioForm(){
@@ -10420,6 +10555,17 @@ var RGATE = [
       return '删除图表「' + String(r.name || k || '') + '」数据表里的第 ' + at + ' 行' +
              (lab ? '（' + lab + '）' : '') + ' —— 还没入库，点「💾 保存图表」才生效';
     }, 'gridDelRow'],
+  /* 删整列（2026-12-10 用户令：「加一个可以删除某一列的数据」）——
+     与删行同档：只改编辑缓冲、不写库，但会丢掉整列数据，所以按「删除」计；
+     票据指向自己，同一张抽屉里连着删几列只输一次密码。 */
+  ['axDelColumn','删除',false,null,
+    function(ci){
+      var k = UI.selChart, r = Rpt.findChart(k) || {}, cols = readGridCols();
+      var c = parseInt(ci, 10), nm = (!isNaN(c) && cols[c]) ? String(cols[c]).slice(0, 22) : '';
+      return '删掉图表「' + String(r.name || k || '') + '」数据表里的第 ' +
+             (isNaN(c) ? '?' : (c + 1)) + ' 列' + (nm ? '（' + nm + '）' : '') +
+             ' 连同这一列的全部数据 —— 还没入库，点「💾 保存图表」才生效';
+    }, 'axDelColumn'],
   ['rteRow','删除',false,function(id, delta){ return delta < 0; },
     function(id, delta){
       var m = (UI.tab === 'mods') ? Rpt.findMod(UI.selMod) : null;
