@@ -8049,15 +8049,8 @@ var Rpt = {
     var nk = 'newchart' + n;
     var curSeq = parseInt(cur.seq, 10) || (St.chartKeys.indexOf(key) + 1);
     var newSeq = curSeq + 1;
-    /* 新图底稿：抄当前这张的版式，数据清空。dataset / 带私有壳的 option 一律退回空白骨架。 */
-    var base;
-    try{ base = (!opt || opt.dataset) ? emptyChartOpt() : JSON.parse(JSON.stringify(opt)); }
-    catch(e){ base = emptyChartOpt(); }
-    (base.series || []).forEach(function(x){ x.data = []; });
-    if(base.xAxis){
-      (Array.isArray(base.xAxis) ? base.xAxis : [base.xAxis]).forEach(function(a){ if(a && typeof a === 'object') delete a.data; });
-    }
-    delete base.dataZoom;                       /* 没有数据的时候缩略图只剩一条空轴 */
+    /* 新图底稿只借样式，不借旧表的内容（见 seedChartOpt） */
+    var base = seedChartOpt(opt);
     var rec = {id:St.code + '_' + nk, report_id:St.code, code:St.code, seq:newSeq,
                name:'新图表 ' + n, opt:base};
     var self = this;
@@ -9051,6 +9044,50 @@ function emptyChartOpt(){
     series:[{name:'系列1', type:'line', data:[]}]
   };
 }
+/* 「在下面插一张」时新图的底稿：只借源图的**样式**，不借它的数据与列名。
+   ★ 用户 2026-12-10：「这里新增加的不要显示旧表格的表头和信息」——
+     老做法是把源 option 整份复制、仅清 data，于是 series.name 还把上一张的
+     「化肥价格 / 出厂价」带进新图的表头、图例和「坐标轴对应」里，像没清干净。
+   现在：系列压到一条中性占位（系列1）、图例改名、左右两条纵轴收回一条、
+   横坐标类别清空、缩略图去掉。分栏图（多 grid / 多 xAxis）没法只剩一条系列，
+   退回白骨架、只借第一条系列的类型。 */
+function seedChartOpt(src){
+  var base;
+  try{ base = (!src || src.dataset) ? emptyChartOpt() : JSON.parse(JSON.stringify(src)); }
+  catch(e){ base = emptyChartOpt(); }
+  var multi = (Array.isArray(base.grid) && base.grid.length > 1) ||
+              (Array.isArray(base.xAxis) && base.xAxis.length > 1);
+  var s0 = (base.series && base.series[0]) ? base.series[0] : {name:'系列1', type:'line', data:[]};
+  if(multi){
+    var keep = s0.type;
+    base = emptyChartOpt();
+    if(keep) base.series[0].type = keep;
+    s0 = base.series[0];
+  }
+  s0.data = [];
+  s0.name = '系列1';
+  delete s0.yAxisIndex;                    /* 右轴的归属作废，右轴也一起撤 */
+  base.series = [s0];
+  /* 图例：别让上一张的系列名继续挂在图上 */
+  if(Array.isArray(base.legend)) base.legend.forEach(function(l){ if(l && l.data) l.data = ['系列1']; });
+  else if(base.legend && base.legend.data) base.legend.data = ['系列1'];
+  /* 纵轴：两条收回一条（没系列挂着的右轴只会留一条空轴） */
+  if(Array.isArray(base.yAxis)){
+    var a0 = base.yAxis[0];
+    if(a0 && typeof a0 === 'object'){
+      delete a0.position; delete a0.offset; delete a0.inverse;
+      base.yAxis = a0;
+    } else base.yAxis = {type:'value'};
+  }
+  /* 横坐标：类别清空（时间轴的 min/max 也一并去掉，交给数据自适配） */
+  if(base.xAxis){
+    (Array.isArray(base.xAxis) ? base.xAxis : [base.xAxis]).forEach(function(a){
+      if(a && typeof a === 'object'){ delete a.data; delete a.min; delete a.max; }
+    });
+  }
+  delete base.dataZoom;                    /* 没有数据的时候缩略图只剩一条空轴 */
+  return base;
+}
 
 function gridHTML(m){
   var h = '<div class="rpt-gridwrap"><table class="rpt-grid"><thead><tr><th>#</th>';
@@ -9668,11 +9705,15 @@ function impMatchCol(curCols, nm){
 function impMapHTML(opt, fm, fname){
   var cur = chartModel(opt) || {cols:['类别'], rows:[]};
   var curCols = cur.cols || ['类别'];
+  var blank = !(cur.rows && cur.rows.length);      /* 空表：刚插出来的新图，占位系列还没填过数 */
   var n = fm.rows.length, rowsH = '', picked = 0, i, c;
   for(i = 1; i < fm.cols.length; i++){
     var nm = impColName(fm, i);
     var st = impColStat(fm.rows, i);
     var hit = impMatchCol(curCols, nm);
+    /* ★ 空表按列序默认「覆盖」占位系列（第 1 个文件列→系列1），
+       否则导入完表里会凭空多出一条空的「系列1」列（2026-12-10）。 */
+    if(hit < 1 && blank && i < curCols.length) hit = i;
     var on = st.nums > 0;          /* 有数字的默认勾上，整列文字（备注之类）默认不进表 */
     if(on) picked++;
     var stat = st.filled === 0 ? '整列为空' :
@@ -9702,7 +9743,7 @@ function impMapHTML(opt, fm, fname){
   return '<div class="imh">从 <b>' + esc(String(fname || '文件').slice(0, 40)) + '</b> 读到 ' + n + ' 行 · ' +
     total + ' 列数据，第一列「' + esc(impColName(fm, 0)) + '」当横坐标。<br>' +
     '勾掉不要的列；要更新图表里已有的系列就选「覆盖：…」（列名相同会自动对上），否则「新增一列」。' +
-    '没勾的列保持原样。</div>' +
+    (blank ? '这张表还是空的，勾中的列会依次填进占位系列（列名沿用文件里的）。' : '没勾的列保持原样。') + '</div>' +
     '<table><thead><tr><th class="imc"></th><th>文件里的列</th>' +
     '<th class="hsm">数据情况</th><th class="imo">导入到</th></tr></thead><tbody>' + rowsH + '</tbody></table>' +
     (warn ? '<div class="imw">' + warn + '</div>' : '') +
@@ -9736,7 +9777,12 @@ function impMerge(cur, fm, plan){
     for(r = 0; r < n; r++) data.push(cellText((fm.rows[r] || [])[src]));
     if(tg >= 1 && tg < cols.length && !used[tg]){
       used[tg] = 1;
-      vals[tg] = data;                     /* 覆盖：列名保留现有的 */
+      vals[tg] = data;
+      /* 列名：目标是占位名（系列1…）或整张表本来是空的 ⇒ 换成文件里的列名，
+         免得新图导入完表头还写着「系列1」；否则沿用现有名字（图例不变）。 */
+      if(!curRows.length || /^系列\s*\d+$/.test(String(cols[tg] == null ? '' : cols[tg]).trim())){
+        cols[tg] = impColName(fm, src);
+      }
     } else {
       cols.push(impColName(fm, src));
       vals[cols.length - 1] = data;
