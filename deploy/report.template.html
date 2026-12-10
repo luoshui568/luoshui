@@ -205,6 +205,49 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
 .rpt-axmap select.x{border-color:rgba(192,57,43,.5);color:#96281e;font-weight:700;background:rgba(192,57,43,.04)}
 .rpt-axmap select.r{border-color:rgba(124,182,222,.65);color:#3a6f96;font-weight:700;background:rgba(124,182,222,.08)}
 .rpt-axmap .axw{font-size:11.5px;color:#9c9ca1;margin-left:9px}
+/* 导入时的「要哪几列」面板（2026-12-10 用户令：文件里有好几列价格，只想要其中一列 / 全要）
+   贴在一次性的浅朱底上，和上面「坐标轴对应」的白色小表区分开 —— 它不是常驻控件。 */
+.rpt-impmap{border:1px solid #e3b4ae;background:#fffbfa;margin:0 0 10px}
+.rpt-impmap .imh{padding:9px 11px;line-height:1.75;font-size:12px;color:#7c4a44;border-bottom:1px solid #f3dedb}
+.rpt-impmap .imh b{color:#96281e}
+.rpt-impmap .imh code{background:#f8eeec;color:#b8322a;padding:1px 4px;font-size:11px}
+/* ★ 这里的 `tr > th` / `tr > td` 不是啰嗦：研报正文有一套裸 `table / th / td`
+   （红表头、2px 深红分隔线、白底斑马纹），特异度 (0,0,1) / (0,1,2)；
+   写成后代选择器 + `tr >` 才压得住，否则面板会被染成研报表格的样子。 */
+.rpt-impmap table{width:100%;border-collapse:collapse;table-layout:fixed;
+  border:0;border-radius:0;box-shadow:none;margin:0;background:transparent;font-size:12.5px}
+.rpt-impmap tr > th{background:#faf3f2;color:#96281e;font-weight:700;font-size:11px;text-align:left;
+  padding:6px 9px;border:0;border-bottom:1px solid #f0dcd8;white-space:nowrap;text-shadow:none}
+.rpt-impmap tr > td{padding:4px 9px;border:0;border-bottom:1px solid #f8f0ef;
+  vertical-align:middle;height:30px;background:transparent}
+.rpt-impmap td.imc{width:34px;text-align:center;padding-left:11px}
+.rpt-impmap th.imc{width:34px;padding-left:11px}
+.rpt-impmap th.imo{width:212px}
+.rpt-impmap th.hsm{width:152px}
+.rpt-impmap .imf label.imall{font-size:11.5px;color:#8a8a8f;display:flex;align-items:center;gap:5px;cursor:pointer}
+.rpt-impmap .imf label.imall input{cursor:pointer;width:13px;height:13px;margin:0}
+.rpt-impmap td.imc input{cursor:pointer;width:14px;height:14px;margin:0}
+.rpt-impmap td.nm{color:#3a2024;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpt-impmap td.sm{color:#9c9ca1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt-impmap td.sm.nul{color:#c0392b}
+.rpt-impmap td.imo{width:212px}
+.rpt-impmap select{font:inherit;font-size:11.5px;padding:3px 6px;border:1px solid #e2e2e2;background:#fff;
+  color:#4a484c;border-radius:0;cursor:pointer;width:100%}
+.rpt-impmap tr.off td.nm,.rpt-impmap tr.off td.sm{color:#bcbcc0;font-weight:400}
+.rpt-impmap tr.off select{opacity:.4}
+.rpt-impmap .imw{padding:7px 11px;font-size:11px;line-height:1.7;color:#b8322a;background:#fdf1ef;
+  border-top:1px solid #f3dedb}
+.rpt-impmap .imf{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;background:#fdf7f6;
+  border-top:1px solid #f3dedb}
+.rpt-impmap .imf .sp{flex:1;min-width:130px;font-size:11px;color:#a0827e;line-height:1.65}
+.rpt-impmap .imf .warn{color:#b8322a;font-weight:600}
+@media(max-width:640px){
+  .rpt-impmap td.imo,.rpt-impmap th.imo{width:128px}
+  .rpt-impmap td.nm{white-space:normal;word-break:break-all;line-height:1.45}
+  .rpt-impmap td.sm{display:none}
+  .rpt-impmap th.hsm{display:none}
+  .rpt-impmap select{font-size:11px;padding:3px 2px}
+}
 /* 摘要句在表**外面**（表是 width:auto，句子要独立成行），所以别写成 .rpt-axmap .axsum */
 .axsum{font-size:11.5px;color:#8a8a8f;margin-top:7px;line-height:1.75;word-break:break-word}
 .axsum b{color:#96281e}
@@ -4459,25 +4502,106 @@ var Rpt = {
         p = isX ? parseXlsx(fr.result)
                 : Promise.resolve({rows: rowsFromText(decodeBuf(fr.result))});
       }catch(e){ toast('解析失败：' + String(e.message || e).slice(0, 90), 'bad'); return; }
-      p.then(function(res){ Rpt.impApply(key, res.rows, nm); })
+      p.then(function(res){ Rpt.impPlan(key, res.rows, nm); })
        .catch(function(e){ toast('导入失败：' + String(e.message || e).slice(0, 120), 'bad'); });
     };
     fr.onerror = function(){ toast('文件读取失败：' + nm, 'bad'); };
     fr.readAsArrayBuffer(file);
   },
-  /* 把解析好的二维数组灌进数据表（不写数据库 —— 写库仍然只走「💾 保存图表」） */
-  impApply: function(key, rows, fname){
+  /* ---------- 导入第一步：先挑「要文件里的哪几列」 ----------
+     用户诉求（2026-12-10）：「导入数据这个修改成可以自定义选择哪几列价格数据，
+     比如我只选第一列，或者选所有列这种」。
+     以前一律整表灌：空列、备注列都变成一个系列，图上凭空多几条直线 / 断线。
+     现在解析完先停一步 —— 列一张「文件里有哪些列」的小表：勾哪列才进表；
+     列名跟现有系列一样就自动选「覆盖：那一列」，只更新它、别的系列历史数据原样留着。 */
+  impPlan: function(key, rows, fname){
     var rec = this.findChart(key);
     if(!rec){ toast('图表不存在（先点进一张图表）', 'bad'); return false; }
-    if(!rows || !rows.length){ toast('文件里没读到任何数据行', 'bad'); return false; }
+    var opt;
+    try{ opt = JSON.parse(($('c-json') ? $('c-json').value : '') || '{}'); }
+    catch(e){ toast('高级 JSON 现在有语法错误，先修好再导入', 'bad'); return false; }
+    var s = opt.series || [];
+    if(!s.length){ toast('这张图表在高级 JSON 里没有 series，先补一个再导入', 'bad'); return false; }
+    var kind = (s[0] && s[0].type === 'pie') ? 'pie' : 'series';
+    var fm = rowsToModel(rows, kind);
+    if(!fm || !fm.rows.length){ toast('文件里没读到数据行（第一行会被当成表头）', 'bad'); return false; }
+    var box = $('c-impmap');
+    /* 饼图 / 只读到一列 / 面板容器不在 → 保持老行为，直接灌进去 */
+    if(kind === 'pie' || fm.cols.length < 2 || !box) return this.impApply(key, fm, fname);
+    UI.impPend = {key:key, fm:fm, fname:fname, kind:kind};
+    /* ★ 样式挂在这个容器上（.rpt-impmap ...）：研报正文有一套裸 `table/th/td` 规则
+       （红表头 / 2px 深红分隔线），不带前缀就会被染成研报表格的样子。 */
+    box.className = 'rpt-impmap';
+    box.innerHTML = impMapHTML(opt, fm, fname);
+    if(box.scrollIntoView) box.scrollIntoView({block:'nearest'});
+    return true;
+  },
+  impGo: function(){
+    var p = UI.impPend;
+    if(!p){ toast('没有待导入的文件 —— 重新点「📥 导入 Excel / CSV」', 'bad'); return false; }
+    if(p.key !== UI.selChart){ toast('已经换到别的图表了，这次导入作废 —— 请重新导入', 'bad'); this.impCancel(); return false; }
+    var plan = readImpMap();
+    if(!plan.picks.length){ toast('一列都没勾 —— 至少勾上一列再导入', 'bad'); return false; }
+    var ok = this.impApply(p.key, p.fm, p.fname, plan);
+    if(ok) this.impCancel();
+    return ok;
+  },
+  impCancel: function(){
+    UI.impPend = null;
+    var box = $('c-impmap');
+    if(box){ box.className = ''; box.innerHTML = ''; }
+    return true;
+  },
+  impToggle: function(){ this.impSync(); },
+  impSetAll: function(mode){
+    var box = $('c-impmap'); if(!box) return;
+    var trs = box.querySelectorAll('tbody tr');
+    for(var i = 0; i < trs.length; i++){
+      var cb = trs[i].querySelector('input[type=checkbox]');
+      if(!cb) continue;
+      cb.checked = (mode === 'all') ? true : (mode === 'none') ? false :
+                   (trs[i].getAttribute('data-num') === '1');
+    }
+    this.impSync();
+  },
+  impSync: function(){
+    var box = $('c-impmap'); if(!box) return;
+    var trs = box.querySelectorAll('tbody tr'), n = 0, on = 0, i;
+    for(i = 0; i < trs.length; i++){
+      var cb = trs[i].querySelector('input[type=checkbox]');
+      if(!cb) continue;
+      n++;
+      if(cb.checked) on++;
+      trs[i].className = cb.checked ? '' : 'off';
+    }
+    var a = $('im-all');
+    if(a){ a.checked = (n > 0 && on === n); a.indeterminate = (on > 0 && on < n); }
+    var cnt = box.querySelector('.imcount');
+    if(cnt) cnt.textContent = on + ' / ' + n + ' 列';
+    var btn = $('im-go');
+    if(btn){ btn.textContent = '✓ 导入选中的 ' + on + ' 列'; btn.disabled = !on; }
+  },
+  /* 把解析好的二维数组灌进数据表（不写数据库 —— 写库仍然只走「💾 保存图表」）
+     rows 可以是二维数组，也可以是已经成形的 model（impPlan 里解析过一次了，别重复解析）。
+     plan（可选）：{picks:[{src:文件列号, target:现有列号或 -1}]} —— 只导入勾中的列。 */
+  impApply: function(key, rows, fname, plan){
+    var rec = this.findChart(key);
+    if(!rec){ toast('图表不存在（先点进一张图表）', 'bad'); return false; }
+    if(!rows || (Array.isArray(rows) && !rows.length)){ toast('文件里没读到任何数据行', 'bad'); return false; }
     var opt;
     try{ opt = JSON.parse(($('c-json') ? $('c-json').value : '') || '{}'); }
     catch(e){ toast('高级 JSON 现在有语法错误，先修好再导入', 'bad'); return false; }
     var s = opt.series || [];
     var kind = (s[0] && s[0].type === 'pie') ? 'pie' : 'series';
     if(!s.length){ toast('这张图表在高级 JSON 里没有 series，先补一个再导入', 'bad'); return false; }
-    var m = rowsToModel(rows, kind);
+    var m = (rows && !Array.isArray(rows) && Array.isArray(rows.rows)) ? rows : rowsToModel(rows, kind);
     if(!m || !m.rows.length){ toast('文件里没读到数据行（第一行会被当成表头）', 'bad'); return false; }
+    /* 选列（2026-12-10）：只把勾中的列并进来；没勾的现有列按行序保留，不会被抹掉。
+       只有「类别 + 系列」型才走这套 —— 饼图两列固定，选列没有意义。 */
+    if(plan && plan.picks && plan.picks.length && kind !== 'pie'){
+      try{ m = impMerge(chartModel(opt), m, plan); }
+      catch(e){ toast('合并选中的列失败：' + String(e.message || e).slice(0, 90), 'bad'); return false; }
+    }
     var note = [];
     if(m.serial) note.push('忽略序号列');
     if(kind !== 'pie'){
@@ -5080,12 +5204,14 @@ function chartForm(key){
        '<button class="rbtn sm gh" onclick="Rpt.dlTable()">⬇ 导出 CSV</button>' +
        '<span class="tip">「＋ 增加行」加在末尾；「－ 删除行」删掉<b>光标所在</b>那一行' +
        '（没点进格子就删最后一行），也可以直接点行号旁的 <code>✕</code>。' +
-       '导入时第一行当表头：<b>第 1 列＝类别</b>，后面每列＝一个系列，<code>#</code>/<code>序号</code> 列自动忽略，' +
-       '<b>会整表覆盖</b>；导完可在上面的「坐标轴对应」里把任意一列改成横坐标。' +
+       '导入时第一行当表头：<b>第 1 列＝类别</b>，后面每列＝一个系列，<code>#</code>/<code>序号</code> 列自动忽略；' +
+       '读完先让你勾<b>要文件里的哪几列</b>（只取一列也行，全要也行；列名与现有系列相同就默认覆盖它）。' +
        '各种改动都要点「💾 保存图表」才写入数据库。</span>' +
        '<input type="file" id="c-file" accept=".xlsx,.xls,.csv,.txt,.tsv" style="display:none" ' +
        'onchange="Rpt.impFile(this)">' +
        '</div>';
+  /* 导入的「选列」面板落点：工具条下面、数据表上面 —— 点完导入就在眼皮底下 */
+  h += '<div id="c-impmap"></div>';
   h += '<div id="c-grid">' + gridHTML(model) + '</div></div>';
   h += '<div class="rfld"><label>高级：ECharts option（JSON） <em>改样式 / 颜色 / 坐标轴时用</em></label>' +
        '<textarea class="rtxt js" id="c-json" rows="12">' + esc(JSON.stringify(opt, null, 1)) + '</textarea></div>';
@@ -5808,6 +5934,150 @@ function rowsToModel(rows, kind){
   return {cols:cols, rows:data, serial:serial, head:isHead};
 }
 
+/* ---------------- 导入：选列 ----------------
+   ★ 语义：勾中的列才进表；指向已有系列时**只覆盖那一列的数据，列名沿用现有的**
+     （图例、模块正文里的说法都不用跟着改）。没勾的列原样留着。
+   ★ 行数以文件为准 —— 文件通常就是一整段新数据。行数不一致时 impMapHTML 会亮黄字警告。 */
+function impNumText(x){
+  if(x == null) return '';
+  var a = Math.abs(x);
+  if(a >= 1000) return String(Math.round(x));
+  if(a >= 1) return String(Math.round(x * 100) / 100);
+  return String(Math.round(x * 10000) / 10000);
+}
+function impColStat(rows, ci){
+  var filled = 0, nums = 0, mn = 1e18, mx = -1e18;
+  for(var i = 0; i < rows.length; i++){
+    var v = cellText((rows[i] || [])[ci]);
+    if(v === '') continue;
+    filled++;
+    var k = v.replace(/[,\s%]/g, '');
+    if(/^-?\d+(\.\d+)?$/.test(k)){
+      var x = parseFloat(k);
+      if(isFinite(x)){
+        nums++;
+        if(x < mn) mn = x;
+        if(x > mx) mx = x;
+      }
+    }
+  }
+  return {filled:filled, nums:nums, mn:nums ? mn : null, mx:nums ? mx : null};
+}
+function impColName(fm, ci){
+  var n = String((fm && fm.cols && fm.cols[ci]) == null ? '' : fm.cols[ci]).trim();
+  return n || ('第 ' + (ci + 1) + ' 列');
+}
+/* 文件列名与现有系列名对齐（去空格、不区分大小写）—— 对上就默认「覆盖那一列」 */
+function impMatchCol(curCols, nm){
+  var a = String(nm || '').replace(/\s+/g, '').toLowerCase();
+  if(!a) return -1;
+  for(var i = 1; i < curCols.length; i++){
+    if(String(curCols[i] || '').replace(/\s+/g, '').toLowerCase() === a) return i;
+  }
+  return -1;
+}
+function impMapHTML(opt, fm, fname){
+  var cur = chartModel(opt) || {cols:['类别'], rows:[]};
+  var curCols = cur.cols || ['类别'];
+  var n = fm.rows.length, rowsH = '', picked = 0, i, c;
+  for(i = 1; i < fm.cols.length; i++){
+    var nm = impColName(fm, i);
+    var st = impColStat(fm.rows, i);
+    var hit = impMatchCol(curCols, nm);
+    var on = st.nums > 0;          /* 有数字的默认勾上，整列文字（备注之类）默认不进表 */
+    if(on) picked++;
+    var stat = st.filled === 0 ? '整列为空' :
+      (st.nums === 0 ? st.filled + ' 个值 · 全是文字'
+                     : st.filled + ' 个值 · ' + impNumText(st.mn) + '~' + impNumText(st.mx));
+    var sel = '<select data-imt="' + i + '">';
+    sel += '<option value="-1"' + (hit >= 1 ? '' : ' selected') + '>新增一列</option>';
+    for(c = 1; c < curCols.length; c++){
+      var cn = String(curCols[c] == null ? '' : curCols[c]).trim() || ('第 ' + (c + 1) + ' 列');
+      sel += '<option value="' + c + '"' + (c === hit ? ' selected' : '') + '>覆盖：' +
+             esc(cn) + '</option>';
+    }
+    sel += '</select>';
+    rowsH += '<tr data-src="' + i + '" data-num="' + (st.nums > 0 ? 1 : 0) + '"' + (on ? '' : ' class="off"') + '>' +
+      '<td class="imc"><input type="checkbox" data-imc="' + i + '"' + (on ? ' checked' : '') +
+      ' onchange="Rpt.impToggle()"></td>' +
+      '<td class="nm" title="' + attr(nm) + '">' + esc(nm) + '</td>' +
+      '<td class="sm' + (st.filled === 0 ? ' nul' : '') + '" title="' + attr(stat) + '">' + esc(stat) + '</td>' +
+      '<td class="imo">' + sel + '</td></tr>';
+  }
+  var warn = '';
+  if(cur.rows && cur.rows.length && cur.rows.length !== n){
+    warn = '<span class="warn">⚠️ 文件 ' + n + ' 行、当前表 ' + cur.rows.length +
+           ' 行 —— 导入后表按文件的 ' + n + ' 行重建，多出的行会丢。</span>';
+  }
+  var total = Math.max(0, fm.cols.length - 1);
+  return '<div class="imh">从 <b>' + esc(String(fname || '文件').slice(0, 40)) + '</b> 读到 ' + n + ' 行 · ' +
+    total + ' 列数据，第一列「' + esc(impColName(fm, 0)) + '」当横坐标。<br>' +
+    '勾掉不要的列；要更新图表里已有的系列就选「覆盖：…」（列名相同会自动对上），否则「新增一列」。' +
+    '没勾的列保持原样。</div>' +
+    '<table><thead><tr><th class="imc"></th><th>文件里的列</th>' +
+    '<th class="hsm">数据情况</th><th class="imo">导入到</th></tr></thead><tbody>' + rowsH + '</tbody></table>' +
+    (warn ? '<div class="imw">' + warn + '</div>' : '') +
+    '<div class="imf">' +
+      '<label class="imall"><input type="checkbox" id="im-all"' +
+        (picked === total ? ' checked' : '') + ' onchange="Rpt.impSetAll(this.checked ? \'all\' : \'none\')">全选</label>' +
+      '<button type="button" class="rbtn sm" onclick="Rpt.impSetAll(\'num\')">只选有数字的</button>' +
+      '<span class="sp"><span class="imcount">' + picked + ' / ' + total + ' 列</span></span>' +
+      '<button type="button" class="rbtn sm gh" onclick="Rpt.impCancel()">取消</button>' +
+      '<button type="button" class="rbtn sm pri" id="im-go"' + (picked ? '' : ' disabled') +
+        ' onclick="Rpt.impGo()">✓ 导入选中的 ' + picked + ' 列</button>' +
+    '</div>';
+}
+/* 只把勾中的列并进当前数据表 */
+function impMerge(cur, fm, plan){
+  var cols = (cur && cur.cols ? cur.cols : ['类别']).slice();
+  var curRows = (cur && cur.rows) || [];
+  var n = fm.rows.length, vals = [], c, r;
+  for(c = 1; c < cols.length; c++){
+    vals[c] = [];
+    for(r = 0; r < n; r++){
+      var v = (curRows[r] || [])[c];
+      vals[c].push(v === undefined || v === null ? '' : v);
+    }
+  }
+  var used = {};
+  plan.picks.forEach(function(p){
+    var src = parseInt(p.src, 10), tg = parseInt(p.target, 10);
+    if(!(src >= 1) || src >= fm.cols.length) return;
+    var data = [];
+    for(r = 0; r < n; r++) data.push(cellText((fm.rows[r] || [])[src]));
+    if(tg >= 1 && tg < cols.length && !used[tg]){
+      used[tg] = 1;
+      vals[tg] = data;                     /* 覆盖：列名保留现有的 */
+    } else {
+      cols.push(impColName(fm, src));
+      vals[cols.length - 1] = data;
+      used[cols.length - 1] = 1;
+    }
+  });
+  var out = [];
+  for(r = 0; r < n; r++){
+    var row = [cellText((fm.rows[r] || [])[0])];
+    for(c = 1; c < cols.length; c++) row.push(vals[c][r] === undefined ? '' : vals[c][r]);
+    out.push(row);
+  }
+  return {kind:'series', cols:cols, rows:out};
+}
+function readImpMap(){
+  var box = $('c-impmap');
+  if(!box) return {picks:[]};
+  var picks = [], trs = box.querySelectorAll('tbody tr');
+  for(var i = 0; i < trs.length; i++){
+    var cb = trs[i].querySelector('input[type=checkbox]');
+    if(!cb || !cb.checked) continue;
+    var src = parseInt(trs[i].getAttribute('data-src'), 10);
+    var sel = trs[i].querySelector('select');
+    var tg = sel ? parseInt(sel.value, 10) : -1;
+    if(isNaN(src)) continue;
+    picks.push({src:src, target:isNaN(tg) ? -1 : tg});
+  }
+  return {picks:picks};
+}
+
 /* 8 项指标的空模板（新建研报时用） */
 function blankKpis(){
   var t = ['最新价', '总市值', 'PE（TTM）', 'PB（MRQ）', 'EPS（TTM）', '营业收入', '归母净利润', '机构目标价'];
@@ -6366,7 +6636,8 @@ var RGATE = [
      位置在 addChart 之后、createReport 之前；标签函数里点出是「哪一张图表」。 */
   ['impTable','导入',true,null,
     function(){ var k = UI.selChart, r = Rpt.findChart(k) || {};
-                return '把上传的 Excel / CSV 整表覆盖到图表「' + String(r.name || k || '') + '」的数据表上'; }],
+                return '读入上传的 Excel / CSV，写进图表「' + String(r.name || k || '') + '」的数据表' +
+                       '（读完先勾要哪几列，再确认导入）'; }],
   /* 表格增删行（图表数据表 / 模块正文里的表格）：
      都是**只改编辑缓冲、不写库**的动作（写库仍走「保存」），所以 danger=false；
      但删行会丢掉已填的内容，所以按「删除」计 —— 且 danger=false 才带得出
