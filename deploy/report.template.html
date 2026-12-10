@@ -190,6 +190,38 @@ html.edit .rpt-chartwrap>.rpt-cops{display:flex}
 .rpt-iotools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 9px}
 .rpt-iotools .tip{flex:1;min-width:170px;font-size:11.5px;line-height:1.7;color:#9c9ca1}
 .rpt-iotools .tip code{background:#f8f8f8;color:#b8322a;padding:1px 4px;border-radius:0;font-size:11px}
+/* 坐标轴对应表（2026-12-10 用户令：多种数据要能自定义 X 轴 / 左轴 / 右轴）
+   放在数据表**上面** —— 4412 行的表在下面，选项埋在表尾等于没有。 */
+.rpt-axmap{border-collapse:separate;border-spacing:0;width:auto;max-width:640px;font-size:12.5px;
+  border:1px solid #eeeeee;background:#fff}
+.rpt-axmap th{background:#f8f8f8;color:#96281e;font-weight:700;font-size:11.5px;text-align:left;
+  padding:6px 9px;border-bottom:1px solid #ececec}
+.rpt-axmap td{padding:3px 9px;border-bottom:1px solid #f6f6f6;vertical-align:middle}
+.rpt-axmap td.n{color:#3a2024;font-weight:600;white-space:nowrap;max-width:340px;overflow:hidden;
+  text-overflow:ellipsis}
+.rpt-axmap td.n i{font-style:normal;color:#b4b4b8;font-size:11px;margin-left:6px;font-weight:400}
+.rpt-axmap select{font:inherit;font-size:12px;padding:4px 6px;border:1px solid #e2e2e2;background:#fff;
+  color:#4a484c;border-radius:0;cursor:pointer}
+.rpt-axmap select.x{border-color:rgba(192,57,43,.5);color:#96281e;font-weight:700;background:rgba(192,57,43,.04)}
+.rpt-axmap select.r{border-color:rgba(124,182,222,.65);color:#3a6f96;font-weight:700;background:rgba(124,182,222,.08)}
+.rpt-axmap .axw{font-size:11.5px;color:#9c9ca1;margin-left:9px}
+/* 摘要句在表**外面**（表是 width:auto，句子要独立成行），所以别写成 .rpt-axmap .axsum */
+.axsum{font-size:11.5px;color:#8a8a8f;margin-top:7px;line-height:1.75;word-break:break-word}
+.axsum b{color:#96281e}
+.axsum b.r{color:#3a6f96}
+/* 手机：表右缘会顶出抽屉 —— 改成固定列宽 + 列名换行，别让「用途」那列被裁掉。
+   ★ 只写 width:100% 不够：td 里是 nowrap，auto 布局会把表撑到内容宽度，
+     结果整张表连同下面的摘要句一起溢出到屏幕外（420 宽实测过）。 */
+@media(max-width:640px){
+  .rpt-axmap{width:100%;max-width:none;table-layout:fixed}
+  .rpt-axmap th:last-child{width:112px}
+  .rpt-axmap td.n{max-width:none;white-space:normal;word-break:break-all;line-height:1.5}
+  .rpt-axmap th,.rpt-axmap td{padding:5px 6px}
+  .rpt-axmap select{width:100%;font-size:11.5px;padding:4px 2px}
+}
+/* 数据表表头里的「右轴」小徽标：一眼看出哪个系列挂在右轴 */
+table.rpt-grid th .axbadge{display:inline-block;font-size:10px;line-height:1;padding:2px 5px;margin-left:5px;
+  font-weight:700;background:rgba(124,182,222,.16);color:#3a6f96;border:1px solid rgba(124,182,222,.55)}
 .rpt-gridwrap{border:1px solid #e7e7e7;border-radius:0;overflow:auto;max-height:52vh;background:#fff}
 table.rpt-grid{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
 table.rpt-grid th{position:sticky;top:0;z-index:2;background:#f8f8f8;color:#96281e;font-weight:700;
@@ -4026,6 +4058,9 @@ var Rpt = {
     }
     if(UI.tab === 'charts'){
       if(UI.selChart) return h + '<button class="rbtn" onclick="Rpt.tab(\'charts\')">← 返回列表</button>' +
+        '<button class="rbtn" onclick="Rpt.addChartAfter()" ' +
+        'title="在当前这张的下面再插一张：先存当前这张，再建新图，并把这位置写进模块正文（不用去手动放占位）">' +
+        '＋ 在下面插一张</button>' +
         '<button class="rbtn gh" onclick="Rpt.delChart(\'' + escq(UI.selChart) + '\')">🗑 删除图表</button>' +
         '<button class="rbtn pri" onclick="Rpt.svChart()">💾 保存图表</button>';
       return h + '<button class="rbtn gh" onclick="Rpt.closeDrawer()">关闭</button>' +
@@ -4200,10 +4235,14 @@ var Rpt = {
     try{
       opt = JSON.parse(($('c-json') || {}).value || '{}');
     }catch(e){ toast('图表 option 不是合法 JSON：' + String(e.message).slice(0, 80), 'bad'); return; }
-    /* 优先用界面上那张数据表覆盖 series / 类别 */
+    /* 优先用界面上那张数据表覆盖 series / 类别（+ 坐标轴对应）
+       ★ readGrid() 只给 rows；列名要用 readGridCols() 补齐 —— 换横坐标列靠它定位。 */
     var model = readGrid();
+    model.cols = readGridCols();
     if(model.rows.length){
-      try{ opt = applyGrid(opt, model); }
+      var pz = planFromMap(model, readAxisMap());     /* 没有那组下拉时原样返回 */
+      if(pz.model !== model) model = pz.model;
+      try{ opt = applyGrid(opt, model, pz.plan); }
       catch(e){ toast('数据表写回失败：' + String(e.message).slice(0, 80), 'bad'); return; }
       if($('c-json')) $('c-json').value = JSON.stringify(opt, null, 1);
     }
@@ -4246,6 +4285,127 @@ var Rpt = {
       UI.selChart = key;
       self.renderDrawer();
     }).catch(function(e){ toast('新增失败：' + String(e.message || e).slice(0, 100), 'bad'); });
+  },
+  /* 在当前这张图表的**下面**再插一张（2026-12-10 用户令：
+     「这里要继续做可以添加图表，插入继续在当前图表和表格的下面添加一个」）
+
+     做四件事，顺序不能反：
+     ① 先把当前这张的数据表 / 坐标轴改动存回去 —— 新建后抽屉会切到新图，旧改动不留就丢了；
+     ② 新图 seq = 当前 + 1，并把后面那些图的 seq 一起往后挪一格，列表里它就正好在下一行；
+     ③ 用当前这张图的**版式**（柱/线、颜色、轴）当底稿，数据清空 —— 不用再从零调样式；
+     ④ 在引用当前这张图的模块正文里，紧贴它的占位后面插一个新的 <div data-chart>，并保存该模块。
+        用户要的就是「图表和表格下面接着一张」，不该再让人跑去正文里手动加占位。
+     找不到占位（这张图还没被任何模块引用）就只建图，不硬塞 —— 由提示告诉他去正文里放。 */
+  addChartAfter: function(){
+    var key = UI.selChart; if(!key) return;
+    var cur = this.findChart(key); if(!cur) return;
+    if(!REST){ toast('未配置云环境，无法新增', 'bad'); return; }
+    var opt;
+    try{ opt = JSON.parse(($('c-json') || {}).value || '{}'); }
+    catch(e){ toast('高级 JSON 有语法错误，先修好再插新图', 'bad'); return; }
+    var model = readGrid();
+    model.cols = readGridCols();
+    if(model.rows.length){
+      var pz = planFromMap(model, readAxisMap());
+      if(pz.model !== model) model = pz.model;
+      try{ opt = applyGrid(opt, model, pz.plan); }
+      catch(e){ toast('当前图表写回失败：' + String(e.message || e).slice(0, 80), 'bad'); return; }
+    }
+    var curlName = String(($('c-name') || {}).value || cur.name || key).trim();
+    var n = 1;
+    while(St.charts['newchart' + n]) n++;
+    var nk = 'newchart' + n;
+    var curSeq = parseInt(cur.seq, 10) || (St.chartKeys.indexOf(key) + 1);
+    var newSeq = curSeq + 1;
+    /* 新图底稿：抄当前这张的版式，数据清空。dataset / 带私有壳的 option 一律退回空白骨架。 */
+    var base;
+    try{ base = (!opt || opt.dataset) ? emptyChartOpt() : JSON.parse(JSON.stringify(opt)); }
+    catch(e){ base = emptyChartOpt(); }
+    (base.series || []).forEach(function(x){ x.data = []; });
+    if(base.xAxis){
+      (Array.isArray(base.xAxis) ? base.xAxis : [base.xAxis]).forEach(function(a){ if(a && typeof a === 'object') delete a.data; });
+    }
+    delete base.dataZoom;                       /* 没有数据的时候缩略图只剩一条空轴 */
+    var rec = {id:St.code + '_' + nk, report_id:St.code, code:St.code, seq:newSeq,
+               name:'新图表 ' + n, opt:base};
+    var self = this;
+    var mine = {method:'POST',
+                headers:{'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates,return=minimal'}};
+    /* ② 后面那些图的 seq +1 —— 只改 seq 这一列，别碰 opt（并发改图的另一路不能被覆盖） */
+    var shift = St.chartKeys.filter(function(k){
+      var r = St.charts[k] || {};
+      return k !== nk && (parseInt(r.seq, 10) || 0) >= newSeq;
+    });
+    this.ensureReport().then(function(){
+      var ups = shift.map(function(k){
+        var r = St.charts[k], ns = (parseInt(r.seq, 10) || 0) + 1;
+        r.seq = ns;
+        return api('wb_report_charts?id=eq.' + enc(r.id), {
+          method:'PATCH', headers:{'Content-Type':'application/json', 'Prefer':'return=minimal'},
+          body:{seq:ns, up:nowTs()}
+        }).catch(function(){ return null; });     /* 挪位失败不影响建图本身 */
+      });
+      return Promise.all(ups);
+    }).then(function(){
+      /* ① 当前这张先落库（名称 + 数据表 + 轴） */
+      cur.name = curlName; cur.opt = opt;
+      return api('wb_report_charts?on_conflict=id', {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Prefer':'resolution=merge-duplicates,return:minimal'},
+        body:[{id:cur.id || (St.code + '_' + key), report_id:St.code, code:St.code,
+               seq:curSeq, name:cur.name, opt:opt, up:nowTs()}]
+      });
+    }).then(function(){
+      return api('wb_report_charts?on_conflict=id', {
+        method:'POST', headers:mine.headers,
+        body:[{id:rec.id, report_id:St.code, code:St.code, seq:rec.seq, name:rec.name, opt:rec.opt, up:nowTs()}]
+      });
+    }).then(function(){
+      St.charts[nk] = rec;
+      var at = St.chartKeys.indexOf(key);
+      if(at < 0) St.chartKeys.push(nk);
+      else St.chartKeys.splice(at + 1, 0, nk);
+      delete cur.__restore;
+      return self.slotAfter(key, nk);
+    }).then(function(hit){
+      UI.selChart = nk;
+      render(); self.renderDrawer();
+      toast('已在「' + curlName + '」下面插了一张新图表' +
+            (hit ? '，位置也排进了模块正文（模块 ' + hit + '）' : '') +
+            ' —— 现在填数据或导入 Excel / CSV，再点「💾 保存图表」' +
+            (hit ? '' : '；还没在正文里放占位，去模块正文里补一个') , 'ok');
+    }).catch(function(e){ toast('新增失败：' + String(e.message || e).slice(0, 110), 'bad'); });
+  },
+  /* 在模块正文里「当前这张图」的占位后面插一个新占位并保存该模块。
+     返回命中的模块编号（字符串），没命中返回 ''。
+     ★ 只在一处落：同一张图被两个模块复用时，按第一个模块插（第二个模块保持原样）。 */
+  slotAfter: function(curKey, newKey){
+    var hitMod = null, newHtml = null;
+    for(var i = 0; i < St.mods.length; i++){
+      var m = St.mods[i], html = String(m.html || '');
+      var at = html.indexOf('data-chart="' + curKey + '"');
+      if(at < 0) continue;
+      var st = html.lastIndexOf('<div', at);
+      var en = html.indexOf('</div>', at);
+      if(st < 0 || en < 0) continue;
+      en += 6;
+      var tag = html.slice(st, en);
+      if(tag.indexOf('data-chart="' + curKey + '"') < 0) continue;   /* 不是同一个 div，别乱插 */
+      var fresh = tag.replace('data-chart="' + curKey + '"', 'data-chart="' + newKey + '"');
+      var ls = html.lastIndexOf('\n', st);
+      var indent = (ls >= 0) ? html.slice(ls + 1, st) : '';
+      if(!/^[ \t]*$/.test(indent)) indent = '';
+      newHtml = html.slice(0, en) + (indent ? '\n' + indent : '') + fresh + html.slice(en);
+      hitMod = m;
+      break;
+    }
+    if(!hitMod || newHtml === null) return Promise.resolve('');
+    hitMod.html = newHtml;
+    return api('wb_report_mods?id=eq.' + enc(hitMod.id), {
+      method:'PATCH', headers:{'Content-Type':'application/json', 'Prefer':'return:minimal'},
+      body:{html:newHtml, up:nowTs()}
+    }).then(function(){ return String(hitMod.no || ''); })
+      .catch(function(){ return ''; });
   },
   delChart: function(key){
     var rec = this.findChart(key) || {};
@@ -4348,6 +4508,7 @@ var Rpt = {
     if(g) g.innerHTML = gridHTML(shown);
     var gi = $('c-gridinfo');
     if(gi) gi.textContent = shown.rows.length + ' 行 × ' + Math.max(0, shown.cols.length - 1) + ' 个系列';
+    Rpt.paintAx(shown, opt);        /* 导入会改列数 / 列名 —— 坐标轴对应表要跟着重画 */
     if($('c-json')) $('c-json').value = JSON.stringify(opt, null, 1);
     toast('已从 ' + String(fname || '文件').slice(0, 28) + ' 读入 ' + shown.rows.length + ' 行 × ' +
           Math.max(0, shown.cols.length - 1) + ' 个系列' + (note.length ? '（' + note.join('、') + '）' : '') +
@@ -4457,9 +4618,56 @@ var Rpt = {
   gridPaint: function(m){
     var g = $('c-grid'); if(!g) return false;
     var cols = readGridCols();          /* ★ 必须在换掉 innerHTML 之前读 */
-    g.innerHTML = gridHTML({cols:cols, rows:(m && m.rows) || []});
+    var axmap = readAxisMap();          /* 右轴徽标要跟着重画，否则增删行一次就没了 */
+    var yax = cols.slice(1).map(function(_, k){
+      return (axmap && axmap.plan[k + 1] === 'r') ? 'r' : 'l';
+    });
+    g.innerHTML = gridHTML({cols:cols, rows:(m && m.rows) || [], yax:yax});
     var gi = $('c-gridinfo');
     if(gi) gi.textContent = ((m && m.rows) || []).length + ' 行 × ' + Math.max(0, cols.length - 1) + ' 个系列';
+    return true;
+  },
+  /* 坐标轴对应：下拉一改，别人身上的「横坐标 X」自动让位（全表只留一个 X） */
+  axPick: function(sel){
+    if(!sel) return;
+    var all = document.querySelectorAll('.rpt-axmap select[data-axc]'), i;
+    if(sel.value === 'x'){
+      for(i = 0; i < all.length; i++){
+        if(all[i] === sel) continue;
+        if(all[i].value === 'x'){ all[i].value = 'l'; all[i].className = ''; }
+      }
+    } else {
+      var hasX = false;
+      for(i = 0; i < all.length; i++) if(all[i].value === 'x') hasX = true;
+      if(!hasX && all.length){ all[0].value = 'x'; all[0].className = 'x'; }   /* 第 1 列顶上 */
+    }
+    sel.className = (sel.value === 'x') ? 'x' : (sel.value === 'r' ? 'r' : '');
+    for(i = 0; i < all.length; i++){
+      var ci = parseInt(all[i].getAttribute('data-axc'), 10);
+      if(!isNaN(ci)) this.axBadge(ci, all[i].value === 'r');
+    }
+    var s = $('c-axsum'); if(s) s.innerHTML = axSummaryHTML();
+    return true;
+  },
+  /* 表头里的「右轴」徽标：只动这一个 th，不重画整张表（四千行的输入框重画一次会丢焦点、也慢） */
+  axBadge: function(ci, on){
+    var ths = document.querySelectorAll('.rpt-grid thead th[data-col]');
+    if(ci < 1 || ci >= ths.length) return;
+    var th = ths[ci], b = th.querySelector('.axbadge');
+    if(on && !b){
+      b = document.createElement('span');
+      b.className = 'axbadge';
+      b.title = '这个系列画在右边那条纵轴上';
+      b.textContent = '右轴';
+      th.appendChild(b);
+    } else if(!on && b && b.parentNode){
+      b.parentNode.removeChild(b);
+    }
+  },
+  /* 导入 / 列结构变了 ⇒ 重画坐标轴对应表 */
+  paintAx: function(model, opt){
+    var box = $('c-ax'); if(!box) return false;
+    box.innerHTML = axBoxHTML(model, opt);
     return true;
   },
 
@@ -4851,8 +5059,14 @@ function chartForm(key){
   }
   h += '<div class="rhint">上面这张表就是图表里的数字：<b>类别</b>列是横坐标，后面每列是一个系列。' +
         '改完保存即生效。留空表示该点没有数据。' +
-        (model.kind === 'pie' ? '（这张是饼图：两列分别是扇区名称和数值）' : '') + '</div>';
+        (model.kind === 'pie' ? '（这张是饼图：两列分别是扇区名称和数值）'
+          : '两列以上数据时，下面的「坐标轴对应」可以把<b>任意一列改成横坐标</b>，' +
+            '也可以把某个系列挂到<b>右边那条纵轴</b>上。') + '</div>';
   h += fld('c-name', '图表名称（只在管理面板里用）', c.name || key);
+  /* 坐标轴对应（2026-12-10 用户令）—— 放在数据表**上面**：表有四千多行，选项埋下面找不到。
+     只有「类别 + 系列」型、且≥2 个系列、且是单图单轴结构时才出现；
+     饼图没轴；上下分栏图（多 grid / 多 xAxis 的 yAxis[0..1] 是上下两块面板）改了就散架，不接管。 */
+  h += '<div id="c-ax">' + axBoxHTML(model) + '</div>';
   h += '<div class="rfld"><label>数据表 <em id="c-gridinfo">' + model.rows.length + ' 行 × ' +
        Math.max(0, model.cols.length - 1) + ' 个系列</em></label>';
   /* 导入工具条：原来只能一个一个格子敲，现在可以把 Excel / CSV 直接灌进来。
@@ -4867,13 +5081,88 @@ function chartForm(key){
        '<span class="tip">「＋ 增加行」加在末尾；「－ 删除行」删掉<b>光标所在</b>那一行' +
        '（没点进格子就删最后一行），也可以直接点行号旁的 <code>✕</code>。' +
        '导入时第一行当表头：<b>第 1 列＝类别</b>，后面每列＝一个系列，<code>#</code>/<code>序号</code> 列自动忽略，' +
-       '<b>会整表覆盖</b>。各种改动都要点「💾 保存图表」才写入数据库。</span>' +
+       '<b>会整表覆盖</b>；导完可在上面的「坐标轴对应」里把任意一列改成横坐标。' +
+       '各种改动都要点「💾 保存图表」才写入数据库。</span>' +
        '<input type="file" id="c-file" accept=".xlsx,.xls,.csv,.txt,.tsv" style="display:none" ' +
        'onchange="Rpt.impFile(this)">' +
        '</div>';
   h += '<div id="c-grid">' + gridHTML(model) + '</div></div>';
   h += '<div class="rfld"><label>高级：ECharts option（JSON） <em>改样式 / 颜色 / 坐标轴时用</em></label>' +
        '<textarea class="rtxt js" id="c-json" rows="12">' + esc(JSON.stringify(opt, null, 1)) + '</textarea></div>';
+  return h;
+}
+/* ----------------------------------------------------------------
+   坐标轴对应（2026-12-10 用户令）
+   「如果添加数据为一种以上要可以自定义选择 x 轴和 y 轴（左边轴和右边轴）」
+
+   ★ 设计取舍：
+     ① 每一列都给一个下拉：「横坐标 X / 左轴 / 右轴」。横坐标全表只有一个，
+        选了新的，旧的那列自动退回左轴 —— 用户永远不用自己去关掉另一个。
+     ② 选中的 X 列在**保存时**会被搬到数据表第 1 列（与「第 1 列＝类别」的既有约定对齐），
+        所以不需要在 option 里塞自定义字段（ECharts 不认识，还会污染高级 JSON）。
+     ③ 左右轴用的是 ECharts 原生的 series.yAxisIndex + yAxis 数组，导出 / 导入 JSON 都认。
+   ★ 不接管的形态：饼图；多 grid / 多 xAxis 的上下分栏图 ——
+     那种图的 yAxis[0]/[1] 是上下两块**面板**，不是左/右两条轴。
+   ---------------------------------------------------------------- */
+function chartAxable(model, opt){
+  if(!model || model.kind !== 'series') return false;
+  if(Math.max(0, model.cols.length - 1) < 2) return false;      /* 只有一个系列不用分左右 */
+  if(!opt) return false;
+  if(Array.isArray(opt.grid) && opt.grid.length > 1) return false;
+  if(Array.isArray(opt.xAxis) && opt.xAxis.length > 1) return false;
+  return true;
+}
+function axSelHTML(ci, cur){
+  var heads = [['x', '横坐标 X'], ['l', '左轴'], ['r', '右轴']];
+  var cls = (cur === 'x') ? 'x' : (cur === 'r' ? 'r' : '');
+  return '<select data-axc="' + ci + '" class="' + cls + '" onchange="Rpt.axPick(this)">' +
+    heads.map(function(t){
+      return '<option value="' + t[0] + '"' + (cur === t[0] ? ' selected' : '') + '>' + t[1] + '</option>';
+    }).join('') + '</select>';
+}
+function axBoxHTML(model, opt){
+  if(!chartAxable(model, opt === undefined ? currentChartOpt() : opt)) return '';
+  var cols = model.cols, yax = model.yax || [];
+  var h = '<div class="rfld"><label>坐标轴对应 <em>哪种数据当横坐标、哪几列挂左边的轴 / 右边的轴</em></label>' +
+          '<table class="rpt-axmap"><thead><tr><th>数据表列</th><th style="width:120px">用途</th></tr></thead><tbody>';
+  cols.forEach(function(name, ci){
+    var cur = (ci === 0) ? 'x' : (yax[ci - 1] === 'r' ? 'r' : 'l');
+    h += '<tr><td class="n" title="' + attr(name) + '">' + esc(name) +
+         '<i>' + (ci === 0 ? '第 1 列' : '第 ' + (ci + 1) + ' 列') + '</i></td><td>' +
+         axSelHTML(ci, cur) + '</td></tr>';
+  });
+  h += '</tbody></table><div class="axsum" id="c-axsum">' + axSummaryHTML(model) + '</div></div>';
+  return h;
+}
+/* 当前抽屉里这张图的 option（高级 JSON 里那份，解析失败就当没有） */
+function currentChartOpt(){
+  var rec = Rpt.findChart(UI.selChart);
+  return rec && rec.opt ? rec.opt : null;
+}
+/* 摘要句：横坐标 X = 某列；左轴：A、B；右轴：C
+   ★ 两个来源：给了 model 就按 model 算（axBoxHTML 拼字符串时表还没进 DOM）；
+     没给就按界面上那组下拉算（用户刚改过、还没保存的那一版）。 */
+function axSummaryHTML(model){
+  var sels = document.querySelectorAll('.rpt-axmap select[data-axc]');
+  var x = '', left = [], right = [];
+  if(!sels.length && model){
+    /* 拼字符串阶段（表还没进 DOM）：直接按 model 算 */
+    x = model.cols[0] || '';
+    var yax = model.yax || [];
+    for(var k = 1; k < model.cols.length; k++) (yax[k - 1] === 'r' ? right : left).push(model.cols[k]);
+  } else if(sels.length){
+    var ths = document.querySelectorAll('.rpt-axmap td.n');
+    for(var i = 0; i < sels.length; i++){
+      var ci = parseInt(sels[i].getAttribute('data-axc'), 10);
+      var nm = ths[i] ? String(ths[i].textContent || '').replace(/第\s*\d+\s*列$/, '').trim() : ('第 ' + (ci + 1) + ' 列');
+      if(sels[i].value === 'x') x = nm;
+      else if(sels[i].value === 'r') right.push(nm);
+      else left.push(nm);
+    }
+  } else return '';
+  var h = '横坐标 <b>' + esc(x || '—') + '</b>　·　左轴 <b>' + esc(left.join('、') || '—') + '</b>';
+  if(right.length) h += '　·　右轴 <b class="r">' + esc(right.join('、')) + '</b>';
+  h += '<br>改完点「💾 保存图表」才写入数据库；选作横坐标的那一列会自动排到第 1 列。';
   return h;
 }
 function ioForm(){
@@ -4905,6 +5194,22 @@ function gridDateKey(s){
   var y = /^(\d{4})\s*年?$/.exec(str);
   if(y) return y[1];
   return null;
+}
+/* 第 1 列（横坐标）看起来像日期吗？
+   ★ 只认带分隔符的「2026-01-01 / 2026/1/1 / 2026年1月 / 2026-01」——
+     不能图省事用 Date.parse：氯化钾价格 1920 这种四位数会被它当成 1920 年，
+     结果「把价格列拖成横坐标」也照样通过校验，图还是空白的。
+   空行不计；能认出来的行不到七成 ⇒ 判「不是日期」。 */
+function colLooksDate(model){
+  var rows = (model && model.rows) || [], ok = 0, n = 0, i;
+  for(i = 0; i < rows.length; i++){
+    var v = String((rows[i] || [])[0] == null ? '' : rows[i][0]).trim();
+    if(!v) continue;
+    n++;
+    if(/^\d{4}\s*[-/.年]\s*\d{1,2}/.test(v)) ok++;
+  }
+  if(!n) return true;                  /* 空表：不动轴类型 */
+  return ok * 10 >= n * 7;
 }
 function gridCmp(a, b){
   var x = String(a == null ? '' : a).trim(), y = String(b == null ? '' : b).trim();
@@ -4941,6 +5246,9 @@ function gridHTML(m){
       /* 第一列（类别 / 日期）排序：整行跟着走，价格自然联动 */
       h += '<button type="button" class="gsort" title="按这一列排序：正序 / 倒序切换（整行一起动，只改编辑框）" ' +
            'onmousedown="return false" onclick="Rpt.gridSort()">⇅</button>';
+    } else if(m.yax && m.yax[ci - 1] === 'r'){
+      /* 挂在右轴上的系列：表头点名，免得改完轴对不上却看不出来 */
+      h += '<span class="axbadge" title="这个系列画在右边那条纵轴上">右轴</span>';
     }
     h += '</th>';
   });
@@ -4983,6 +5291,10 @@ function readGrid(){
   return {rows: out};
 }
 /* option ←→ 数据表 */
+/* 每个系列挂在哪条纵轴上：'l' 左轴 / 'r' 右轴（ECharts 原生 series.yAxisIndex） */
+function chartYAxes(s){
+  return (s || []).map(function(x){ return ((x && x.yAxisIndex) || 0) === 1 ? 'r' : 'l'; });
+}
 function chartModel(opt){
   var s = opt.series || [];
   if(s.length && s[0].type === 'pie' && Array.isArray(s[0].data) && s[0].data.length &&
@@ -5016,7 +5328,7 @@ function chartModel(opt){
       rows2.push(row2);
     }
     var cols2 = ['日期'].concat(s.map(function(x, i){ return x.name || ('系列' + (i + 1)); }));
-    return {kind:'series', time:true, cols:cols2, rows:rows2};
+    return {kind:'series', time:true, cols:cols2, rows:rows2, yax:chartYAxes(s)};
   }
   var cats = (xa && Array.isArray(xa.data)) ? xa.data.slice() : null;
   var cols = ['类别'].concat(s.map(function(x, i){ return x.name || ('系列' + (i + 1)); }));
@@ -5031,7 +5343,7 @@ function chartModel(opt){
     });
     rows.push(row);
   }
-  return {kind:'series', cols:cols, rows:rows};
+  return {kind:'series', cols:cols, rows:rows, yax:chartYAxes(s)};
 }
 /* 时间轴单元格 → 可编辑的日期文本：字符串原样，时间戳转 YYYY-MM-DD */
 function chartDateText(v){
@@ -5044,7 +5356,10 @@ function chartDateText(v){
   }
   return String(v);
 }
-function applyGrid(opt, model){
+/* applyGrid(opt, model, axplan)
+   axplan：可选，与 model 的第 2..n 列一一对应的 'l' / 'r'（左轴 / 右轴）。
+     传了才动坐标轴；不传 = 只写数据，轴原样（老调用点全都不用改）。 */
+function applyGrid(opt, model, axplan){
   var s = opt.series || [];
   if(!s.length) return opt;
   if(model.kind === undefined){
@@ -5060,7 +5375,15 @@ function applyGrid(opt, model){
   /* ★ 时间轴：写回 [日期, 数值] 对，并清掉旧的 min / max。
      用户 2026-12-10 的坑就在这儿：xAxis 写死 min=2007、max=2027，他把数据换成
      11 条 2026-11~12 的日频记录后，这些点全被压在轴最右端 0.4% 的宽度里 ——
-     图上看着就是「日期全叠成一条」。清掉固定范围让它按实际数据自适应就分开了。 */
+     图上看着就是「日期全叠成一条」。清掉固定范围让它按实际数据自适应就分开了。
+     ★★ 但横坐标这一列得真是日期：用户可以把任意一列改成 X（2026-12-10），
+     要是把「价格」列拖成 X，时间轴上没有一个点能落位，整张图会空白。
+     先验一下（多数行解析不出日期就降级成类别轴，一格一个值），交给下面的类别分支。 */
+  if(xa && xa.type === 'time' && !colLooksDate(model)){
+    xa.type = 'category';
+    delete xa.min; delete xa.max; delete xa.interval; delete xa.splitNumber;
+    if(xa.axisLabel && xa.axisLabel.formatter) delete xa.axisLabel.formatter;
+  }
   if(xa && xa.type === 'time'){
     /* 只保留真日期行，series 与 xAxis 用同一份，避免空行造成错位 */
     var rowsT = model.rows.filter(function(r){ return String(r[0] == null ? '' : r[0]).trim() !== ''; });
@@ -5112,7 +5435,7 @@ function applyGrid(opt, model){
         z.start = 0; z.end = 100;
       });
     }
-    return opt;
+    return applyAxisPlan(opt, axplan);
   }
   var cats = model.rows.map(function(r){ return String(r[0] == null ? '' : r[0]); });
   if(xa && Array.isArray(xa.data)){
@@ -5130,7 +5453,73 @@ function applyGrid(opt, model){
       return num;
     });
   });
+  return applyAxisPlan(opt, axplan);
+}
+/* ----------------------------------------------------------------
+   左轴 / 右轴分配（2026-12-10 用户令）
+   「如果添加数据为一种以上要可以自定义选择 x 轴和 y 轴（左边轴和右边轴）」
+
+   ★ 用的是 ECharts 原生写法：series[i].yAxisIndex = 0/1 + yAxis 数组，
+     导出的 option、库里的 JSON、别处渲染都是同一套语义，不需要私有字段。
+   ★ 右轴只在真的有系列挂上去时才建；撤干净了就把 yAxis 缩回单轴 ——
+     否则「高级 JSON」里留着一条空右轴，以后看的人不明所以。
+   ★ 上下分栏图（多 grid / 多 xAxis）不接管：那种 yAxis[0]/[1] 是上下两块面板。
+   ---------------------------------------------------------------- */
+function applyAxisPlan(opt, plan){
+  if(!plan || !plan.length) return opt;
+  if(Array.isArray(opt.grid) && opt.grid.length > 1) return opt;
+  if(Array.isArray(opt.xAxis) && opt.xAxis.length > 1) return opt;
+  var s = opt.series || [], needR = false, i;
+  for(i = 0; i < plan.length; i++) if(plan[i] === 'r'){ needR = true; break; }
+  var ya = opt.yAxis;
+  if(needR){
+    if(!Array.isArray(ya)) ya = opt.yAxis = ya ? [ya] : [{type:'value'}];
+    while(ya.length < 2) ya.push({type:'value'});
+    var r2 = ya[1] = ya[1] || {type:'value'};
+    r2.type = r2.type || 'value';
+    r2.position = 'right';
+    r2.show = true;
+    if(!r2.splitLine) r2.splitLine = {show:false};      /* 右轴不画网格，免得起格子布 */
+    var g = opt.grid || (opt.grid = {});
+    if(!(g.right >= 46)) g.right = 46;                  /* 给右轴刻度留位置，否则被裁掉 */
+    if(!(g.left >= 0)) g.left = 50;
+  } else if(Array.isArray(ya) && ya.length > 1){
+    opt.yAxis = ya = [ya[0]];                           /* 全挂回左轴 ⇒ 右轴撤掉 */
+  }
+  s.forEach(function(x, j){
+    if(needR && plan[j] === 'r') x.yAxisIndex = 1;
+    else delete x.yAxisIndex;
+  });
   return opt;
+}
+/* 界面上的「坐标轴对应」下拉 → {x: 横坐标列号, plan: {列号: 'l'|'r'}} */
+function readAxisMap(){
+  var sels = document.querySelectorAll('.rpt-axmap select[data-axc]');
+  if(!sels.length) return null;
+  var map = {x:0, plan:{}}, got = false;
+  for(var i = 0; i < sels.length; i++){
+    var ci = parseInt(sels[i].getAttribute('data-axc'), 10);
+    if(isNaN(ci)) continue;
+    got = true;
+    var v = sels[i].value;
+    map.plan[ci] = (v === 'r') ? 'r' : 'l';
+    if(v === 'x') map.x = ci;
+  }
+  return got ? map : null;
+}
+/* 把「选中的 X 列」搬到第 1 列，其余列保持原有先后 —— 保存后表头就是新顺序，
+   不需要在 option 里记私有字段；同一张图下次打开自然读到。 */
+function planFromMap(model, map){
+  if(!map || !model || !model.cols || !model.cols.length) return {model:model, plan:null};
+  var idx = [], i;
+  if(map.x >= 0 && map.x < model.cols.length) idx.push(map.x);
+  for(i = 0; i < model.cols.length; i++) if(i !== map.x) idx.push(i);
+  if(!idx.length) idx = model.cols.map(function(_, k){ return k; });
+  var cols = idx.map(function(k){ return model.cols[k]; });
+  var rows = (model.rows || []).map(function(r){ return idx.map(function(k){ return r[k] === undefined ? '' : r[k]; }); });
+  var plan = idx.slice(1).map(function(k){ return map.plan[k] === 'r' ? 'r' : 'l'; });
+  return {model:{kind:model.kind, time:model.time, cols:cols, rows:rows, yax:plan},
+          plan:plan};
 }
 /* ---------------------------------------------------------------- 新建 / 导入 */
 /* ============================================================================
@@ -5966,6 +6355,13 @@ var RGATE = [
                 return '图表「' + String(r.name || k || '') + '」的数据与样式'; }],
   ['addChart','新增',false,null,
     function(){ return '新增一张示例图表（随后会写入数据库）'; }, 'svChart'],
+  /* 2026-12-10 用户令：「插入继续在当前图表和表格的下面添加一个」——
+     这一步同时写三处（当前图表 / 新图表 / 模块正文里的占位），所以单独挂门禁；
+     票据指向 svChart：同一张抽屉里接着「保存图表」不用再输一次。 */
+  ['addChartAfter','新增',false,null,
+    function(){ var k = UI.selChart, r = Rpt.findChart(k) || {};
+                return '在图表「' + String(r.name || k || '') + '」下面再插一张（会同时改写模块正文里的图表位置）'; },
+    'svChart'],
   /* 覆盖式写入（整表覆盖编辑框里的数据表）：与 JSON 导入同级 —— 不可逆，永远要输密码。
      位置在 addChart 之后、createReport 之前；标签函数里点出是「哪一张图表」。 */
   ['impTable','导入',true,null,
