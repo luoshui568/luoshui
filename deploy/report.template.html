@@ -60,6 +60,22 @@ body{font-size:15.5px}
 .rsel{font:inherit;font-size:13px;padding:7px 9px;border-radius:0;
   border:1px solid var(--brand-line);background:#fff;color:var(--brand-deep);cursor:pointer;max-width:190px}
 
+/* ---------- 页头精简（2026-12-07 第 27 轮，用户截图圈定；12-10 从线上找回）----------
+   用户令「我圈起来的地方全部不要显示」。圈中 6 处：
+     ① 代码+名称徽标 `000792 盐湖股份`
+     ② 数据源徽标 `☁️ 云端数据库`
+     ③ 规模徽标 `31 个模块 · 22 张图表`
+     ④ `数据存于数据库 · 可编辑`
+     ⑤ 右上角研报切换下拉 `.rsel`
+     ⑥ hero 里的 `ⓘ 报告说明 3`
+   ★ 只做 CSS 隐藏，不动 renderBar()/renderHero() 的拼装逻辑：
+     徽标值仍随数据实时生成（St.mods / St.chartKeys），日后要恢复删这一条即可。
+   ★ 报告说明弹窗的正文**不会丢**：PDF 走的是 #printNotes 打印副本（见 renderNotes）。
+   ⚠️ `.rb-sp`（弹性占位）必须留着，否则右侧按钮组会贴到左边。 */
+#rbar .rb-tag,
+#rbar .rsel,
+#hero .notebtn{display:none !important;}
+
 /* ---------- 模块上的编辑按钮（仅编辑模式显示） ---------- */
 .rpt-ops{position:absolute;top:14px;right:16px;display:none;gap:6px;z-index:5}
 html.edit .rpt-ops{display:flex}
@@ -1603,7 +1619,7 @@ function scTone(v){
   return SC_COLORS.mid;
 }
 /* 把三色刷到环 / 环内数字 / 徽标 / 总分条。空分态（—/100）一律跳过、落回 CSS 默认；
-   `.sc-dirty`（临时调整）恒用红档，与 CSS 里 .gauge-wrap.sc-dirty 的语义一致。 */
+   颜色**只跟分数档走** —— 编辑态（.sc-dirty）也不转红，「已调整」另有 chip 提示。 */
 function scPaintAll(root){
   var scope = (root && root.querySelectorAll) ? root : document;
   var wraps = scope.querySelectorAll('.gauge-wrap');
@@ -1612,7 +1628,7 @@ function scPaintAll(root){
     if(!numEl) continue;
     var v = parseFloat(String(numEl.textContent).replace(/[^\d.]/g, ''));
     if(!isFinite(v)) continue;
-    var t = (String(gw.className).indexOf('sc-dirty') >= 0) ? SC_COLORS.high : scTone(v);
+    var t = scTone(v);
     var g = gw.querySelector('.gauge');
     if(g) g.style.background = 'conic-gradient(' + t.c + ' 0 ' + v + '%, ' + t.bg + ' ' + v + '% 100%)';
     numEl.style.backgroundImage = 'linear-gradient(180deg,' + t.c2 + ',' + t.c + ')';
@@ -2072,8 +2088,9 @@ function scPaint(mod, opt){
   }
   var total = Math.round(sum) / 10, rating = scGrade(total), ts = scF1(total);
 
-  /* 环形卡 / 总分条：与 score_lock.render() 的两种形态逐字对齐；配色走三色档 */
-  var toneL = graded ? (dirty ? SC_COLORS.high : scTone(total)) : null;
+  /* 环形卡 / 总分条：与 score_lock.render() 的两种形态逐字对齐；配色只跟分数档走
+     （★ 不再按 dirty 转红 —— 「已调整」由 lv-chip 与按钮提示，颜色只表达分数高低） */
+  var toneL = graded ? scTone(total) : null;
   if(mod.num) mod.num.innerHTML = graded ? (ts + '<small>/100</small>') : '—<small>/100</small>';
   if(mod.gauge) mod.gauge.style.background = graded
     ? ('conic-gradient(' + toneL.c + ' 0 ' + ts + '%, ' + toneL.bg + ' ' + ts + '% 100%)')

@@ -135,6 +135,7 @@
   }
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  #kpis{margin:0 0 20px;}   /* 第 24 轮：.grid4 没有下边距，八格会紧贴下一张卡（12-10 找回） */
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
   @media(max-width:860px){.grid2,.grid3,.grid4{grid-template-columns:1fr 1fr;}}
   @media(max-width:560px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
@@ -920,13 +921,18 @@
   .gauge-label{font-size:11px;color:#909095;margin-top:7px;letter-spacing:2px;}
   .gauge-badge{
     display:inline-block;margin-top:11px;
-    background:linear-gradient(135deg,#4084ca,#2f6da8);color:#fff;font-size:12.5px;font-weight:700;padding:4px 15px;border-radius:0;letter-spacing:1px;
+    background:linear-gradient(135deg,#4084ca,#2f6da8);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:0;letter-spacing:.4px;
     box-shadow:0 3px 8px rgba(74,140,186,.35);animation:badgePulse 2.6s ease-in-out infinite;
   }
   .g-sub{font-size:11px;color:#9c9ca1;margin-top:13px;letter-spacing:.5px;}
   .kv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
   .kv{background:linear-gradient(160deg,#fcfcfc,#ffffff);border:1px solid #eeeeee;border-radius:0;padding:12px 14px;
+    /* 左侧突出条（第 24 轮，12-10 找回）：红/蓝/紫三色轮转，与 #kpis>.stat::before 同族。
+       原来只写在 report.html 里、没回写本文件，一次 build 就丢了 —— 改这里才是源头。 */
+    border-left:3px solid var(--acc-r,#a82020);
     transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+  .kv:nth-child(3n+2){border-left-color:var(--acc-b,#4084ca);}
+  .kv:nth-child(3n){border-left-color:var(--acc-p,#5c3a6e);}
   .kv:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 8px 18px rgba(192,57,43,.028);border-color:#dcdcdc;}
   .kv .k{font-size:11.5px;color:#909095;letter-spacing:.5px;}
   .kv .v{font-size:20px;font-weight:800;color:#232326;margin-top:3px;}
@@ -1119,11 +1125,11 @@
   .sc-livebar .lv-btn.lv-save{border-color:#9e2a1f;background:#9e2a1f;color:#fff;font-weight:700;}
   .sc-livebar .lv-btn.lv-save:hover{background:#c0392b;border-color:#c0392b;color:#fff;}
 
-  /* —— 「已调整」与「引擎初评」一眼可分：徽标／总分由金转红 —— */
-  .gauge-wrap.sc-dirty .gauge-badge{background:#c0392b;
-    box-shadow:0 3px 8px rgba(158,42,31,.35);}
-  .gauge-wrap.sc-dirty .gauge-num{background:linear-gradient(180deg,#a83024,#e0705f);
-    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  /* —— 「已调整」不再靠颜色区分（2026-12-10 用户令）：徽标 / 环内数字 / 总分条
+     一律只跟分数档走（<60 绿 / 60~68 蓝 / >68 红），否则 66.7 分会被染成红的。
+     编辑态提示交给 .sc-livebar 的 lv-chip「已调整 → x」与「恢复初评」按钮。
+     ★ 原先这里有 .gauge-wrap.sc-dirty .gauge-badge{background:#c0392b} 与
+       .sc-dirty .gauge-num{linear-gradient(#a83024,#e0705f)} 两条，已删除，别加回来。 */
 
   @media(max-width:760px){
     .sc-livebar{padding:9px 12px;gap:6px;font-size:11px;}
