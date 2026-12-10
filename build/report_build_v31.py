@@ -32,8 +32,8 @@ from report_template_v31 import (MODULES, MOD_BY_NO, TEMPLATE_VERSION, new_toc,
 import chartmap                       # 储量地图工具（build/chartmap.py）
 import score_lock as SL                 # ★ 槽 29 冻结模块（唯一真源）
 
-RED = '#c8102e'
-MISS = '<span style="color:#a3122a">[MISSING]</span>'
+RED = '#b32d22'
+MISS = '<span style="color:#96281e">[MISSING]</span>'
 LIB_DIR = os.path.join(HERE, 'lib')   # echarts / world-cn.js（自建国标中国版图）
 
 # 全 28 张图的名称表（库内 wb_report_charts.name，页面按 key 取用）
@@ -56,6 +56,7 @@ CHART_NAMES = {
     'chartEstimate': '盈利预测（三档情景）',
     'chartValuation': '估值区间',
     'chartSens': '目标价敏感性热力图',
+    'chart_eps': 'EPS(TTM) 与股价',   # ★ 2026-10-20 起由 m29 顶部承载（替代 chartPrice2）
     # ★ 2026-09-21 宝钛母本新增（第 25 / 26 槽「行业篇」用）
     'chartResDist': '资源储量与产量分布',
     'chartResPrice': '资源价格走势',
@@ -128,9 +129,15 @@ def numcol(rows, i, n):
     for r in rows[:n]:
         v = r[i] if i < len(r) else None
         try:
-            out.append(float(str(v).replace('%', '').replace(',', '')
-                             .replace('x', '').replace('X', ''))
-                       if v not in (None, '', '—', '-') else None)
+            if v in (None, '', '—', '-'):
+                out.append(None)
+                continue
+            t = (str(v).replace('%', '').replace(',', '')
+                 .replace('x', '').replace('X', '').replace('*', '')
+                 .replace('\u2212', '-').replace('\uff0d', '-')
+                 .replace('约', '').replace('≈', '').strip())
+            m = re.match(r'^[-+]?\d+(?:\.\d+)?', t)
+            out.append(float(m.group(0)) if m else None)
         except (TypeError, ValueError):
             out.append(None)
     return out
@@ -240,11 +247,22 @@ def h4(t):
 
 
 def ul(items_, fs=13.5):
+    # ★ 2026-10-22：`industry.drivers` 有的是 list[str]，有的是 list[list]（3 列：
+    #   因素 / 说明 / 判断）。旧码直接 `<li>%s</li>`，列表形态就把 `['国内钢铁产能置换', …]`
+    #   印在项目符号后面（30 份实踩）。这里按类型拍平。
+    def _cell(x):
+        if isinstance(x, (list, tuple)):
+            return ' · '.join(str(i).strip() for i in x if str(i).strip())
+        return str(x)
     return ('<ul style="margin-left:18px;font-size:%spx;">%s</ul>'
-            % (fs, ''.join('<li>%s</li>' % x for x in items_)))
+            % (fs, ''.join('<li>%s</li>' % _cell(x) for x in items_)))
 
 
 def logic(title, body):
+    # ★ 2026-10-22：`raw.transmit` 等字段有 list 形态（000762 实踩），
+    #   直接插值会把 `['能源（供电 …）是唯一的价格传导通道。…']` 印出来。
+    if isinstance(body, (list, tuple)):
+        body = '<br>'.join(str(x).strip() for x in body if str(x).strip())
     return '<div class="logic"><div class="lt">%s</div><div class="lv">%s</div></div>' % (title, body)
 
 
@@ -321,10 +339,14 @@ def fin3(d):
             p = rev[i - 1] if i - 1 < len(rev) else None
             pn = np_[i - 1] if i - 1 < len(np_) else None
             rt, nt = pct(yoy(r, p)), pct(yoy(n, pn))
-        elif pv:
+        elif pv and pv.get('rev') is not None and pv.get('np') is not None:
+            # ★ 2026-10-21：`fin.prev` 有的研报装的是「上年股价/PE/PB」而不是「上年营收/净利」，
+            #   只判真假会把首年同比算成 [MISSING]。这里必须同时确认 rev 与 np 都在。
             rt, nt = pct(yoy(r, pv.get('rev'))), pct(yoy(n, pv.get('np')))
         else:
-            rt, nt = MISS, MISS
+            # ★ 2026-10-21：序列首年没有上一年基数时，同比留空（「—」），
+            #   不再刷红 [MISSING] —— 这是「口径不存在」，不是「数据没取到」。
+            rt, nt = '—', '—'
         rows.append([y, fnum(r, 2, ' 亿'), rt,
                      fnum(n, 2, ' 亿'), nt,
                      fnum(gm[i] if i < len(gm) else None, 2, '%'),
@@ -412,12 +434,95 @@ def m2(d):
         if rows:
             out.append(table(['时间', '事件', '影响/说明', '来源'], rows))
         else:
-            out.append('<p style="color:#a3122a">%s 关键时间轴待补 —— 取公司官网「发展历程」+ '
+            out.append('<p style="color:#96281e">%s 关键时间轴待补 —— 取公司官网「发展历程」+ '
                        '年报「公司历史沿革」章节，逐条列出「年份 / 事件 / 对当前业务结构的影响」。</p>' % MISS)
     # 来源：时间轴自带 > business.source > 兜底（母本无 tl['source'] ⇒ 行为不变）
     out.append(src(tl_src or (d.get('business') or {}).get('source')
                    or '%s —— 待取：最新年报「公司简介和主要财务指标」及「重大资产重组」附注。' % MISS))
     return '\n    '.join(out)
+
+
+def join_txt(v, sep='\u3001'):
+    """把可能是 list / dict 的字段拍平成一行文本。
+
+    ★ 2026-10-22：`shareholder.siblings` 有的存字符串、有的存 list
+      （000762 / 603227 就是 `['中国宝武体系内另有…']`），
+      m4 直接 `'%s' %` 会把 list 打成 `['…']` 印在页面上。
+    """
+    if isinstance(v, (list, tuple)):
+        out = []
+        for x in v:
+            if isinstance(x, dict):
+                x = x.get('label') or x.get('name') or ''
+            x = str(x or '').strip()
+            if x:
+                out.append(x)
+        return sep.join(out)
+    return str(v or '')
+
+
+def chain_items(chain):
+    """把 `shareholder.chain` 归一成 [(名称, 比例), ...]。
+
+    ★★★ 2026-10-22：`chain` 有**两种**写法，且库里 30 份用的是第一种 ——
+      ① `[{'label': '国务院国资委', 'pct': '100%'}, ...]`
+      ② `[['陕西省人民政府', '—'], ['陕西有色金属集团', '100%'], ...]`
+    旧代码在 m3 / m4 里直接 `'%s' % sh['chain']`，于是把 ① 打成 Python 的
+    repr 印在页面上（用户截图：「股权控制链」下面出现 `[{'label': …}]`）。
+    ⇒ 统一走本函数，两种形态都能读，缺 pct 的（'—' / '' / None）返回空串。
+    """
+    out = []
+    for x in chain or []:
+        if isinstance(x, dict):
+            lab = x.get('label') or x.get('name') or x.get('node') or ''
+            pctv = x.get('pct') if x.get('pct') is not None else x.get('ratio')
+        elif isinstance(x, (list, tuple)):
+            lab = x[0] if len(x) > 0 else ''
+            pctv = x[1] if len(x) > 1 else ''
+        else:
+            lab, pctv = str(x), ''
+        lab = str(lab or '').strip()
+        pctv = str(pctv if pctv is not None else '').strip()
+        if pctv in ('—', '-', '－', 'None', 'null', '/'):
+            pctv = ''
+        # ★ 2026-10-22：有的稿件把箭头也写进了数组（000707：['湖北省国资委','→',
+        #   '湖北双环化工集团','→','双环科技']）。跳过纯分隔符，否则渲染成「→ →」。
+        if lab in ('→', '->', '-->', '=>', '—', '-', '/', '›', '»'):
+            continue
+        if lab:
+            out.append((lab, pctv))
+    return out
+
+
+def chain_txt(chain):
+    """股权控制链 → 一行可读文本：`国资委 100% → 集团 100% → 上市公司 34.32%`。"""
+    it = chain_items(chain)
+    if not it:
+        return ''
+    parts = []
+    for lab, pctv in it:
+        seg = '<b>%s</b>' % lab
+        if pctv:
+            seg += ('<span style="font-size:12px;color:#8a8279;'
+                    'margin-left:4px;">%s</span>' % pctv)
+        parts.append(seg)
+    return ' <span style="color:#7cb6de;">→</span> '.join(parts)
+
+
+def tidy_bold(html):
+    """清掉 `**` 与 `<b>` 交错后留下的裸星号。
+
+    ★ 2026-10-22：源文常写成 `**③ 订单：****五矿集团内部有电池回收**`
+      （两段加粗紧邻、中间四个星号），转换后中间变成 `*<b>*`，
+      页面上就露出一个孤零零的 `*`。全库 27 份共 249 处（实测）。
+      规则只动「紧贴 <b> / </b> 的星号」，正文里独立的乘号不受影响。
+    """
+    if not isinstance(html, str) or '*' not in html:
+        return html
+    html = re.sub(r'\*+(<b(?:\s[^>]*)?>)', r'\1', html)
+    html = re.sub(r'(</b>)\*+', r'\1', html)
+    html = re.sub(r'<b(?:\s[^>]*)?>\s*</b>', '', html)
+    return html
 
 
 def m3(d):
@@ -445,7 +550,7 @@ def m3(d):
     if sh.get('controlling'):
         rows.append(['直接控股股东', sh['controlling'], '最新年报「股东情况」'])
     if sh.get('chain'):
-        rows.append(['主要股东持股', sh['chain'], '最新年报「股东情况」'])
+        rows.append(['主要股东持股', chain_txt(sh['chain']), '最新年报「股东情况」'])
     if not sh.get('chain'):
         rows.append(['前十大股东及持股比例', MISS, '取最新定期报告「股东情况」章节'])
     # ★ 2026-09-20：原来这里无条件 `rows.append(['限售解禁时间表', MISS, ...])`。
@@ -508,10 +613,10 @@ def m4(d):
                table(['项目', '内容', '项目', '内容'], rows)]
         if sh.get('chain'):
             out.append(h4('股权控制链'))
-            out.append('<p style="font-size:13.5px;">%s</p>' % sh['chain'])
+            out.append('<p style="font-size:13.5px;">%s</p>' % chain_txt(sh['chain']))
         if sh.get('siblings'):
             out.append(h4('同一实际控制人下的其他上市公司'))
-            out.append('<p style="font-size:13.5px;">%s</p>' % sh['siblings'])
+            out.append('<p style="font-size:13.5px;">%s</p>' % join_txt(sh['siblings']))
             out.append(logic('同业竞争与资产注入', '同一集团下存在多家上市公司时，需关注：'
                              '① 是否存在同类业务形成同业竞争；② 集团是否有未上市同类资产可注入；'
                              '③ 集团是否提供订单/原料/融资担保等协同。'))
@@ -528,7 +633,7 @@ def m4(d):
     return '\n    '.join([
         '<p>%s 的实际控制人性质（央企 / 地方国资委 / 民营 / 无实控人）与所属集团资产协同关系，'
         '是需要一手核实的**定性字段**，本批次不填猜测值。</p>' % name,
-        '<p style="color:#a3122a">%s 实控人性质与集团背景 —— 取最新年报「控股股东情况」章节 + 企查查股权穿透。'
+        '<p style="color:#96281e">%s 实控人性质与集团背景 —— 取最新年报「控股股东情况」章节 + 企查查股权穿透。'
         '重点回答三问：① 实控人是国资还是民营；② 集团是否有同类资产存在同业竞争；'
         '③ 集团是否为公司提供订单、原料或融资担保。</p>' % MISS,
         src('%s —— 待取：最新年报「控股股东和实际控制人」章节。' % MISS),
@@ -555,17 +660,36 @@ def m5(d):
                table(['业务板块', '收入', '毛利率', '产品与定位'], rows)]
         if bu.get('products'):
             out.append(h4('主要产品'))
-            out.append('<p style="font-size:13.5px;">%s</p>' % bu['products'])
+            # ★ 2026-10-22：`business.products` 有两种写法 —— 长文本 str（多数），
+            #   或「按产品一行」的 list[list]（000762 4 列、688778/688779 3 列）。
+            #   旧码一律 `'%s' %`，列表形态就把 `[['电池级…', …]]` 印在页面上。
+            _pr = bu['products']
+            if isinstance(_pr, list) and _pr and isinstance(_pr[0], (list, tuple)):
+                _w = max(len(r) for r in _pr)
+                _hd = {3: ['产品', '现状', '定位'],
+                       4: ['产品', '工艺 / 来源', '应用领域', '产能与备注']}.get(
+                           _w, ['列 %d' % (i + 1) for i in range(_w)])
+                out.append(table(_hd, _pr))
+            else:
+                out.append('<p style="font-size:13.5px;">%s</p>' % join_txt(_pr, '<br>'))
         if bu.get('markets'):
             out.append(h4('销售区域与客户'))
-            out.append('<p style="font-size:13.5px;">%s</p>' % bu['markets'])
+            # ★ 2026-10-22：同 products —— markets 也可能是 list[list]（000762）。
+            _mk = bu['markets']
+            if isinstance(_mk, list) and _mk and isinstance(_mk[0], (list, tuple)):
+                _mw = max(len(r) for r in _mk)
+                _mh = {2: ['产品 / 业务', '销售区域与客户']}.get(
+                    _mw, ['列 %d' % (i + 1) for i in range(_mw)])
+                out.append(table(_mh, _mk))
+            else:
+                out.append('<p style="font-size:13.5px;">%s</p>' % join_txt(_mk, '<br>'))
         out.append('<p><b>行业归属：</b>%s（据板块成员表）。</p>' % ind)
         out.append(src(bu.get('source') or '%s —— 待取：最新年报主营业务分产品附注。' % MISS))
         return '\n    '.join(out)
     return '\n    '.join([
         '<p>%s 的业务与产品矩阵概述（产品线、收入占比、应用领域）需要以年报「分产品收入」'
         '附注为准，本批次未取一手数据，故不编造产品名称与占比。</p>' % name,
-        '<p style="color:#a3122a">%s 产品矩阵表（产品名称 / 收入 / 收入占比 / 毛利率 / 应用领域）—— '
+        '<p style="color:#96281e">%s 产品矩阵表（产品名称 / 收入 / 收入占比 / 毛利率 / 应用领域）—— '
         '取最新年报「主营业务分行业、分产品、分地区情况」附注。</p>' % MISS,
         '<p><b>行业归属：</b>%s（据板块成员表）。</p>' % ind,
         src('%s —— 待取：最新年报主营业务分产品附注。' % MISS),
@@ -598,7 +722,7 @@ def m6(d):
     else:
         out.append('<p>产能、产能利用率与技术壁垒属于**公司披露信息**。'
                    '若后续录入产能数据，本节的「产能利用率趋势」表与图会自动填充。</p>')
-        out.append('<p style="color:#a3122a">%s 产能表（品种 × 产能 × 产能利用率）—— '
+        out.append('<p style="color:#96281e">%s 产能表（品种 × 产能 × 产能利用率）—— '
                    '取最新年报「生产能力」章节与「主要产品产能产量」附注。</p>' % MISS)
     tb = g(d, 'tech', default={}) or {}
     if tb.get('items'):
@@ -621,13 +745,28 @@ def m7(d):
     pr = g(d, 'production', default={}) or {}
     out = ['<p>量价拆分（均价 × 销量 = 收入）是判断增长质量的**核心工具**：'
            '量增价稳好于价增量稳，量价齐跌最差。</p>']
+    # ★ 2026-10-21：`volprice.rows` 有两种口径 ——
+    #   ① 老研报：真的「年度 × 销量/产量 × 均价 × 收入 × 产销率」量价表；
+    #   ② 2026-10 这一批：表头是『指标 / 时点 / 对比 / 变动』的**股价与估值快照**。
+    #   旧代码一律硬套 5 列量价表头，页面就出现「表头写销量、行里写 PE」的错位。
+    #   现在按自带表头判别：快照走自己的表头与标题，量价表维持原样。
+    _vh = [str(x) for x in (vp.get('head') or [])]
+    _is_snap = bool(vp.get('rows')) and bool(_vh) and _vh[0] in ('指标', '项目', '时点')
+    if vp.get('vol_rows'):
+        out.append(h3(vp.get('vol_title') or '量价拆分'))
+        out.append(table(vp.get('vol_head') or
+                         ['年度', '销量/产量', '均价', '收入', '产销率'], vp['vol_rows']))
     if vp.get('rows'):
-        out.append(h3('量价拆分'))
-        out.append(table(['年度', '销量/产量', '均价', '收入', '产销率'], vp['rows']))
+        if _is_snap:
+            out.append(h3(vp.get('title') or '股价与成交快照'))
+            out.append(table(_vh, vp['rows']))
+        else:
+            out.append(h3(vp.get('title') or '量价拆分'))
+            out.append(table(['年度', '销量/产量', '均价', '收入', '产销率'], vp['rows']))
         if vp.get('note'):
             out.append(logic('量价解读', vp['note']))
-    elif not pr.get('rows'):
-        out.append('<p style="color:#a3122a">%s 产销量表与量价拆分 —— 取最新年报「主要经营情况」'
+    elif not pr.get('rows') and not vp.get('vol_rows'):
+        out.append('<p style="color:#96281e">%s 产销量表与量价拆分 —— 取最新年报「主要经营情况」'
                    '与「产销量情况」附注。</p>' % MISS)
     if pr.get('rows'):
         # 只保留有真实数据的列 —— 全是留白的列（如未披露的产销量绝对数）不进表格，
@@ -746,7 +885,7 @@ def m8(d):
     return '\n    '.join([
         '<p>主要子公司（名称 / 持股比例 / 主营 / 净利润）与生产基地分布，取自年报'
         '「主要控股参股公司分析」章节。本批次未取，不做推测。</p>',
-        '<p style="color:#a3122a">%s 子公司表与基地分布 —— 取最新年报「主要控股参股公司分析」。'
+        '<p style="color:#96281e">%s 子公司表与基地分布 —— 取最新年报「主要控股参股公司分析」。'
         '判读要点：① 净利润是否由少数子公司贡献（利润集中度）；② 是否存在亏损拖累的子公司；'
         '③ 基地是否与原料/客户地理接近。</p>' % MISS,
         src('%s —— 待取：最新年报「主要控股参股公司分析」章节。' % MISS),
@@ -785,7 +924,16 @@ def m9(d):
         out.append('<p style="font-size:13.5px;">%s</p>' % note['domestic'])
     if note.get('industry_data'):
         out.append(h3('行业运行数据'))
-        out.append('<p style="font-size:13.5px;">%s</p>' % note['industry_data'])
+        # ★ 2026-10-22：同上 —— 000762 的 industry_data 是 8 行 × 4 列的 list。
+        _id = note['industry_data']
+        if isinstance(_id, list) and _id and isinstance(_id[0], (list, tuple)):
+            _w = max(len(r) for r in _id)
+            _hd = {4: ['指标', '数值', '变动 / 结构', '来源'],
+                   3: ['指标', '数值', '说明']}.get(
+                       _w, ['列 %d' % (i + 1) for i in range(_w)])
+            out.append(table(_hd, _id))
+        else:
+            out.append('<p style="font-size:13.5px;">%s</p>' % join_txt(_id, '<br>'))
     if note.get('price_env'):
         out.append(h3('价格与政策环境'))
         out.append('<p style="font-size:13.5px;">%s</p>' % note['price_env'])
@@ -793,7 +941,7 @@ def m9(d):
         out.append(h3('市场规模与增速'))
         out.append(table(['年份', '市场规模', '同比增速', '备注'], rows))
     elif not has_note:
-        out.append('<p style="color:#a3122a">[MISSING] 行业规模序列待补 —— '
+        out.append('<p style="color:#96281e">[MISSING] 行业规模序列待补 —— '
                    '建议取行业协会年报 / 券商行业深度报告。</p>')
     if ind.get('cagr'):
         out.append('<p><b>未来三年 CAGR：</b>%s</p>' % ind['cagr'])
@@ -813,10 +961,12 @@ def m10(d):
     rows = de.get('rows') or []
     out = ['<p>%s</p>' % (de.get('overview') or '[MISSING] 下游结构概述待补。')]
     if rows:
-        out.append(h3('下游应用占比'))
-        out.append(table(['下游领域', '占比', '增速', '景气判断'], rows))
+        out.append(h3(de.get('title') or '下游应用占比'))
+        # ★ 2026-10-21：允许研报自带表头（正极材料等按「分产品」口径拆，
+        #   列是 口径/占比/主要客户/毛利率/判断，比固定的 4 列多一列）。
+        out.append(table(de.get('head') or ['下游领域', '占比', '增速', '景气判断'], rows))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 下游占比待补 —— '
+        out.append('<p style="color:#96281e">[MISSING] 下游占比待补 —— '
                    '可从年报「分行业收入」+ 行业协会数据交叉验证。</p>')
     if de.get('pie'):
         out.append(chart('chartDemandMix'))
@@ -834,9 +984,11 @@ def m11(d):
     out = ['<p>%s</p>' % (pe.get('overview') or '[MISSING] 竞争格局概述待补。')]
     if rows:
         out.append(h3('可比公司对比'))
-        out.append(table(['公司（代码）', '营业收入', '毛利率', '总市值', 'PE', '定位'], rows))
+        # ★ 2026-10-22：允许研报自带表头（可比公司口径各家不同）
+        out.append(table(pe.get('head')
+                         or ['公司（代码）', '营业收入', '毛利率', '总市值', 'PE', '定位'], rows))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 可比公司表待补。</p>')
+        out.append('<p style="color:#96281e">[MISSING] 可比公司表待补。</p>')
     if rows or pe.get('share'):
         out.append(chart('chartShare'))
     if pe.get('position'):
@@ -852,10 +1004,11 @@ def m12(d):
     rows = mg.get('rows') or []
     out = ['<p>%s</p>' % (mg.get('overview') or '[MISSING] 管理层概述待补。')]
     if rows:
-        out.append(h3('核心管理层'))
-        out.append(table(['姓名', '职务', '任期', '背景'], rows))
+        # ★ 2026-10-22：小节名与表头都可覆写（治理要素行 / 高管名单行两种口径）
+        out.append(h3(mg.get('section') or '核心管理层'))
+        out.append(table(mg.get('head') or ['姓名', '职务', '任期', '背景'], rows))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 管理层名单待补 —— '
+        out.append('<p style="color:#96281e">[MISSING] 管理层名单待补 —— '
                    '取最新年报「董事、监事、高级管理人员」章节。</p>')
     if mg.get('incentive'):
         out.append(h3('股权激励与考核'))
@@ -885,7 +1038,7 @@ def m13(d):
         if note.get('chain'):
             out.append(table(head, [['产业链定位', note['chain'], '—',
                                      '据公司年报「所处行业情况」']]))
-        out.append('<p style="color:#a3122a">%s 上中下游明细（上游原料/能源、下游客户行业、'
+        out.append('<p style="color:#96281e">%s 上中下游明细（上游原料/能源、下游客户行业、'
                    '关键原料自给率、纵向一体化程度）—— 取最新年报「经营情况讨论与分析」'
                    '产业链部分与「主要原材料」章节。</p>' % MISS)
     if note.get('position'):
@@ -913,7 +1066,7 @@ def m14(d):
         if raw.get('note'):
             out.append(logic('原料解读', raw['note']))
     else:
-        out.append('<p style="color:#a3122a">%s 原料价格走势图与供需平衡表 —— 建议取 iFinD 商品价格、'
+        out.append('<p style="color:#96281e">%s 原料价格走势图与供需平衡表 —— 建议取 iFinD 商品价格、'
                    'Wind 现货价或行业协会报价，并换算成与公司成本口径一致的单位。</p>' % MISS)
     if raw.get('balance'):
         out.append(h3('供需平衡'))
@@ -951,7 +1104,7 @@ def m15(d):
     elif not (d.get('pricecost') or {}).get('deep'):
         # ★ 2026-10-11：与 m23/m24 保持同一模式 —— 已有 `pricecost.deep` 覆盖该缺口时
         #   不再重复铺一句 [MISSING]，避免「明明有数据还刷缺口」。
-        out.append('<p style="color:#a3122a">%s 产品售价-成本均价剪刀差 —— 取公司主要产品的市场报价'
+        out.append('<p style="color:#96281e">%s 产品售价-成本均价剪刀差 —— 取公司主要产品的市场报价'
                    '（或年报分产品收入/销量倒算均价）与成本构成。</p>' % MISS)
     if pz.get('elastic'):
         out.append(logic('盈利弹性', pz['elastic']))
@@ -984,7 +1137,7 @@ def m16(d):
         if cip.get('note'):
             out.append(logic('项目解读', cip['note']))
     else:
-        out.append('<p style="color:#a3122a">%s 在建项目表 —— 取最新年报「重大在建工程」附注 +'
+        out.append('<p style="color:#96281e">%s 在建项目表 —— 取最新年报「重大在建工程」附注 +'
                    '「募集资金使用情况」+ 相关投资公告。</p>' % MISS)
     out.append('<p><b>跟踪方法：</b>把在建工程期末余额的同比变化与「转固节奏」对照 —— '
                '余额上升但迟迟不转固，通常意味着项目延期，需要警惕。</p>')
@@ -1002,10 +1155,20 @@ def m17(d):
     rows = []
     for i, y in enumerate(years):
         v = roic[i] if i < len(roic) else None
-        if v is None or wacc is None:
-            rows.append([y, fnum(v, 2, '%'), fnum(wacc, 2, '%'), MISS])
+        # ★ 2026-10-19：ROIC 允许写成占位字符串（如 "n.a."）—— 净资产为负的年份
+        #   投入资本为负，ROIC 数学上无意义，作者会显式写 "n.a." 而不是留 None。
+        #   原实现直接 `v - wacc`，遇到字符串当场 TypeError 崩掉整份报告。
+        #   ⇒ 先试着转 float；转不了就当作"无值"处理，利差列给 "—"（不是 [MISSING]，
+        #   因为这不是"没取到数据"，而是"该口径不适用"）。
+        try:
+            vf = float(v)
+        except (TypeError, ValueError):
+            vf = None
+        if vf is None or wacc is None:
+            gap = '—' if isinstance(v, str) and v.strip() else MISS
+            rows.append([y, fnum(v, 2, '%'), fnum(wacc, 2, '%'), gap])
         else:
-            sp = v - wacc
+            sp = vf - wacc
             c = '#0b8a5c' if sp >= 0 else RED
             rows.append([y, fnum(v, 2, '%'), fnum(wacc, 2, '%'),
                          '<b style="color:%s">%+.2f pct</b>' % (c, sp)])
@@ -1049,14 +1212,21 @@ def m18(d):
     ]
     out = ['<p>%s 的风险矩阵。概率与影响为**研判打分**（非披露值），预警信号为可观测的量化阈值 —— '
            '当信号触发即需复核投资逻辑。</p>' % name,
-           table(['风险类别', '概率', '影响', '预警信号（可观测）'], rows)]
+           table(rk.get('head') or ['风险类别', '概率', '影响', '预警信号（可观测）'], rows)]
     if rk.get('events'):
-        out.append(h3('已发生风险事件 / 监管记录'))
-        out.append(table(['时间', '事件', '性质', '影响与状态'], rk['events']))
+        # ★ 2026-10-21：`risk.events` 有两种口径 —— 4 列（时间/事件/性质/影响）与
+        #   3 列（时间/事件/标签，即公司大事记）。原来硬编码 4 列表头，
+        #   3 列表就会「表头 4 格、行 3 格」，表格右边空一格、看着像残缺。
+        _ev = rk['events']
+        _ew = max(len(r) for r in _ev)
+        out.append(h3('公司大事记（沿革节点）' if _ew <= 3 else '已发生风险事件 / 监管记录'))
+        out.append(table(rk.get('event_head') or
+                         (['时间', '事件', '标签'] if _ew <= 3
+                          else ['时间', '事件', '性质', '影响与状态']), _ev))
     elif rk.get('events_note'):
         out.append(logic('已发生风险事件', rk['events_note']))
     else:
-        out.append('<p style="color:#a3122a">%s 已发生风险事件清单 —— 取交易所问询函、'
+        out.append('<p style="color:#96281e">%s 已发生风险事件清单 —— 取交易所问询函、'
                    '监管处罚、诉讼公告与年报「重大诉讼」附注。</p>' % MISS)
     out.append(src(rk.get('source') or '风险框架：本模型构建；具体阈值：%s' % MISS))
     return '\n    '.join(out)
@@ -1066,7 +1236,7 @@ def m19(d):
     """19 公司营业收入与利润"""
     t, years, rev, np_ = fin3(d)
     if not years:
-        return '<p style="color:#a3122a">[MISSING] 财务序列缺失，无法生成本节。</p>'
+        return '<p style="color:#96281e">[MISSING] 财务序列缺失，无法生成本节。</p>'
     lr = next((v for v in reversed(rev) if v is not None), None)
     ln = next((v for v in reversed(np_) if v is not None), None)
     first_y, last_y = years[0], years[-1]
@@ -1125,7 +1295,7 @@ def m20(d):
     if any(v is not None for v in gm) or any(v is not None for v in nm):
         out.append(chart('chartMargin'))
     if not bz.get('rows'):
-        out.append('<p style="color:#a3122a">%s 分产品收入结构与毛利构成 —— '
+        out.append('<p style="color:#96281e">%s 分产品收入结构与毛利构成 —— '
                    '取最新年报「主营业务分行业、分产品、分地区情况」附注。'
                    '判读要点：高毛利产品占比是否提升（结构优化）vs 低毛利业务放量（规模虚胖）。</p>'
                    % MISS)
@@ -1139,25 +1309,41 @@ def m21(d):
     fin = g(d, 'fin', default={}) or {}
     years = fin.get('years') or []
     roe, nm, lev = fin.get('roe') or [], fin.get('nm') or [], fin.get('lev') or []
+    rev_, ast = fin.get('rev') or [], fin.get('assets') or []
     rows = []
     for i, y in enumerate(years):
         r = roe[i] if i < len(roe) else None
         n = nm[i] if i < len(nm) else None
         l = lev[i] if i < len(lev) else None
+        # ★ 2026-10-22：fin.assets 到位就真算总资产周转率（期末总资产口径），
+        #   缺省仍留「—」——存量报告不填 fin.assets ⇒ 输出逐字节不变。
+        turn = None
+        if i < len(ast) and i < len(rev_) and ast[i]:
+            try:
+                turn = float(rev_[i]) / float(ast[i])
+            except (TypeError, ValueError, ZeroDivisionError):
+                turn = None
+        tcell = fnum(turn, 2, 'x') if turn else '—'
         if n is None or l is None or l >= 100:
-            rows.append([y, fnum(n, 2, '%'), MISS, fnum(l, 2, '%'), fnum(r, 2, '%')])
+            # ★ 2026-10-19：资产负债率 ≥ 100%（净资产为负）时，权益乘数 1/(1−lev) 为负值、
+            #   ROE 亦无经济含义。原来的实现把「周转率」列写成 [MISSING]（语义错：这不是没取到数），
+            #   又把「资产负债率」塞进「权益乘数」列（标签错位）。现改为：
+            #   周转率 "—"（本批次未取总资产，全表一致）、权益乘数 "n.a."（口径不适用）。
+            rows.append([y, fnum(n, 2, '%'), tcell, 'n.a.', fnum(r, 2, '%')])
         else:
             eq = 1.0 / (1 - l / 100.0)      # 权益乘数
-            turn = None                     # 资产周转需营收/总资产，本批次无总资产
-            rows.append([y, fnum(n, 2, '%'), '—', fnum(eq, 2, 'x'), fnum(r, 2, '%')])
+            rows.append([y, fnum(n, 2, '%'), tcell, fnum(eq, 2, 'x'), fnum(r, 2, '%')])
     out = ['<p><b>杜邦分解</b>把 ROE 拆成三个来源：净利率（赚钱效率）× 资产周转（资产效率）× '
            '权益乘数（杠杆）。三者之中杠杆抬升最不可持续 —— 若 ROE 上升完全由权益乘数贡献，'
            '质量最差。</p>',
            h3('ROE 与杜邦三因子'),
            table(['年份', '销售净利率', '总资产周转率', '权益乘数', 'ROE（加权）'], rows),
-           '<p class="src">权益乘数 = 1 ÷（1 − 资产负债率），由 iFinD 资产负债率反算。'
-           '总资产周转率 = 营业收入 ÷ 总资产，本批次未取总资产余额，故留「—」；'
-           '补入总资产后可完整计算。</p>',
+           '<p class="src">权益乘数 = 1 ÷（1 − 资产负债率）。'
+           + ('总资产周转率 = 营业收入 ÷ 期末总资产。'
+              if any(ast) else
+              '总资产周转率 = 营业收入 ÷ 总资产，本批次未取总资产余额，故留「—」；'
+              '补入总资产后可完整计算。')
+           + '</p>',
            ]
     if any(v is not None for v in (nm or [])):
         out.append(chart('chartMargin'))
@@ -1189,7 +1375,7 @@ def m22(d):
             out.append(logic('费用率异动解释', ex['note']))
     else:
         # 未取到就**只写一处缺口说明**，绝不铺一张全是 [MISSING] 的空表
-        out.append('<p style="color:#a3122a">%s 四费率趋势表 —— 取 iFinD 或年报三表：'
+        out.append('<p style="color:#96281e">%s 四费率趋势表 —— 取 iFinD 或年报三表：'
                    '销售费用率、管理费用率、研发费用率、财务费用率（各自 ÷ 营业收入）。</p>'
                    % MISS)
         if ex.get('note'):
@@ -1235,7 +1421,7 @@ def m23(d):
             out.append(logic('三表联动解读', cf['note']))
     elif not (d.get('cashflow') or {}).get('deep'):
         # ⚠️ 只有在 deep 块也没覆盖这个缺口时才铺那句话 —— 否则同一缺口会被说两遍。
-        out.append('<p style="color:#a3122a">[MISSING] 投资/筹资现金流明细与有息负债、存货、应收账款周转 —— '
+        out.append('<p style="color:#96281e">[MISSING] 投资/筹资现金流明细与有息负债、存货、应收账款周转 —— '
                    '取 iFinD 现金流量表全表 + 资产负债表「有息负债」「存货」「应收账款」科目。'
                    '判读要点：经营现金流为负而投资现金流大额流出 = 靠筹资输血扩张，需警惕。</p>')
     cf_deep = deep(d, 'cashflow')
@@ -1266,11 +1452,11 @@ def m24(d):
         out.insert(0, '<p>公司历年每股股利与每股收益如下；分红率 = 每股股利 ÷ 每股收益。</p>')
         out.append(chart('chartDividend'))
     else:
-        out.insert(0, '<p style="color:#a3122a">[MISSING] 历年股利数据缺失 —— '
+        out.insert(0, '<p style="color:#96281e">[MISSING] 历年股利数据缺失 —— '
                       '取 iFinD 分红送转数据或年报「利润分配」章节。</p>')
     dv_deep = deep(d, 'dividend')
     if not dv_deep:
-        out.append('<p style="color:#a3122a">[MISSING] 分红政策与累计回报 —— 取最新年报'
+        out.append('<p style="color:#96281e">[MISSING] 分红政策与累计回报 —— 取最新年报'
                    '「利润分配政策」+ 上市以来累计分红额与累计融资额对比'
                    '（累计分红/累计融资 &gt; 1 才算真正回报股东）。</p>')
     out.append(src('iFinD 每股股利与基本每股收益（年度口径）。'))
@@ -1290,7 +1476,7 @@ def m25(d):
         out.append(h3('三档情景假设'))
         out.append(table(['情景', '核心假设', '次年营收', '次年归母净利'], rows))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 三档假设待补。</p>')
+        out.append('<p style="color:#96281e">[MISSING] 三档假设待补。</p>')
     out.append(chart('chartEstimate'))
     if fc.get('note'):
         out.append(logic('关键敏感变量', fc['note']))
@@ -1325,7 +1511,7 @@ def m26(d):
         if yv.get('chart_rows_note'):
             out.append(logic('估值区间口径', yv['chart_rows_note']))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 历史 PE/PB 区间序列 —— '
+        out.append('<p style="color:#96281e">[MISSING] 历史 PE/PB 区间序列 —— '
                    '取 iFinD 或 Wind 估值分位数据（建议给近 5 年分位数）。'
                    '有了历史区间才能判断当前估值处于什么位置。</p>')
     out.append(logic('估值方法选择与目标价推导',
@@ -1362,7 +1548,7 @@ def m27(d):
         out.append(h3(mat.get('title') or '敏感性矩阵'))
         out.append(table(head, body))
     else:
-        out.append('<p style="color:#a3122a">[MISSING] 敏感性矩阵待补 —— '
+        out.append('<p style="color:#96281e">[MISSING] 敏感性矩阵待补 —— '
                    '需至少拿到 EPS 与当前 PE。</p>')
     # ⚠️ 条件化：没有热力图数据就不放槽位，否则页面上会留一个灰色「暂无数据」框
     if (se.get('heat') or {}).get('data'):
@@ -1384,7 +1570,13 @@ def m28(d):
     if prow:
         out.append('<p>股价表现与估值快照一起看：估值是「贵不贵」，股价位置是「市场已经走了多远」。'
                    '下表区间为 %s。</p>' % (vp.get('span') or '近一年'))
-        out.append(chart('chartPrice2'))
+        # ★ 2026-10-20：**不再渲染 chartPrice2**（「收盘价 + 成交额」双轴图）。
+        #   用户令 2026-10-15：「把成交额加收盘价那块全部去掉」，原来只在库层用
+        #   apply_eps_to_11.py 把槽删掉 —— 那是「改库」，而本函数每次重建都会把槽
+        #   **重新写回来**（600618/600876/002716/000920/600378 五份因此反复出现一张
+        #   只有 3 个点、成交额画成负数的假股价图）。根治放在这里：渲染器不出槽，
+        #   重建多少次都不会复活。表格保留（表格是「时点/股价/较52周高点」，不是那张图）。
+        #   ⇒ 股价长序列图改由 m29 顶部的 chart_eps（EPS(TTM) × 收盘价）承担。
         out.append(table(vp.get('price_head') or vp.get('head')
                          or ['期间', '收盘价（元）', '成交额（亿元）', '区间涨跌'], prow))
         # ★ 2026-10-16：新增可选键 `price_note` / `price_source` 专供本槽。
@@ -1405,11 +1597,43 @@ def m28(d):
         # ★ 2026-10-11：判据与上面的 `prow = vp.get('price_rows') or vp.get('rows')` 对齐。
         #   原来只查 `rows`，导致「只提供 price_rows」的新报告在股价表与图都已渲染的情况下
         #   仍多刷一句缺口说明。
-        out.append('<p style="color:#a3122a">%s 股价走势图与区间涨跌 —— '
+        out.append('<p style="color:#96281e">%s 股价走势图与区间涨跌 —— '
                    '取 iFinD 或腾讯行情日频数据（前复权）。</p>' % MISS)
     out.append(src(vp.get('price_source') or vp.get('source')
                    or 'iFinD 估值快照；日频行情：%s' % MISS))
     return '\n    '.join(out)
+
+
+def _eps_head(code):
+    """m29 顶部的「EPS 与股价历史」：`<h3>` + chart_eps 槽 + 来源注。
+
+    ★ 2026-10-20：原来是 apply_eps_to_11.py 在**库层**前插，纯新建通路的标的
+      （000920/600618/600876/002716/600378）从来没被插过 ⇒ m29 一直没有 EPS 图，
+      而 m28 反复冒出那张假的「收盘价+成交额」图。现在挪到渲染器：
+      数据齐（_eps_steps_<code>.json + _tdx_<code>_hfq.json + _raw_last 有价）才出槽，
+      缺任何一样就返回空串（不出槽 ⇒ 页面不会留空占位）。
+    """
+    try:
+        ep = json.load(io.open(os.path.join(SEED, '_eps_steps_%s.json' % code),
+                               encoding='utf-8'))
+        px = json.load(io.open(os.path.join(SEED, '_tdx_%s_hfq.json' % code),
+                               encoding='utf-8'))['rows']
+        last = json.load(io.open(os.path.join(SEED, '_raw_last.json'),
+                                 encoding='utf-8'))['raw_last'][code]
+    except Exception:
+        return ''
+    if not ep.get('steps') or not px:
+        return ''
+    e0, e1 = ep['steps'][0][0], ep['steps'][-1][0]
+    p0 = '%s-%s-%s' % (px[0][0][:4], px[0][0][4:6], px[0][0][6:])
+    p1 = '%s-%s-%s' % (px[-1][0][:4], px[-1][0][4:6], px[-1][0][6:])
+    return ('<h3>EPS 与股价历史</h3>\n'
+            '    <div data-chart="chart_eps" class="chart-box"></div>\n'
+            '    <p class="src"><b>来源：</b>每股收益 EPS(TTM)：上市公司定期报告披露值'
+            '（TTM 基准日＝报表公告日期，%s ~ %s 共 %d 个报告期，按披露生效日逐期取点）；'
+            '收盘价：通达信后复权周线（按最新不复权收盘价等比归一出「前复权」，'
+            '近 %d 周，%s ~ %s；最新收盘价 %.2f 元）。</p>\n    '
+            % (e0, e1, ep.get('n') or len(ep['steps']), len(px), p0, p1, float(last)))
 
 
 def m29(d):
@@ -1432,9 +1656,14 @@ def m29(d):
             '槽 29 已锁死，项名与权重只能来自 build/score_lock.py。\n' % d.get('code'))
     fin = g(d, 'fin', default={}) or {}
     kpi = SL.kpi_from_fin(fin, sc)
-    out = [SL.render(kpi=kpi, period=sc.get('period') or '',
+    out = []
+    # ★ 2026-10-20：EPS 图挪进渲染器（用户令 2026-10-15「全部加 EPS 图」在纯新建标的上的落地）
+    _eh = _eps_head(d.get('code') or g(d, 'code') or '')
+    if _eh:
+        out.append(_eh)
+    out.append(SL.render(kpi=kpi, period=sc.get('period') or '',
                      notes=sc.get('notes'), scores=sc.get('scores'),
-                     total=sc.get('total'), rating=sc.get('rating'))]
+                     total=sc.get('total'), rating=sc.get('rating')))
     out += deep(d, 'score')
     return '\n    '.join(out)
 
@@ -1455,6 +1684,10 @@ def m30(d):
     if bb.get('tilt'):
         out.append(logic('当前天平倾向', bb['tilt']))
     out += deep(d, 'bullbear')
+    # ★ 规则 #88：每个模块必须带来源脚注
+    out.append(src(bb.get('source') or
+                   '公司最新年报与半年报；行业价格与开工数据（本报告文首标注的取数时点）；'
+                   '本报告整理。'))
     return '\n    '.join(out)
 
 
@@ -1520,8 +1753,11 @@ def m31(d):
         #   但探针/构建器按 `html.count('[MISSING]')` 统计缺口数，
         #   于是**任何报告都永远不可能降到 0**（西藏矿业补齐后仍剩 1 处即此）。
         #   改用「MISSING 标记」这一中文说法，语义不变，计数归零。
-        '<p class="src"><b>免责声明</b>：本报告由数据流水线自动生成，'
-        '所有数字均标注来源；未取到的字段一律标注为 MISSING 占位并在跟踪清单中列出补齐路径。'
+        # ★ 2026-12-10 用户令：「报告由数据流水线自动生成，这个之类的话去掉，
+        #   本报告由寒武纪投资整理撰写」—— 面向读者不该暴露内部工艺（流水线 / MISSING 占位 /
+        #   跟踪清单补齐路径），只留「署名 + 数据标注来源 + 不构成投资建议」三件事。
+        '<p class="src"><b>免责声明</b>：本报告由寒武纪投资整理撰写，'
+        '文中数字均标注数据来源。'
         '本报告仅供研究参考，<b>不构成个人投资建议</b>。</p>',
     ])
 
@@ -1592,7 +1828,7 @@ def m_res(d):
             if rs.get('note'):
                 out.append(logic(rs.get('note_title') or '禀赋与产出的错配', rs['note']))
     else:
-        out.append('<p style="color:#a3122a">%s 产量与价格分布 —— %s</p>' % (MISS, hint))
+        out.append('<p style="color:#96281e">%s 产量与价格分布 —— %s</p>' % (MISS, hint))
     # 中国分省储量分布（母本在「错配」之后、价格之前放这一节）
     cmm = rs.get('cn_map') or {}
     if cmm.get('slot') and cmm.get('values'):
@@ -1614,7 +1850,7 @@ def m_res(d):
         if rs.get('price_note'):
             out.append(logic('价格与成本传导', rs['price_note']))
     else:
-        out.append('<p style="color:#a3122a">%s 资源价格序列 —— '
+        out.append('<p style="color:#96281e">%s 资源价格序列 —— '
                    '取 iFinD 商品价格或行业协会挂牌价，给月度/年度序列。</p>' % MISS)
     out += deep(d, 'resource')
     out.append(src(rs.get('source') or 'USGS / 行业协会年报 / iFinD；%s' % MISS))
@@ -1661,7 +1897,7 @@ def m_sdbalance(d):
         if sb.get('note'):
             out.append(logic('平衡表告诉我们什么', sb['note']))
     if not (sb.get('supply_rows') or sb.get('demand_rows') or sb.get('bal_rows')):
-        out.append('<p style="color:#a3122a">%s 供需格局与平衡表 —— %s</p>'
+        out.append('<p style="color:#96281e">%s 供需格局与平衡表 —— %s</p>'
                    % (MISS, sb.get('miss_hint')
                       or '取行业协会年报（产能/产量/表观消费量）+ 海关进出口数据库，'
                          '做成「年份 / 供给 / 需求 / 缺口或过剩」四列表。'
@@ -1727,7 +1963,7 @@ def res_map_charts(d):
             "total_word": "占全球",
             "nodata": "USGS 2025 年统计未单独列示",
             "values": [["South Africa", "南非", 63000], ...],  # 英文名 / 中文名 / 值
-            "tiers":  [[20000, "#a30f24"], ...],               # 降序 [下限, 色]
+            "tiers":  [[20000, "#96281e"], ...],               # 降序 [下限, 色]
             "pos":    {"Zimbabwe": "right"},                   # 可选：标签朝向覆盖
             "small":  [...], "no_label": [...],                # 可选：字号 / 完全关标签
             "zoom_max": 14, "layout_size": "100%",
@@ -1767,6 +2003,8 @@ def res_map_charts(d):
             cm.layout_size = mm['layout_size']
         if mm.get('layout_center'):
             cm.layout_center = mm['layout_center']
+        if mm.get('decimals') is not None:
+            cm.decimals = int(mm['decimals'])
         # ★★★ 母本默认为**钛铁矿的地理**调过（世界图的 no_label 里关掉了五个小国、
         #     中国图的 no_label 里是「甘肃/河南」）—— 换矿种直接继承会**把最大的那个省
         #     关掉标签**（贵研的甘肃占全国 69.6%、恒邦的甘肃储量全国第二，都会被关）。
@@ -1807,15 +2045,18 @@ def res_sd_charts(d):
             'grid': {'left': 90, 'right': 70, 'top': 30, 'bottom': 40},
             'xAxis': [{'type': 'value', 'name': an[0]},
                       {'type': 'value', 'name': an[1]}],
+            # 轴标签用括号前的短名（如「其他（含巴西等）」→「其他」）：
+            # 分类轴左侧只有 90px，长标签会被裁掉半个字。
             'yAxis': {'type': 'category', 'inverse': True,
-                      'data': [r[0] for r in rs['rows']]},
+                      'data': [re.sub(r'[（(].*$', '', str(r[0])).strip() or str(r[0])
+                               for r in rs['rows']]},
             'series': [
                 {'name': an[0], 'type': 'bar', 'xAxisIndex': 0,
                  'data': numcol(rs['rows'], 1, len(rs['rows'])),
                  'itemStyle': {'color': RED}},
                 {'name': an[1], 'type': 'bar', 'xAxisIndex': 1,
                  'data': numcol(rs['rows'], 3, len(rs['rows'])),
-                 'itemStyle': {'color': '#00b0f0'}}]}
+                 'itemStyle': {'color': '#7fd0f5'}}]}
     if rs.get('price_rows'):
         ch['chartResPrice'] = {
             'tooltip': {'trigger': 'axis'}, 'legend': {'bottom': 0},
@@ -1843,7 +2084,7 @@ def res_sd_charts(d):
             'series': [
                 {'name': sn[0], 'type': 'bar',
                  'data': numcol(sb['bal_rows'], 1, len(sb['bal_rows'])),
-                 'itemStyle': {'color': '#00b0f0'}},
+                 'itemStyle': {'color': '#7fd0f5'}},
                 {'name': sn[1], 'type': 'bar',
                  'data': numcol(sb['bal_rows'], 2, len(sb['bal_rows'])),
                  'itemStyle': {'color': RED}}]}
@@ -1874,7 +2115,7 @@ def chart_opts(d):
                  'itemStyle': {'color': RED},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}},
                 {'name': '归母净利', 'type': 'bar', 'yAxisIndex': 1,
-                 'data': fin.get('np') or [], 'itemStyle': {'color': '#c9a227'},
+                 'data': fin.get('np') or [], 'itemStyle': {'color': '#7cb6de'},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}}]}
 
     # 2 毛利率/净利率/ROE
@@ -1888,7 +2129,7 @@ def chart_opts(d):
                         'itemStyle': {'color': '#e8939c'}})
         if fin.get('roe'):
             ser.append({'name': 'ROE（加权）', 'type': 'line', 'smooth': True, 'data': fin['roe'],
-                        'itemStyle': {'color': '#c9a227'}})
+                        'itemStyle': {'color': '#7cb6de'}})
         ch['chartMargin'] = {
             'tooltip': {'trigger': 'axis'}, 'legend': {'bottom': 0},
             'grid': {'left': 56, 'right': 40, 'top': 30, 'bottom': 40},
@@ -1908,7 +2149,7 @@ def chart_opts(d):
                 {'name': '经营现金流净额', 'type': 'bar', 'data': fin['ocf'],
                  'itemStyle': {'color': RED}},
                 {'name': '资产负债率', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
-                 'data': fin.get('lev') or [], 'itemStyle': {'color': '#c9a227'}}]}
+                 'data': fin.get('lev') or [], 'itemStyle': {'color': '#7cb6de'}}]}
 
     # 4 分红
     if fin.get('dps') and any(v is not None for v in fin['dps']):
@@ -1919,7 +2160,7 @@ def chart_opts(d):
             'yAxis': [{'type': 'value', 'name': '元/股'}, {'type': 'value', 'name': '元'}],
             'series': [
                 {'name': '每股股利', 'type': 'bar', 'data': fin['dps'],
-                 'itemStyle': {'color': '#c9a227'},
+                 'itemStyle': {'color': '#7cb6de'},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}},
                 {'name': '每股收益', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
                  'data': fin.get('eps') or [], 'itemStyle': {'color': RED}}]}
@@ -1937,7 +2178,7 @@ def chart_opts(d):
                  'itemStyle': {'color': RED},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}},
                 {'name': 'WACC（假设 %s%%）' % wacc, 'type': 'line', 'smooth': False,
-                 'data': [wacc] * len(yrs), 'itemStyle': {'color': '#c9a227'},
+                 'data': [wacc] * len(yrs), 'itemStyle': {'color': '#7cb6de'},
                  'lineStyle': {'type': 'dashed', 'width': 2}}]}
 
     # 6 同行业营收对比
@@ -1981,7 +2222,7 @@ def chart_opts(d):
             'tooltip': {'trigger': 'item', 'formatter': '{b}: {d}%'},
             'legend': {'bottom': 0},
             'series': [{'type': 'pie', 'radius': ['42%', '68%'], 'center': ['50%', '44%'],
-                        'color': [RED, '#c9a227', '#e8939c', '#8c0a20', '#dcb9be', '#a5762a'],
+                        'color': [RED, '#7cb6de', '#e8939c', '#8c0a20', '#dcb9be', '#a5762a'],
                         'data': [{'name': k, 'value': v} for k, v in dm['pie']],
                         'label': {'formatter': '{b} {d}%'}}]}
 
@@ -2025,7 +2266,7 @@ def chart_opts(d):
                  'itemStyle': {'color': RED},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}},
                 {'name': 'PB', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
-                 'data': numcol(rows, 2, len(rows)), 'itemStyle': {'color': '#c9a227'}}]}
+                 'data': numcol(rows, 2, len(rows)), 'itemStyle': {'color': '#7cb6de'}}]}
 
     # 11b 收入结构（分产品/分板块）—— 与 chartShare 同款横向对比
     bz = g(d, 'bizmix', default={}) or {}
@@ -2063,7 +2304,7 @@ def chart_opts(d):
                  'itemStyle': {'color': RED},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}},
                 {'name': '毛利率', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
-                 'data': gms, 'itemStyle': {'color': '#c9a227'}}]}
+                 'data': gms, 'itemStyle': {'color': '#7cb6de'}}]}
 
     # 11c 费用率结构（四费率）
     ex = g(d, 'expense', default={}) or {}
@@ -2078,7 +2319,7 @@ def chart_opts(d):
                         'data': numcol(ex['rows'], i + 1, len(ex['rows'])),
                         'itemStyle': {'color': col}, 'connectNulls': True}
                        for i, (c, col) in enumerate(zip(
-                           cols, [RED, '#c9a227', '#00b0f0', '#8c0a20']))]}
+                           cols, [RED, '#7cb6de', '#7fd0f5', '#8c0a20']))]}
 
     # 6 产能与产能利用率（渲染器 m6）
     cap = g(d, 'capacity', default={}) or {}
@@ -2109,7 +2350,7 @@ def chart_opts(d):
                  'itemStyle': {'color': RED},
                  'label': {'show': True, 'position': 'top', 'fontSize': 10, 'color': '#9a7d82'}}]
                 + ([{'name': '产能利用率', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
-                     'data': _util, 'itemStyle': {'color': '#c9a227'}}]
+                     'data': _util, 'itemStyle': {'color': '#7cb6de'}}]
                    if _has_util else [])}
 
     # 7 产销量量价拆分（渲染器 m7）
@@ -2147,10 +2388,10 @@ def chart_opts(d):
                 {'name': '产量', 'type': 'bar', 'data': numcol(prows, 1, len(prows)),
                  'itemStyle': {'color': RED}},
                 {'name': '销量', 'type': 'bar', 'data': numcol(prows, 2, len(prows)),
-                 'itemStyle': {'color': '#c9a227'}},
+                 'itemStyle': {'color': '#7cb6de'}},
                 {'name': '产销率', 'type': 'line', 'yAxisIndex': 1, 'smooth': True,
                  'data': numcol(prows, 3, len(prows)),
-                 'itemStyle': {'color': '#00b0f0'}}]}
+                 'itemStyle': {'color': '#7fd0f5'}}]}
 
     # 23 上游原料价格（渲染器 m14）
     # ★ 2026-09-20：原料表可能是**文字口径**（如「4,508 → 7,850 美元/盎司」「价格大幅上涨」），
@@ -2167,7 +2408,7 @@ def chart_opts(d):
                         'data': numcol(raw['rows'], i + 1, len(raw['rows'])),
                         'itemStyle': {'color': col}, 'connectNulls': True}
                        for i, (s, col) in enumerate(zip(
-                           rcols, [RED, '#c9a227', '#00b0f0', '#8c0a20']))]}
+                           rcols, [RED, '#7cb6de', '#7fd0f5', '#8c0a20']))]}
 
     # 12 产品价格与成本剪刀差（渲染器 m15）
     # ★ 2026-10-16：`chart_rows` 专供本图（与表格用的 `rows` 解耦，同 `price_rows` 的做法）。
@@ -2193,11 +2434,11 @@ def chart_opts(d):
                           'itemStyle': {'color': RED}})
         if any(v is not None for v in _p2):
             _pser.append({'name': pz.get('s2') or '单位成本', 'type': 'bar', 'data': _p2,
-                          'itemStyle': {'color': '#00b0f0'}})
+                          'itemStyle': {'color': '#7fd0f5'}})
         if any(v is not None for v in _p3):
             _pser.append({'name': pz.get('s3') or '单位毛利', 'type': 'line', 'smooth': True,
                           'data': _p3,
-                          'itemStyle': {'color': '#c9a227'}, 'lineStyle': {'width': 3}})
+                          'itemStyle': {'color': '#7cb6de'}, 'lineStyle': {'width': 3}})
         ch['chartPrice'] = {
             'tooltip': {'trigger': 'axis'}, 'legend': {'bottom': 0},
             'grid': {'left': 60, 'right': 40, 'top': 30, 'bottom': 40},
@@ -2212,24 +2453,22 @@ def chart_opts(d):
     #   反过来把股价行喂给 m7 会让量价表的表头与内容不符。
     #   ⇒ 新增可选键 `price_rows` 专供本图；**不提供时仍回落 `rows`**
     #     （存量研报没这个键，行为逐字节不变）。
-    vp = g(d, 'volprice', default={}) or {}
-    prow = vp.get('price_rows') or vp.get('rows')
-    if prow:
-        ch['chartPrice2'] = {
-            'tooltip': {'trigger': 'axis'}, 'legend': {'bottom': 0},
-            'grid': {'left': 60, 'right': 60, 'top': 30, 'bottom': 40},
-            'xAxis': {'type': 'category', 'data': [r[0] for r in prow],
-                      'axisLabel': {'interval': 0, 'rotate': 25, 'fontSize': 10}},
-            'yAxis': [{'type': 'value', 'name': '元'},
-                      {'type': 'value', 'name': '成交额 亿元'}],
-            'series': [
-                {'name': '收盘价', 'type': 'line', 'smooth': True,
-                 'data': numcol(prow, 1, len(prow)),
-                 'itemStyle': {'color': RED}, 'lineStyle': {'width': 3},
-                 'areaStyle': {'opacity': 0.10}},
-                {'name': '成交额', 'type': 'bar', 'yAxisIndex': 1,
-                 'data': numcol(prow, 2, len(prow)),
-                 'itemStyle': {'color': '#e8939c'}}]}
+    # ★ 2026-10-20：**chartPrice2 从此不再产出**（用户令 2026-10-15「把成交额加收盘价那块全部去掉」）。
+    #   原来这里按 `price_rows` 画「收盘价折线 + 成交额柱」，但实际数据里 `price_rows`
+    #   是「时点 / 股价 / 较 52 周高点(%)」三列（不是逐日行情），于是：
+    #     · x 轴只有 3 个点（年内高点 / 今天 / 52 周低点），画出来是条假趋势线；
+    #     · 第 3 列「较 52 周高点(%)」被当成「成交额」画柱 ⇒ 右轴 -50 ~ 0 的负值柱。
+    #   用户看到的「这张图永远不对」就是它。股价长序列改由 m29 顶部的 chart_eps 承担
+    #   （EPS(TTM) 柱 + 前复权收盘价面积线，来源见 build/_eps_opt.py）。
+    #   ⇒ 同时删掉 wb_report_charts 里的孤儿行（见 build/_purge_price2.py）。
+
+    # 29 EPS(TTM) × 收盘价（m29 顶部「EPS 与股价历史」）
+    _epf = os.path.join(SEED, '_eps_opt_%s.json' % code)
+    if os.path.exists(_epf):
+        try:
+            ch['chart_eps'] = json.load(io.open(_epf, encoding='utf-8'))
+        except Exception as _e:
+            sys.stderr.write('[chart_eps] %s 读取失败：%s\n' % (code, _e))
 
     # 25/26 资源与供需（渲染器 m_res / m_sdbalance）—— 见 res_sd_charts()，
     # 抽出去是为了让「只补 25/26 两槽」的脚本能单独取这三个图。
@@ -2442,12 +2681,32 @@ def build(code):
                      'title': title_of(spec, ind_short),
                      'html': RENDER[no](d)})
 
+    # 2026-10-19：删掉正文里的 ★/★★/★★★ 强调标记（用户决定：只留加粗）。
+    # 放在渲染之后、写盘之前 —— 事实包仍可用星号标注「重点等级」，成品不再显示。
+    from _strip_star import strip as _strip
+    from _strip_star import walk as _walk
+    from _debold import trim as _debold_trim, cap as _debold_cap
+    from _debold import card_lead as _card_lead
+    for _m in mods:
+        _m['html'] = tidy_bold(_m['html'])
+        _m['html'] = _strip(_m['html'])
+        # 2026-10-19：加粗只留短语。母本单段中位 6 字；本批新稿写成整句（24—26 字），
+        # 删掉 ★ 之后整段连成朱砂粗体 —— 用户截图「这里有的公司样式不对了」。
+        _m['html'] = _debold_trim(_m['html'])
+        # 2026-10-20：模块 31 的「一句话结论」长段落 → 导语 + 编号卡片（用户截图要求）
+        if str(_m['no']) == '31':
+            _m['html'] = _card_lead(_m['html'])
+
     charts = []
     for cid, opt in chart_opts(d).items():
         charts.append({'seq': len(charts) + 1, 'id': cid,
                        'name': CHART_NAMES.get(cid, cid), 'opt': opt})
 
-    return {'report': build_shell(d), 'mods': mods, 'charts': charts}
+    _sh = _walk(build_shell(d))
+    for _k in ('verdict_html', 'essence_html', 'notice_html'):
+        if isinstance(_sh.get(_k), str):
+            _sh[_k] = _debold_cap(_debold_trim(tidy_bold(_sh[_k])), 0.30)
+    return {'report': _sh, 'mods': mods, 'charts': charts}
 
 
 def main():

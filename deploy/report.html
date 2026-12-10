@@ -5482,7 +5482,7 @@ function scNoteSentence(scores, names){
 function scNoteCanon(scores, names){
   return '<b>评分说明：</b>总分 = Σ（单项评分 × 权重）× 10，满分 100。' +
     scNoteSentence(scores, names) +
-    '本表由<b>规则化评分引擎</b>依公开数据自动生成（判据见各项括注与图表口径），' +
+    '本表依据公开数据按十项规则逐项打分（判据见各项括注与图表口径），' +
     '分数可复算、可追溯；评分属定性判断，<b>仅供参考，不构成投资建议</b>。';
 }
 /* 点名句「自洽即保留」——与后端 _score_patch.note_consistent() 同一判据。
@@ -5682,7 +5682,7 @@ function scNote(mod){
     + (best.length ? '主要得分项为<strong>' + scEsc(fmt(best)) + '</strong>' : '')
     + (worst.length ? '；主要扣分项为<strong>' + scEsc(fmt(worst)) + '</strong>' : '')
     + '。<b>以上为页面上的临时调整，尚未提交 —— 点「💾 提交到数据库」才会写回</b>；'
-    + '本表由<b>规则化评分引擎</b>依公开数据自动生成（判据见各项括注与图表口径），'
+    + '本表依据公开数据按十项规则逐项打分（判据见各项括注与图表口径），'
     + '分数可复算、可追溯；评分属定性判断，<b>仅供参考，不构成投资建议</b>。</p>';
 }
 
