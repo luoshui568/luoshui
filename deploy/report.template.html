@@ -379,6 +379,18 @@ table.rpt-grid th .gsort:hover{background:#c0392b;border-color:#c0392b;color:#ff
 .rpt-nbox .legend .mk{flex:0 0 auto;font-weight:800;color:#96281e;background:#fff4f4;
   border:1px solid #f2d2d6;border-radius:0;padding:1px 7px;font-size:11.5px;white-space:nowrap;margin-top:3px}
 .rpt-nbox .ft{padding:12px 18px;border-top:1px solid #f0efed;display:flex;justify-content:flex-end;gap:8px}
+/* 导出 PDF 引导层（2026-12-11）：左边「不再提示」、右边两个按钮 */
+.rpt-nbox .ft .lft{margin-right:auto;display:flex;align-items:center;gap:6px;
+  font-size:12.5px;color:#6b665e;cursor:pointer;user-select:none}
+.rpt-nbox .ft .lft input{margin:0;cursor:pointer}
+.rpt-nbox .ft button{border:1px solid #ded9cd;background:#fff;color:#3d3a33;cursor:pointer;
+  padding:7px 16px;font-size:13px;font-weight:700;border-radius:0;font-family:inherit}
+.rpt-nbox .ft button:hover{background:#faf7ef}
+.rpt-nbox .ft button.pri{background:#c0392b;border-color:#c0392b;color:#fff}
+.rpt-nbox .ft button.pri:hover{background:#a83024}
+.rpt-nbox .warn{margin-top:11px;padding:9px 13px;border-left:3px solid #d99a2b;
+  background:#fffaf0;font-size:12.5px;line-height:1.7;color:#7a5a1e}
+.rpt-nbox .warn b{color:#8a5a12}
 
 /* 页头「报告说明」入口（在 hero 的 .meta 行里，与徽标同排） */
 .notebtn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:inherit;font-size:12.5px;
@@ -653,6 +665,8 @@ table.rpt-grid th .gsort:hover{background:#c0392b;border-color:#c0392b;color:#ff
 </aside>
 <div class="rpt-pmask" id="rptPMask"></div>
 <div class="rpt-nmask" id="rptNMask" onclick="if(event.target===this)Rpt.closeNotes()"></div>
+<!-- 导出 PDF 引导（2026-12-11 用户「另存为 PDF，没有这个」；内容由 Rpt.pdfHelp() 填） -->
+<div class="rpt-nmask" id="rptXMask" onclick="if(event.target===this)Rpt.closePdf()"></div>
 <!-- 时间轴卡片全文弹窗（内容由 Rpt.histNav() 填） -->
 <div class="rpt-hmask" id="rptHMask" onclick="if(event.target===this)Rpt.closeHist()"></div>
 <!-- 公司资料库（内容由 Rpt.files() / Rpt.fRender() 填；文件本体在 CloudBase 存储 bucket company-files） -->
@@ -1024,7 +1038,7 @@ function renderBar(){
         (St.edit ? '✅ 完成编辑' : '✏️ 编辑数据') + '</button>';
   if(St.edit) h += '<button class="rbtn pri" onclick="Rpt.openDrawer(\'head\')">🗂 数据管理面板</button>';
   h += '<button class="rbtn" onclick="Rpt.openDrawer(\'new\')">＋ 新建研报</button>';
-  h += '<button class="rbtn" onclick="Rpt.exportPdf()" title="导出 PDF：A4 竖版为主，宽表自动换成横版；任何表格 / 图表都不会被切到两页">🖨 打印 / PDF</button>';
+  h += '<button class="rbtn" onclick="Rpt.exportPdf()" title="导出 PDF：A4 竖版为主，宽表自动换成横版；任何表格 / 图表都不会被切到两页。第一次点会说明「另存为 PDF」在打印窗口的什么位置">⬇ 导出 PDF</button>';
   h += '<button class="rbtn" onclick="Rpt.files()" title="上传 / 查看 / 下载这家公司的资料">📂 公司资料库</button>';
   /* 整屏阅读（2026-12-10）：标签按当前状态生成，renderBar 重跑也不会回退成「全屏」 */
   var _fs = document.documentElement.classList.contains('rfs');
@@ -4107,7 +4121,7 @@ var MOD_SKELETON = [
 var POR_W  = 688;    /* A4 竖版版心宽：210-14×2=182mm=688px（px @96dpi） */
 var LAND_W = 1017;   /* A4 横版版心宽：297-14×2=269mm=1017px */
 var LAND_H_FIT = 640;/* 横版纸上「页眉 + 表格」能用的高度：186mm=703px 留出 63px 余量 */
-var PdfExp = {on: false, n: 0};
+var PdfExp = {on: false, n: 0, help: false};
 
 /* 表格「一格不折行」时要多宽：克隆进探针量 max-content。
    ★ 探针必须挂在 .card 里 —— `.card table` 那套 12px/16px 内边距与 13.6px 字号
@@ -4294,12 +4308,59 @@ var Rpt = {
      ★ 不用 jsPDF / html2canvas 那套前端生成：本站是**单文件、无外部依赖**，
        引两个 300KB 的库既破坏「一个 HTML 走天下」，中文嵌字又要额外塞字体。
        浏览器自带的打印引擎分页最准（它认识 break-inside），还能保留可选中文字。 */
+  /* 导出 PDF（2026-12-11 用户「另存为 PDF，没有这个」）
+     ★ 网页不能直接把 PDF 落盘到磁盘（浏览器安全限制），只能过打印窗口。
+       所以这里做的是把「点哪里」写成明牌：首次点弹引导层，勾了「不再提示」
+       之后直接进打印。 */
   exportPdf: function(){
+    var skip = false;
+    try{ skip = localStorage.getItem('rpt_pdf_help') === '0'; }catch(e){}
+    if(!skip) return this.pdfHelp();
+    this.doPrint();
+  },
+  pdfHelp: function(){
+    /* Safari 会把命名页（@page land）整段丢掉 ⇒ 横版全部失效，得提前说 */
+    var safari = /^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent || '');
+    var h = '<div class="rpt-nbox">' +
+      '<div class="hd">⬇ 导出 PDF · 看两种窗口<span class="x" onclick="Rpt.closePdf()">✕</span></div>' +
+      '<div class="bd">' +
+        '<div class="ns"><div class="nt"><span class="ic">①</span>窗口里有一栏「目标打印机」</div>' +
+          '<div class="nb">在列表里<b>往下滚到最底部</b>，选「<b>另存为 PDF</b>」（英文 Save as PDF）。' +
+          '多数人以为没有，其实是被上面一长串打印机挡住了。</div></div>' +
+        '<div class="ns"><div class="nt"><span class="ic">②</span>没有这一栏，只有纸张 / 份数 / 双面</div>' +
+          '<div class="nb">这是 macOS 自己的打印面板。点窗口<b>左下角</b>的「<b>PDF ▾</b>」→「<b>存储为 PDF…</b>」，' +
+          '存出来的就是 PDF。这一路同样支持横竖混排。</div></div>' +
+        (safari ? '<div class="warn">⚠️ 当前是 <b>Safari</b>：它不支持横竖混排，宽表会被挤成一条竖排。' +
+          '要看横版效果，请换 <b>Chrome</b> 或 <b>Edge</b> 打开本页再导出。</div>' : '') +
+      '</div>' +
+      '<div class="ft">' +
+        '<label class="lft"><input type="checkbox" id="pdfNoAsk">下次不再提示</label>' +
+        '<button onclick="Rpt.closePdf()">取消</button>' +
+        '<button class="pri" onclick="Rpt.pdfGo()">开始打印</button>' +
+      '</div></div>';
+    var m = $('rptXMask');
+    if(!m) return this.doPrint();          /* 兜底：节点没生成就直接打印 */
+    m.innerHTML = h;
+    m.className = 'rpt-nmask on';
+    PdfExp.help = true;
+  },
+  closePdf: function(){
+    var m = $('rptXMask');
+    if(m){ m.className = 'rpt-nmask'; m.innerHTML = ''; }
+    PdfExp.help = false;
+  },
+  pdfGo: function(){
+    var c = $('pdfNoAsk');
+    if(c && c.checked){ try{ localStorage.setItem('rpt_pdf_help', '0'); }catch(e){} }
+    this.closePdf();
+    this.doPrint();
+  },
+  doPrint: function(){
     var n = 0;
     try{ n = pdfPlan(); }catch(e){ n = 0; }
     PdfExp.on = true;                 /* 下面 window.print() 会触发 beforeprint，别重复排 */
-    toast(n ? ('已排版：' + n + ' 处宽表改用横版，其余 A4 竖版 —— 在打印窗口里选「另存为 PDF」')
-            : '已排版：全部 A4 竖版 —— 在打印窗口里选「另存为 PDF」', 'ok');
+    toast(n ? ('已排版：' + n + ' 处宽表改用横版，其余 A4 竖版　打印窗口里目标选「另存为 PDF」')
+            : ('已排版：全部 A4 竖版　打印窗口里目标选「另存为 PDF」'), 'ok');
     /* 让 toast 与新页名先落进布局，再弹打印窗（否则某些版本会拿旧布局分页） */
     setTimeout(function(){ window.print(); }, 150);
   },
