@@ -530,6 +530,34 @@ table.rpt-grid th .gsort:hover{background:#c0392b;border-color:#c0392b;color:#ff
 .card,.stat,.verdict,.essence,.criteria{animation:rptIn .5s cubic-bezier(.22,.8,.36,1) both}
 @keyframes rptIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
+/* ===== 目录页（2026-12-11）=================================================
+   只在 `TOC_PAGE_CODES` 里的研报出现（当前仅盐湖股份 000792），其余研报零影响。
+   页码口径 = 模块编号（用户 2026-12-11 定），不做任何打印分页推算。
+   ★ 节头用 01…10 的方角小标，不用「第一节」——「第一节/公司简介」两行字会挤，
+     且和左侧竖排目录的 4 字文案不是一个体系，混着读会串。
+   ========================================================================= */
+.tocpage{background:linear-gradient(180deg,#fffdfb,#ffffff 62%);}
+.tocpage .tph{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+  border-bottom:2px solid #bd152b;padding-bottom:10px;margin-bottom:16px;}
+.tocpage .tph-l{display:flex;align-items:baseline;gap:10px;}
+.tocpage .tph-k{font-size:10.5px;letter-spacing:.22em;color:#c0392b;font-weight:700;}
+.tocpage .tph-l b{font-size:23px;letter-spacing:.14em;font-weight:800;color:#211f22;}
+.tocpage .tph-r{font-size:11.5px;color:#85858a;display:flex;align-items:baseline;gap:5px;}
+.tocpage .tph-r b{font-size:20px;color:#c0392b;font-weight:800;font-variant-numeric:tabular-nums;}
+.tocpage .tpc{column-count:1;}
+.tocpage .tps{break-inside:avoid;-webkit-column-break-inside:avoid;margin-bottom:15px;}
+.tocpage .tps-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#8f2a20;
+  border-bottom:1px solid #efece5;padding-bottom:4px;margin-bottom:5px;}
+.tocpage .tps-h em{font-style:normal;font-size:9.5px;font-weight:800;color:#fff;background:#c0392b;
+  padding:1px 5px;line-height:1.5;font-variant-numeric:tabular-nums;}
+.tocpage .tpe{display:flex;align-items:baseline;gap:6px;text-decoration:none;color:#3a3a3f;
+  font-size:13px;line-height:1.95;padding:1px 3px;}
+.tocpage .tpe:hover{color:#c0392b;background:#fdf7f5;}
+.tocpage .tpe-t{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tocpage .tpe-d{flex:1 1 auto;min-width:10px;border-bottom:1px dotted #d6d2c9;transform:translateY(-3px);}
+.tocpage .tpe-n{flex:none;font-weight:800;color:#c0392b;font-size:13px;font-variant-numeric:tabular-nums;}
+@media print{.tocpage{break-after:page;page-break-after:always;}}
+
 @media print{
   .rbar,.rpt-ops,.rpt-toolbar,.rpt-toast,nav.toc{display:none!important}
   body{background:#fff;padding:0!important}
@@ -996,7 +1024,7 @@ function renderBar(){
         (St.edit ? '✅ 完成编辑' : '✏️ 编辑数据') + '</button>';
   if(St.edit) h += '<button class="rbtn pri" onclick="Rpt.openDrawer(\'head\')">🗂 数据管理面板</button>';
   h += '<button class="rbtn" onclick="Rpt.openDrawer(\'new\')">＋ 新建研报</button>';
-  h += '<button class="rbtn" onclick="window.print()">🖨 打印 / PDF</button>';
+  h += '<button class="rbtn" onclick="Rpt.exportPdf()" title="导出 PDF：A4 竖版为主，宽表自动换成横版；任何表格 / 图表都不会被切到两页">🖨 打印 / PDF</button>';
   h += '<button class="rbtn" onclick="Rpt.files()" title="上传 / 查看 / 下载这家公司的资料">📂 公司资料库</button>';
   /* 整屏阅读（2026-12-10）：标签按当前状态生成，renderBar 重跑也不会回退成「全屏」 */
   var _fs = document.documentElement.classList.contains('rfs');
@@ -1252,6 +1280,67 @@ function foldLongTables(){
   }
 }
 
+/* ---------------------------------------------------------------- 目录页
+   2026-12-11 用户令：在「公司简介」这一模块**上面**加一页目录，页码用模块编号。
+   ★ 白名单：先只给盐湖股份 000792 开，样式确认后再往里加代码（别的研报零影响）。
+   ★ 节的划分**不写死**：从 `wb_reports.toc` 的锚点推（verdict / m1 / m5 / m10…），
+     锚在哪个模块，那一节就从那个模块起算 —— 以后增删模块不用回来改这里。
+   ★ 页码 = 模块编号（用户口径），不是打印页；所以「第一节 投资核心」那一条
+     没有对应模块，页码位写「—」，不编一个假数字。
+   ★ 条目文案取模块标题（剥 HTML），点进去靠 href="#mN" —— 和左侧竖排目录同一套锚点。 */
+var TOC_PAGE_CODES = {'000792': 1};
+function tocPageOn(){
+  var code = String((St.rep && St.rep.code) || St.code || '');
+  return !!TOC_PAGE_CODES[code];
+}
+function tocPageHtml(){
+  if(!tocPageOn() || !St.mods.length) return '';
+  var secs = [];
+  ((St.rep && St.rep.toc) || []).forEach(function(x){
+    var a = String((x && x.anchor) || '');
+    var mm = /^m(\d+)$/.exec(a);
+    secs.push({no: mm ? parseInt(mm[1], 10) : 0,
+               name: String((x && x.text) || '').trim(), items: []});
+  });
+  if(!secs.length) return '';
+  secs.sort(function(a, b){ return a.no - b.no; });
+  /* 模块归节：落在「起始模块号 ≤ 本模块号」的最后一节。toc 第一条锚在 verdict（号 0），
+     所以 m1 之前不会有模块被误分到第一节。 */
+  St.mods.forEach(function(m){
+    var no = parseInt(m.no, 10);
+    if(!isFinite(no)) return;
+    var k = 0;
+    for(var i = 0; i < secs.length; i++){ if(secs[i].no && secs[i].no <= no) k = i; }
+    var t = String(m.title || '').replace(/<[^>]*>/g, '').trim();
+    secs[k].items.push({no: no, title: t || ('模块 ' + no), anchor: 'm' + no});
+  });
+  /* 第一节（投资核心）锚在 verdict，不是一个模块 —— 补一条无页码的入口，
+     否则目录会从「第二节」开始，看着像漏了一节。 */
+  if(secs[0] && !secs[0].items.length && !secs[0].no)
+    secs[0].items.push({no: '—', title: '核心结论与评级', anchor: 'verdict'});
+  var pad = function(n){ return n < 10 ? '0' + n : '' + n; };
+  var body = secs.filter(function(s){ return s.items.length; }).map(function(s, i){
+    return '<div class="tps">' +
+      '<div class="tps-h"><em>' + pad(i + 1) + '</em>' + esc(s.name) + '</div>' +
+      s.items.map(function(it){
+        return '<a class="tpe" href="#' + attr(it.anchor) + '">' +
+                 '<span class="tpe-t">' + esc(it.title) + '</span>' +
+                 '<i class="tpe-d"></i>' +
+                 '<b class="tpe-n">' + esc(String(it.no)) + '</b>' +
+               '</a>';
+      }).join('') +
+    '</div>';
+  }).join('');
+  return '<div class="card tocpage" id="tocpage">' +
+    '<div class="tph">' +
+      '<div class="tph-l"><span class="tph-k">CONTENTS</span><b>目 录</b></div>' +
+      '<div class="tph-r"><b>' + St.mods.length + '</b>' +
+        '<em>个模块 · 右侧数字即页码（＝模块编号）</em></div>' +
+    '</div>' +
+    '<div class="tpc">' + body + '</div>' +
+  '</div>';
+}
+
 function renderMods(){
   var box = $('mods');
   if(!St.mods.length){
@@ -1263,7 +1352,8 @@ function renderMods(){
       '也可以从工作台的标的列表里点标的名称进入。</p></div>';
     return;
   }
-  var h = '';
+  /* 目录页打头（只有白名单里的研报会有内容，其余返回空串） */
+  var h = tocPageHtml();
   /* 「一句话本质」插在**最后一个模块**之前。
      ⚠️ 原先写死 String(m.no) === '31' —— 但 600456 已从 31 模块精简为 29 模块
      （2026-09-17 删掉「估值敏感性」「公司股价表现」两篇），写死编号会让它的
@@ -3997,6 +4087,196 @@ var MOD_SKELETON = [
   '投资结论与跟踪清单'
 ];
 
+/* ============================================================================
+   导出 PDF 的排版（2026-12-11 第 46 轮）
+   ----------------------------------------------------------------------------
+   用户令（原话）：「做一个导出 pdf，如果竖屏放不下的内容就用横屏，可以交叉
+     使用，但是不要出现一个内容被拆层两页的情况，比如一个表格在两页显示，
+     如果当前页放不下了那就换下一页」
+   ----------------------------------------------------------------------------
+   ★ 分页与「不许拆块」是纯 CSS 的活，在 build/report_theme.css 尾部那一段
+     （@page / break-inside）。这里只干一件事：**算出哪几个块竖版放不下**，
+     给它们打上 .pdf-land（横版页名）。
+   ★ 为什么只判表格：正文 / 图表 / 指标格 / 时间轴都是 width:100%，靠折行
+     适应，竖版从不「放不下」；表格是页面上唯一有**自然宽度**的东西 ——
+     7 列数字表挤在 640px 里能把「法定代表人」折成竖排（实测第 4 页）。
+   ★ 判据 = 表格的 max-content 宽（一格都不折行时要多宽）> 竖版版心可用宽。
+     「自然宽 803px，版心 640px」⇒ 换横版能多出 320px，这一页就值。
+   ★ POR_W 必须与 report_theme.css 的 @page 边距同源（210-14×2=182mm=688px）。
+   ============================================================================ */
+var POR_W  = 688;    /* A4 竖版版心宽：210-14×2=182mm=688px（px @96dpi） */
+var LAND_W = 1017;   /* A4 横版版心宽：297-14×2=269mm=1017px */
+var LAND_H_FIT = 640;/* 横版纸上「页眉 + 表格」能用的高度：186mm=703px 留出 63px 余量 */
+var PdfExp = {on: false, n: 0};
+
+/* 表格「一格不折行」时要多宽：克隆进探针量 max-content。
+   ★ 探针必须挂在 .card 里 —— `.card table` 那套 12px/16px 内边距与 13.6px 字号
+     只在卡片内有，挂 body 上量出来会偏小（少一格 padding 就漏判一张宽表）。 */
+function pdfWant(t, probe){
+  var cl = t.cloneNode(true);
+  /* ★ 必须带 !important：block_style.css 里写的是
+     `.card table{max-width:100% !important}` —— 普通内联样式压不住它，
+     量出来 46 张表全是 640px（= 版心宽），一张宽表都判不出来。 */
+  cl.style.setProperty('width', 'max-content', 'important');
+  cl.style.setProperty('max-width', 'none', 'important');
+  cl.style.setProperty('margin', '0', 'important');
+  probe.innerHTML = '';
+  probe.appendChild(cl);
+  var w = Math.ceil(cl.getBoundingClientRect().width);
+  probe.innerHTML = '';
+  return w;
+}
+
+/* 表格换成横版宽度后有多高 —— 决定「横排到底救不救得了它」。
+   ★ 这条不是多余的保险：002408 那种「3 列、每格一整段正文」的表，自然宽
+     2000~3000px（光看宽度全该横排），可横版纸**只有 703px 高**，塞进去一样要从
+     中间断开 —— 恰恰是用户最不要的「表格被拆两页」。横排只在「换了宽度、一页
+     装得下」时才做，否则老实留竖版（竖版纸 1009px 高，能装下更多行）。 */
+function pdfLandHeight(t, probe, w){
+  var cl = t.cloneNode(true);
+  cl.style.setProperty('width', w + 'px', 'important');
+  cl.style.setProperty('max-width', 'none', 'important');
+  cl.style.setProperty('margin', '0', 'important');
+  probe.innerHTML = '';
+  probe.appendChild(cl);
+  var h = Math.ceil(cl.getBoundingClientRect().height);
+  probe.innerHTML = '';
+  return h;
+}
+
+/* 拆掉上一轮留下的标记（幂等：重复导出 / afterprint 都走它）
+   ★ classList.remove 会把 `class=""` 这个空属性留在元素上（原本没有 class 属性的
+     元素被加过一次就永久多了个空属性）—— 逐块比对 innerHTML 时能看出 117 字符的
+     残差，所以顺手把空 class 属性摘掉，DOM 回到点「导出」之前的样子。 */
+function pdfClear(){
+  var i, xs = document.querySelectorAll('#mods .pdf-cap');
+  for(i = 0; i < xs.length; i++){
+    if(xs[i].parentNode) xs[i].parentNode.removeChild(xs[i]);
+  }
+  xs = document.querySelectorAll('#mods .pdf-land');
+  for(i = 0; i < xs.length; i++){
+    xs[i].classList.remove('pdf-land');
+    if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
+  }
+  PdfExp.n = 0;
+}
+
+function pdfPlan(){
+  pdfClear();
+  var cards = document.querySelectorAll('#mods > .card');
+  var n = 0;
+  for(var i = 0; i < cards.length; i++){
+    var card = cards[i];
+    var cs = getComputedStyle(card);
+    var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    var inner = POR_W - padL - padR;                       /* 竖版真的能用的宽度 */
+    var screenInner = card.clientWidth - padL - padR;
+    if(!(inner > 0)) continue;
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;' +
+                          'pointer-events:none;width:' + inner + 'px;';
+    card.appendChild(probe);
+    var kids = [].slice.call(card.children);
+    for(var j = 0; j < kids.length; j++){
+      var b = kids[j];
+      if(b === probe) continue;
+      if((' ' + (b.className || '') + ' ').indexOf(' rpt-ops ') >= 0) continue;
+      /* 只判卡片的直接子块：表格若在 .grid2 半栏里，横版也救不了它（页名落在格子
+         上不保证生效），那种交给竖版折行 —— 宁可窄，不要出不去的横页。 */
+      if(b.parentNode !== card) continue;
+      /* ★ 只认「表格本身」或「纯表格包装层（几乎没字）」。
+         002408 / 000792 都有这种结构：一个 `<div>` 里既有一段正文、又带一张宽表。
+         第一版把整个 div 标成横版，结果**整段叙述**被拖到横版纸上、还从中间断成
+         三页（实测 000792 第 8~10 页全是正文，比原来更糟）。正文块绝不动。 */
+      var tbs = (b.tagName === 'TABLE') ? [b] : [];
+      if(!tbs.length){
+        var innerT = b.querySelectorAll('table');
+        if(innerT.length === 1 && String(b.textContent || '').replace(/\s+/g, '').length <= 160){
+          tbs = [innerT[0]];
+        }
+      }
+      if(!tbs.length) continue;
+      var ratio = screenInner > 0 ? (b.getBoundingClientRect().width / screenInner) : 1;
+      var avail = Math.round(inner * Math.min(ratio, 1));
+      var want = 0;
+      for(var t = 0; t < tbs.length; t++){
+        var w = pdfWant(tbs[t], probe);
+        if(w > want) want = w;
+      }
+      /* ★ 门槛不是「只要超一点就横排」：实测 000792 的 46 张表里有 20 张超过版心，
+         多数只超十几到一百来像素（比如 652 vs 640）—— 为这 12px 单开一张横版纸，
+         读者要翻纸、要扭视角，收益却是零。三条都要过：
+           ① 确实宽出 150px 以上（挤出来的空间看得见）；
+           ② 比版心宽出 35% 以上（真的「放不下」，不是正好卡边）。
+              002408 实测：1.25 那条线会让一张 4 行的「价格—价差表」独占一页横版、
+              下面 3/4 全空；1.35 才能把这种「只是表头长」的小表挡回去。
+           ③ 换到横版宽度后高度必须 ≤ 640px（横版纸正文高只有 703px，还要留页眉）：
+              装不下就别硬转，转过去一样会被切成两页。
+         按 000792 实测，三条合起来命中 5 张：m2 1928 / m8 1016 / m11 991 /
+         m19 920 / m4 885 —— 正是那几张「字被挤成竖排」的宽表。 */
+      if(want - avail < 150 || want < avail * 1.35) continue;
+      var landInner = LAND_W - padL - padR;
+      var fits = true;
+      for(var t2 = 0; t2 < tbs.length; t2++){
+        if(pdfLandHeight(tbs[t2], probe, landInner) > LAND_H_FIT) fits = false;
+      }
+      if(!fits) continue;
+
+      var mm = /^m(\d+)$/.exec(card.id || '');
+      var ttl = card.querySelector('h2');
+      var ttlTxt = ttl ? String(ttl.textContent || '').replace(/^\s*\d+\s*/, '').trim() : '';
+      /* ★ 如果这张宽表就是模块的第一块，模块标题（h2）会被换页逼着留在上一页页底
+         —— 实测第 5 页只有一行「2 公司历史沿革」，下面 55% 全是空白，比拆表还难看。
+         把 h2 一起标成横版，让「标题 + 宽表」一起挪到横版纸上；这时页眉只留
+         「宽表 · 横排」，不重复报一遍模块名。 */
+      /* ★ 前面紧挨着一个标题（h2 模块名 / h3 h4 小节名）就一起搬到横版纸上：
+         换页名是**强制分页**，`break-after:avoid` 压不住它 —— 不让标题跟着走，
+         它就孤零零留在竖版页页底（实测第 13 页「业务板块与产品」下面空了 55%，
+         第 5 页「2 公司历史沿革」整页只剩一行标题）。
+         ⚠️ 往回找时要跳过 `.rpt-ops`（「编辑本模块」按钮条）：它屏幕上 display:none，
+         但仍是 DOM 节点 —— 直接取 previousElementSibling 会拿到它，永远判不中。 */
+      var prev = b.previousElementSibling;
+      while(prev && prev.nodeType === 1 && (' ' + (prev.className || '') + ' ').indexOf(' rpt-ops ') >= 0){
+        prev = prev.previousElementSibling;
+      }
+      var isH  = !!(prev && /^H[234]$/i.test(prev.tagName) && prev.parentNode === card);
+      var pullH2 = !!(isH && /^H2$/i.test(prev.tagName));
+      var cap = document.createElement('div');
+      cap.className = 'pdf-cap';
+      /* h2 就在这张纸上，页眉再报一遍模块名是废话；h3/h4 是小节名，
+         页眉仍要带「第 N 节 · 模块名」，读者才知道这一页属于哪一章。 */
+      var lead = pullH2 ? '' : ('第 ' + esc(mm ? mm[1] : '') + ' 节' + (ttlTxt ? ' · ' + esc(ttlTxt) : ''));
+      cap.innerHTML = lead + (lead ? ' ' : '') + '<em>宽表 · 横排</em>';
+      /* 页眉的位置分两种：
+         · 拉来的是 h2（模块名）⇒ 页眉排在标题**后面**，读起来是「2 公司历史沿革
+           → 宽表 · 横排 → 表」，标题仍是这一页的头；
+         · 拉来的是 h3/h4（小节名）⇒ 页眉排在小节名**前面**当页眉用。 */
+      var anchor = (isH && !pullH2) ? prev : b;
+      anchor.parentNode.insertBefore(cap, anchor);
+      cap.className = 'pdf-cap pdf-land';
+      if(isH) prev.classList.add('pdf-land');
+      b.classList.add('pdf-land');
+      n++;
+    }
+    if(probe.parentNode) probe.parentNode.removeChild(probe);
+  }
+  PdfExp.n = n;
+  return n;
+}
+
+/* 直接按 Ctrl+P / 菜单里的「打印」也要走同一套排版 —— 不然用户绕过按钮，
+   拿到的还是「宽表挤成竖排 + 表格被切两页」的老样子。
+   ★ 放在 beforeprint 里：浏览器此时还没开始分页，改 DOM 来得及被算进去。 */
+window.addEventListener('beforeprint', function(){
+  if(PdfExp.on) return;
+  PdfExp.on = true;
+  try{ pdfPlan(); }catch(e){}
+});
+window.addEventListener('afterprint', function(){
+  PdfExp.on = false;
+  pdfClear();            /* 屏幕上的页眉/页名标记一律拆掉，页面回到原样 */
+});
+
 var Rpt = {
   /* ---------------- 导航 ---------------- */
   back: function(){ location.href = 'index.html'; },
@@ -4009,6 +4289,19 @@ var Rpt = {
     render();
     if(St.edit){ toast('已进入编辑模式 —— 每张卡片右上角、每张图表右上角都能点开编辑', 'ok'); }
     else { this.closeDrawer(); }
+  },
+  /* 导出 PDF（2026-12-11 第 46 轮）：排一次版 → 弹系统打印窗 → 用户选「另存为 PDF」。
+     ★ 不用 jsPDF / html2canvas 那套前端生成：本站是**单文件、无外部依赖**，
+       引两个 300KB 的库既破坏「一个 HTML 走天下」，中文嵌字又要额外塞字体。
+       浏览器自带的打印引擎分页最准（它认识 break-inside），还能保留可选中文字。 */
+  exportPdf: function(){
+    var n = 0;
+    try{ n = pdfPlan(); }catch(e){ n = 0; }
+    PdfExp.on = true;                 /* 下面 window.print() 会触发 beforeprint，别重复排 */
+    toast(n ? ('已排版：' + n + ' 处宽表改用横版，其余 A4 竖版 —— 在打印窗口里选「另存为 PDF」')
+            : '已排版：全部 A4 竖版 —— 在打印窗口里选「另存为 PDF」', 'ok');
+    /* 让 toast 与新页名先落进布局，再弹打印窗（否则某些版本会拿旧布局分页） */
+    setTimeout(function(){ window.print(); }, 150);
   },
   openDrawer: function(tab, keepSel){
     UI.tab = tab || UI.tab || 'head';
