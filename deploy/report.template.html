@@ -826,6 +826,7 @@ function render(){
   document.title = (St.rep && (St.rep.name || St.rep.code) ? (St.rep.name || St.rep.code) + ' · ' : '') + '深度研究报告';
   renderBar(); renderHero(); renderVerdict(); renderKpis(); renderToc(); renderMods(); renderFoot();
   sqSvg();               /* 内联 SVG（股权结构图等）的 rx 圆角压平 —— CSS 管不到 */
+  btCleanGhost(document.getElementById('mods') || document);  /* 空壳 details → 浏览器会补「详细信息」（2026-12-11） */
   btFoldSrc();           /* 来源脚注：默认收起，点一下展开（2026-12-07） */
   btRepaint();           /* 库里内联旧色 → 新色板（2026-12-07） */
   scPaintAll(document);  /* 评分三色：库里的模块 html 只带环色，数字/徽标/总分条在这里统一刷 */
@@ -905,6 +906,43 @@ function sqSvg(){
      （打印时由 @media print 强制展开）。
    ★ 幂等：已折过的（data-fold=1）跳过，重复调用不会套娃。
    ---------------------------------------------------------------- */
+/* ----------------------------------------------------------------
+   空壳 <details> 清理（2026-12-11）
+   ----------------------------------------------------------------
+   现象：编辑时把一段「展开全文」的 summary 连同正文一起删掉，只剩
+   `<details open=""></details>`。这种 details **没有 summary** ⇒ 浏览器
+   用自己的默认文案补一个摘要（中文 UI 就是「详细信息」），且因为是 open，
+   页面上就出现一条「▼ 详细信息」。
+
+   ★ 那四个字**不在 DOM 里**（是浏览器的 UI 文案）⇒ contenteditable 选不中、
+     Backspace 也删不掉 —— 用户看到一条怎么都删不掉的幽灵条。
+   ⇒ 渲染与保存各清一遍：没有 summary、summary 没字、正文也空的，直接移除；
+     外层 li 若因此变空，连 li 一起收掉。
+   ★ 只清「空」的：`.rsrc`（来源折叠）有 summary 有正文，不受影响；
+     正文只有图表的（svg/img/table）也算有内容，不删。
+   ---------------------------------------------------------------- */
+function btCleanGhost(root){
+  var ds = (root || document).querySelectorAll('details');
+  for(var i = ds.length - 1; i >= 0; i--){
+    var d = ds[i], s = d.querySelector('summary');
+    var hasHead = !!(s && String(s.textContent || '').replace(/\s+/g, ''));
+    var hasBody = false;
+    for(var k = 0; k < d.children.length && !hasBody; k++){
+      var c = d.children[k];
+      if(c === s) continue;
+      if(String(c.textContent || '').replace(/\s+/g, '') || c.querySelector('svg,img,table,iframe,[data-chart]')) hasBody = true;
+    }
+    if(hasHead || hasBody) continue;
+    var li = d.parentNode;
+    if(li) li.removeChild(d);
+    if(li && li.tagName === 'LI' &&
+       !String(li.textContent || '').replace(/\s+/g, '') &&
+       !li.querySelector('svg,img,table,iframe,[data-chart]') && li.parentNode){
+      li.parentNode.removeChild(li);
+    }
+  }
+}
+
 function btFoldSrc(root){
   var ps = (root || document).querySelectorAll('p.src');
   for(var i = 0; i < ps.length; i++){
@@ -5119,6 +5157,9 @@ function rteLoad(html){
 function rteSave(html){
   var box = document.createElement('div');
   box.innerHTML = sanitizeHtml(html);
+  /* ★ 空壳 <details> 一律不写回库：没 summary 的 details 会被浏览器补一句默认文案
+     （中文 UI 就是「详细信息」），在编辑区里还选不中、删不掉（2026-12-11）。 */
+  btCleanGhost(box);
   var cs = box.querySelectorAll('.rte-chip[data-chart]');
   for(var i = 0; i < cs.length; i++){
     var c = cs[i];
