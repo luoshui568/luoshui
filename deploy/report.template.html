@@ -4185,6 +4185,12 @@ function pdfClear(){
     if(xs[i].style && xs[i].style.getPropertyValue('--tl-w')) xs[i].style.removeProperty('--tl-w');
     if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
   }
+  /* 一模块一页的分页标记（第 47 轮）——同一套清理纪律 */
+  xs = document.querySelectorAll('#mods .pdf-mod');
+  for(i = 0; i < xs.length; i++){
+    xs[i].classList.remove('pdf-mod');
+    if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
+  }
   /* 拆掉 --tl-w 之后，屏幕上的列宽要按当前窗口重算回来（tlFit 在打印媒体下是让位的，
      回到屏幕后不会自己再跑；不补这一下，屏幕上会残留纸上的 112px 窄列）。 */
   if(typeof tlFit === 'function'){ try{ tlFit(); }catch(e){} }
@@ -4383,6 +4389,35 @@ function pdfPlan(){
     if(probe.parentNode) probe.parentNode.removeChild(probe);
   }
   PdfExp.n = n;
+
+  /* ── ⑤ 一模块一页（2026-12-11 第 47 轮）──
+     用户令：「按每个模块为一页，看看效果」。
+     只加在**从竖版页开头**的模块上，两种例外都不加：
+       · 本卡首块已是 .pdf-land（起手就换横版纸，页名本身已换页）；
+       · 上一张卡片以 .pdf-land 收尾（页名转回竖版，同样已经换页）。
+     否则会多出一张只有页眉的空白纸。 */
+  function pdfReal(el, last){
+    var k = last ? el.lastElementChild : el.firstElementChild;
+    while(k){
+      if((' ' + (k.className || '') + ' ').indexOf(' rpt-ops ') < 0) return k;
+      k = last ? k.previousElementSibling : k.nextElementSibling;
+    }
+    return null;
+  }
+  for(var c2 = 1; c2 < cards.length; c2++){
+    var cd = cards[c2];
+    var f1 = pdfReal(cd, false), f0 = pdfReal(cards[c2 - 1], true);
+    if(f1 && f1.classList && f1.classList.contains('pdf-land')) continue;
+    if(f0 && f0.classList && f0.classList.contains('pdf-land')) continue;
+    cd.classList.add('pdf-mod');
+  }
+
+  /* ── ⑥ 不做整体缩放（2026-12-11 实测结论）──
+     试过给「刚好超一页」的模块加 zoom + width 反补偿，想把它们压回一页：
+     Chromium **打印分页按未缩放的布局高度算**，模块照样断成两页，而视觉宽度
+     又只占 70%（zoom 与 width% 在打印里的换算不跟屏幕一致），结果是「没省页、
+     还缩窄、右边一条白」。要真让长模块贴着纸走，只有改字号与间距（重排版），
+     不属于「保持 PC 版式不动」的范围内 —— 所以这里什么都不做。 */
   return n;
 }
 
