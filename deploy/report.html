@@ -956,9 +956,9 @@ echarts.registerMap('china',{"type":"FeatureCollection","features":[{"type":"Fea
        页面级横向滚动条。现在列宽固定 + .h-track 自己滚，探出已无意义。 */
   }
 
-  /* ★ 2026-12-11：这条必须加 `screen and` —— 打印 A4 竖版的布局视口只有 794px，
-     会一头扎进 860px 断点，把时间轴在纸上拆成竖排；而 pdfPlan() 是在屏幕视口量高度的，
-     两套版式对不上，横竖版判定全乱。加 screen 后「纸上永远走 PC 版式」。 */
+  /* ★ 这条带 `screen and`：手机版式（时间轴拆成竖排）只给屏幕用。
+     打印时布局视口只有 794px，会一头扎进 860px 断点，把时间轴在纸上拆成竖排
+     —— 用户要的是「纸上沿用 PC 版式」，所以打印态必须跳过这条。 */
   @media screen and (max-width:860px){
     /* ⚠️ overflow 必须整个 reset（不能只写 overflow-x:visible —— 另一轴非 visible 时
        CSS 会把 visible 折算成 auto，等于没改）。竖排不需要任何横向滚动。 */
@@ -1960,148 +1960,6 @@ echarts.registerMap('china',{"type":"FeatureCollection","features":[{"type":"Fea
   body{background-color:#f9f8f4 !important;background-image:none !important;}
   .card{border:none !important;}
 
-/* ================================================================
-   第 46 轮（2026-12-11）：导出 PDF · A4 竖横混排 + 内容块不许跨页
-   ----------------------------------------------------------------
-   用户令（原话）：「做一个导出 pdf，如果竖屏放不下的内容就用横屏，可以
-     交叉使用，但是不要出现一个内容被拆层两页的情况，比如一个表格在两页
-     显示，如果当前页放不下了那就换下一页」
-   ----------------------------------------------------------------
-   ① 纸张：默认 A4 竖版；标了 `.pdf-land` 的块换成 A4 横版（CSS 页名 land）。
-      ★ 为什么用「页名」而不是 transform:rotate —— 换页名换的是**那张纸**，
-        横过来的是纸，字仍然是正的；rotate 连字一起转，手机上看要扭脖子。
-      ★ 页名一变，浏览器必须换页 ⇒ 横版块天然独占纸张，不会和竖版内容挤在
-        一张纸上；它后面的内容回到默认页名（auto）就自动回到竖版。所以
-        「一页竖、一页横、再一页竖」是 CSS 自己分好的，不用 JS 算页码。
-      ★ Chromium / Edge 支持这种混排（实测 Edge 输出 210×297 / 297×210 /
-        210×297 三页）；Firefox 与 Safari 把横版页降级成竖版 —— 内容一个
-        字不丢，只是那张纸不转，属于可接受的优雅降级。
-   ② 版心：竖版 210-14×2=182mm=**688px**、横版 297-14×2=269mm=**1017px**
-      （CSS px 按 96dpi 折算）。JS 排版（report.template.html 的 `pdfPlan()`）
-      用的是同一组数字：**改这里的 margin 必须同步改那边的 POR_W**，
-      否则宽表会漏判 —— 竖版版心算大了，本该横排的表还留在竖版里挤。
-   ③ 不许拆块：表格（含表头行）/ 图表 / 指标格 / 结论块 / 时间轴节点 / 图片
-      一律 break-inside:avoid；标题 break-after:avoid（标题不许孤零零留在页底）。
-      ★ 只有「比一整页还高」的块才会被浏览器强制拆开（分页是不可抗力），
-        那种情况退化成**按行**拆，不会拆掉半行字。
-      ★ 表格的 thead 默认就是 table-header-group，真被拆开时每页都会重印表头。
-   ④ 去阴影：box-shadow 印在纸上是**一坨灰边**（实测第 4 页卡片上沿一条灰杠、
-      第 5 页时间轴卡片背后一层灰底、卡片被换页切断处一道灰框），
-      打印时统一压平，层次交给发丝线。
-   ⑤ 动画归零：卡片入场是 `animation:rptIn .5s both`，起点 opacity:0 —— 刚打开
-      就打印（动画没跑完）会把整张卡印成空白。打印态一律 animation:none + opacity:1。
-   ================================================================ */
-/* ★ 第 48 轮：页边距 14/15mm → 10/12mm。每模块一页 + 整块缩放时，版心每多
-   1mm 就是每个模块的字都能大 1% —— 四周 10mm 也仍然在打印机不可印区（通常 5mm）之外。 */
-@page{size:A4 portrait;margin:10mm 10mm 12mm;}
-@page land{size:A4 landscape;margin:12mm 14mm 12mm;}
-.pdf-land{page:land;}
-/* ★ 两个横版组紧挨着（中间没有竖版块）时，页名不变 ⇒ 浏览器把它们当同一张横版纸
-   往下排，装不下就拦腰切断（实测 m2：表 323 + 时间轴 530 = 853px，时间轴被切在
-   页底）。由 pdfPlan 给后一组的页眉加 .pdf-break 强制换纸。 */
-.pdf-break{break-before:page !important;page-break-before:always !important;}
-
-/* ★ 一模块一页（2026-12-11 第 47 轮）：每个模块从新的一张纸开始。
-   由 pdfPlan 给 #mods 里的卡片加 .pdf-mod（第 48 轮起横版停用，一刀切全加）。
-   ★ 分页只是「模块之间不共享页」；模块本身比一页高，由 pdfPlan ⑥ 的
-     `zoom + width 反补偿` 整块压进一页 —— 压不下去的再往下流（见 pdf-over）。
-   ★ margin 归零：卡片自带 margin-bottom:20px，页尾那 20px 会把下一页顶掉
-     一截（Chromium 对页尾 margin 处理不一致，实测会多出一张只有一小条的纸）。 */
-.pdf-mod{
-  break-before:page !important;page-break-before:always !important;
-  margin-top:0 !important;margin-bottom:0 !important;
-}
-/* 缩到下限（0.46）仍超过一页的模块。纸缝处补一行说明，读者不会以为漏页。 */
-.pdf-over{break-inside:auto !important;}
-
-/* 横版页上那张宽表的页眉：「第 3 节 · 股东结构　宽表 · 横排」
-   —— 横版页是独立一张纸，没有它读者不知道自己在读哪一节（由 JS 插，印完就删）。
-   ★ 屏幕上 display:none：万一 afterprint 没触发（打印窗崩了 / 用户强退），
-     残留的页眉也不会跑到成品页面上。只在 print 媒体里显形。 */
-.pdf-cap{display:none;}
-
-@media print{
-  .pdf-cap{
-    display:block;margin:0 0 8px;padding:0 0 6px;
-    border-bottom:1px solid #e8e6e0;
-    font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#a83024;
-  }
-  .pdf-cap em{font-style:normal;color:#9a948c;font-weight:600;margin-left:8px;letter-spacing:0;}
-}
-
-@media print{
-  /* ② 版心吃满纸张：屏幕上是 1060px 居中，A4 竖版只有 182mm，不收掉就左右各空一截 */
-  .wrap{max-width:none !important;padding:0 !important;margin:0 !important;}
-  html,body{background:#fff !important;background-image:none !important;}
-  /* 背景光斑是 position:fixed 的装饰，印出来会在纸张边缘留一圈脏渐变 */
-  .bg-orbs{display:none !important;}
-
-  /* ④ 阴影压平（含内联 shadow 的卡片 / 表格 / 图表框）
-     ★ 必须带 `body` 前缀：block_style.css 里写的是
-       `.card table{box-shadow:0 22px 56px -30px … !important}`，而 block_style
-       是 build.py 在本文件**之后**拼进去的 —— 同特异度、后写的赢，不加前缀压不住。
-       （实测横版页那张表左沿一直挂着一团灰影，就是这个原因。） */
-  body .card, body .stat, body .verdict, body .essence, body .logic,
-  body .chart-box, body .hist .h-card, body .card table, body .card tr,
-  body .card td, body .card th, body .tocpage, body .kv,
-  body .grid2, body .grid3, body .grid4, body .tl-item, body .chain .node,
-  body .card h2 .no, body .card .rpt-chartwrap{
-    box-shadow:none !important;
-  }
-  .card{background:#fff !important;background-image:none !important;}
-
-  /* ⑤ 入场动画归零（见段首第 ⑤ 条） */
-  .card,.stat,.verdict,.essence,.criteria,.kv,.logic{
-    animation:none !important;opacity:1 !important;transform:none !important;
-  }
-
-  /* ③ 不许拆块
-     ★ 原子块不能只挂在 `.card` 下面：首屏那 8 格 KPI（`#kpis`）是卡片**外面**的
-       顶层元素，第一版漏了它，PDF 第 1 页底部两张指标卡被切成半截（截图才发现）。 */
-  table, tr,
-  .chart-box, [data-chart], canvas, svg, img,
-  .kv-grid, .kv, .verdict, .logic, .essence, .iflow, .ifb,
-  .stat, .tl-item, .chain .node, .h-node, .h-card,
-  .tocpage .tps, .pdf-cap, .src, #kpis,
-  .card table, .card tr,
-  .card .chart-box, .card [data-chart], .card canvas, .card svg, .card img,
-  .card .kv-grid, .card .kv, .card .verdict, .card .logic, .card .essence,
-  .card .iflow, .card .ifb, .card .stat, .card .tl-item, .card .chain .node,
-  .card .grid2 > *, .card .grid3 > *, .card .grid4 > *,
-  .card .h-node, .card .h-card, .card .src{
-    break-inside:avoid !important;page-break-inside:avoid !important;
-  }
-  /* 标题不许孤零零留在页底 */
-  .card > h2, .card h3, .card h4, .tocpage .tps-h, .pdf-cap{
-    break-after:avoid !important;page-break-after:avoid !important;
-  }
-  /* 段落别只剩一两行留在页首/页尾 */
-  .card p, .card li{orphans:3;widows:3;}
-
-  /* ⑥ 时间轴：纸上一律沿用 PC 端原版式（横向轨道 + 卡片上下交错）
-     ------------------------------------------------------------------
-     ★ 2026-12-11 用户否掉了第 46 轮做的「一年一行」竖排重排：
-       「保持 pc 端页面的版式不要动，比如这个历史沿革就用 pc 端的横屏放下」。
-       屏幕上它本来就是**横向可滚动**的轨道（`.h-track` overflow-x:auto，列宽
-       --tl-w 固定，11 个节点 ≈ 1670px 宽）。纸上只要做两件事：
-         · 让轨道完整摊开（overflow 全 visible）—— 屏幕上折叠的部分是滚动区，
-           纸上不摊开就直接消失；
-         · 放不下就**等比缩小**，缩多少由 pdfPlan 的 pdfFitHist() 按 .h-nodes 的
-           scrollWidth 现算（节点数各篇不同，绝不写死一个缩比）。
-       高度仍然完全交给 @supports 里那套 grid 自适应（2026-10-14 为「卡片溢出
-       遮挡标题」重做的那版）—— 这里一个字都不改，改了就回到老病上。
-       箭头 / 滑动提示 / 「展开全文」都是屏幕交互物，纸上没有意义。 */
-  .hist{overflow:visible !important;}
-  .hist .h-track{overflow:visible !important;height:auto !important;padding-bottom:0 !important;}
-  .hist .h-nodes{min-width:0 !important;padding-bottom:0 !important;}
-  .hist .h-card .h-txt{-webkit-line-clamp:unset !important;display:block !important;overflow:visible !important;}
-  .hist .h-more,.hist .tl-hint,.hist .tl-nav{display:none !important;}
-  /* 年份胶囊自带 `box-shadow:0 4px 12px rgba(142,47,59,.3)`：屏幕上柔和，印到纸上并
-     叠了 zoom 之后变成一块**边界生硬的淡粉色方块**贴在卡片顶上（用户截图里那种
-     「重影」就是它）。纸上不要阴影。 */
-  .hist .h-year{box-shadow:none !important;}
-}
-
 
 /* ============================================================
    研报页附加样式（顶部操作条 / 编辑抽屉 / 图表工具条 / 空态）
@@ -2465,10 +2323,6 @@ table.rpt-grid th .gsort:hover{background:#c0392b;border-color:#c0392b;color:#ff
 .rpt-nbox .legend .mk{flex:0 0 auto;font-weight:800;color:#96281e;background:#fff4f4;
   border:1px solid #f2d2d6;border-radius:0;padding:1px 7px;font-size:11.5px;white-space:nowrap;margin-top:3px}
 .rpt-nbox .ft{padding:12px 18px;border-top:1px solid #f0efed;display:flex;justify-content:flex-end;gap:8px}
-/* 导出 PDF 引导层（2026-12-11）：左边「不再提示」、右边两个按钮 */
-.rpt-nbox .ft .lft{margin-right:auto;display:flex;align-items:center;gap:6px;
-  font-size:12.5px;color:#6b665e;cursor:pointer;user-select:none}
-.rpt-nbox .ft .lft input{margin:0;cursor:pointer}
 .rpt-nbox .ft button{border:1px solid #ded9cd;background:#fff;color:#3d3a33;cursor:pointer;
   padding:7px 16px;font-size:13px;font-weight:700;border-radius:0;font-family:inherit}
 .rpt-nbox .ft button:hover{background:#faf7ef}
@@ -4511,8 +4365,6 @@ tbody.tf-rest{ display:none; }
 </aside>
 <div class="rpt-pmask" id="rptPMask"></div>
 <div class="rpt-nmask" id="rptNMask" onclick="if(event.target===this)Rpt.closeNotes()"></div>
-<!-- 导出 PDF 引导（2026-12-11 用户「另存为 PDF，没有这个」；内容由 Rpt.pdfHelp() 填） -->
-<div class="rpt-nmask" id="rptXMask" onclick="if(event.target===this)Rpt.closePdf()"></div>
 <!-- 时间轴卡片全文弹窗（内容由 Rpt.histNav() 填） -->
 <div class="rpt-hmask" id="rptHMask" onclick="if(event.target===this)Rpt.closeHist()"></div>
 <!-- 公司资料库（内容由 Rpt.files() / Rpt.fRender() 填；文件本体在 CloudBase 存储 bucket company-files） -->
@@ -4885,8 +4737,8 @@ function renderBar(){
         (St.edit ? '✅ 完成编辑' : '✏️ 编辑数据') + '</button>';
   if(St.edit) h += '<button class="rbtn pri" onclick="Rpt.openDrawer(\'head\')">🗂 数据管理面板</button>';
   h += '<button class="rbtn" onclick="Rpt.openDrawer(\'new\')">＋ 新建研报</button>';
-  h += '<button class="rbtn" onclick="Rpt.exportPdf()" title="导出 PDF：A4 竖版为主，宽表自动换成横版；任何表格 / 图表都不会被切到两页。第一次点会说明「另存为 PDF」在打印窗口的什么位置">⬇ 导出 PDF</button>';
   h += '<button class="rbtn" onclick="Rpt.files()" title="上传 / 查看 / 下载这家公司的资料">📂 公司资料库</button>';
+  h += '<button class="rbtn" onclick="Rpt.downloadHtml()" title="把当前这一页存成一个独立的 HTML 文件：双击就能打开，图表、表格、排版都在，不需要联网">⬇ 下载研报 HTML</button>';
   /* 整屏阅读（2026-12-10）：标签按当前状态生成，renderBar 重跑也不会回退成「全屏」 */
   var _fs = document.documentElement.classList.contains('rfs');
   h += '<button class="rbtn" id="rfsBtn" onclick="toggleRFS()" title="' +
@@ -5319,15 +5171,6 @@ function tlArrowPos(){
 }
 
 function tlFit(){
-  /* ★ 2026-12-11：打印媒体下必须让位。
-     纸上的时间轴列宽由 pdfPlan 的 pdfHistFit() 按「横版版心 ÷ 节点数」精确算，
-     而打印时视口会从屏幕宽跳到纸宽（触发 resize），tlFit 又会把 --tl-w 抢回 152
-     —— 11 个节点就是 1672px，A4 横版版心只有 1017px，后半截直接被切在纸外；
-     同时 pdfHistFit 加的 zoom 还在，等于「缩了一次又撑出去一次」，越弄越糟
-     （实测纸上卡片被压成一条条、右边几张直接没了）。 */
-  var printing = false;
-  try{ printing = window.matchMedia('print').matches; }catch(e){}
-  if(printing) return;
   var MIN_FIT = 132;      /* 一屏放得下就不滚动的下限。实测轨道可视宽 976px：
                              7 节点 → 每列 137px（放得下，不滚动）；9 节点 → 106px（太窄，拉回 152 滑动）。
                              132 是「每行还能排 10 个字」的底线，再窄就不如让用户滑。 */
@@ -7957,413 +7800,6 @@ var MOD_SKELETON = [
   '投资结论与跟踪清单'
 ];
 
-/* ============================================================================
-   导出 PDF 的排版（2026-12-11 第 46 轮）
-   ----------------------------------------------------------------------------
-   用户令（原话）：「做一个导出 pdf，如果竖屏放不下的内容就用横屏，可以交叉
-     使用，但是不要出现一个内容被拆层两页的情况，比如一个表格在两页显示，
-     如果当前页放不下了那就换下一页」
-   ----------------------------------------------------------------------------
-   ★ 分页与「不许拆块」是纯 CSS 的活，在 build/report_theme.css 尾部那一段
-     （@page / break-inside）。这里只干一件事：**算出哪几个块竖版放不下**，
-     给它们打上 .pdf-land（横版页名）。
-   ★ 为什么只判表格：正文 / 图表 / 指标格 / 时间轴都是 width:100%，靠折行
-     适应，竖版从不「放不下」；表格是页面上唯一有**自然宽度**的东西 ——
-     7 列数字表挤在 640px 里能把「法定代表人」折成竖排（实测第 4 页）。
-   ★ 判据 = 表格的 max-content 宽（一格都不折行时要多宽）> 竖版版心可用宽。
-     「自然宽 803px，版心 640px」⇒ 换横版能多出 320px，这一页就值。
-   ★ POR_W 必须与 report_theme.css 的 @page 边距同源（210-14×2=182mm=688px）。
-   ============================================================================ */
-var POR_W  = 718;    /* A4 竖版版心宽：210-10×2=190mm=718px（px @96dpi）★ 与 @page margin 同源 */
-var LAND_W = 1017;   /* A4 横版版心宽：297-14×2=269mm=1017px */
-/* ★ 第 48 轮（2026-12-11）用户令：「每个模块帮我压缩进一页里面全部改成竖屏显示」。
-   横版逻辑整段停用（代码留着，改回 true 即恢复「宽表转横版」的老方案）。
-   现在所有内容都落在 A4 竖版纸上，宽表靠 ⑥ 的整体缩放压进 688px 版心。 */
-var PDF_LAND = false;
-var LAND_H_FIT = 640;/* 横版纸上「页眉 + 表格」能用的高度：186mm=703px 留出 63px 余量 */
-var PdfExp = {on: false, n: 0, help: false};
-
-/* 表格「一格不折行」时要多宽：克隆进探针量 max-content。
-   ★ 探针必须挂在 .card 里 —— `.card table` 那套 12px/16px 内边距与 13.6px 字号
-     只在卡片内有，挂 body 上量出来会偏小（少一格 padding 就漏判一张宽表）。 */
-function pdfWant(t, probe){
-  var cl = t.cloneNode(true);
-  /* ★ 必须带 !important：block_style.css 里写的是
-     `.card table{max-width:100% !important}` —— 普通内联样式压不住它，
-     量出来 46 张表全是 640px（= 版心宽），一张宽表都判不出来。 */
-  cl.style.setProperty('width', 'max-content', 'important');
-  cl.style.setProperty('max-width', 'none', 'important');
-  cl.style.setProperty('margin', '0', 'important');
-  probe.innerHTML = '';
-  probe.appendChild(cl);
-  var w = Math.ceil(cl.getBoundingClientRect().width);
-  probe.innerHTML = '';
-  return w;
-}
-
-/* 表格换成横版宽度后有多高 —— 决定「横排到底救不救得了它」。
-   ★ 这条不是多余的保险：002408 那种「3 列、每格一整段正文」的表，自然宽
-     2000~3000px（光看宽度全该横排），可横版纸**只有 703px 高**，塞进去一样要从
-     中间断开 —— 恰恰是用户最不要的「表格被拆两页」。横排只在「换了宽度、一页
-     装得下」时才做，否则老实留竖版（竖版纸 1009px 高，能装下更多行）。 */
-function pdfLandHeight(t, probe, w){
-  var cl = t.cloneNode(true);
-  cl.style.setProperty('width', w + 'px', 'important');
-  cl.style.setProperty('max-width', 'none', 'important');
-  cl.style.setProperty('margin', '0', 'important');
-  probe.innerHTML = '';
-  probe.appendChild(cl);
-  var h = Math.ceil(cl.getBoundingClientRect().height);
-  probe.innerHTML = '';
-  return h;
-}
-
-/* 拆掉上一轮留下的标记（幂等：重复导出 / afterprint 都走它）
-   ★ classList.remove 会把 `class=""` 这个空属性留在元素上（原本没有 class 属性的
-     元素被加过一次就永久多了个空属性）—— 逐块比对 innerHTML 时能看出 117 字符的
-     残差，所以顺手把空 class 属性摘掉，DOM 回到点「导出」之前的样子。 */
-function pdfClear(){
-  var i, xs = document.querySelectorAll('#mods .pdf-cap');
-  for(i = 0; i < xs.length; i++){
-    if(xs[i].parentNode) xs[i].parentNode.removeChild(xs[i]);
-  }
-  xs = document.querySelectorAll('#mods .pdf-land');
-  for(i = 0; i < xs.length; i++){
-    xs[i].classList.remove('pdf-land');
-    /* ★ 时间轴在纸上被 zoom 缩过（pdfHistZoom），这里必须复位 —— 否则点过一次
-       「导出 PDF」，屏幕上的时间轴会一直保持缩小，得刷新页面才回来。 */
-    if(xs[i].style && xs[i].style.zoom) xs[i].style.zoom = '';
-    if(xs[i].style && xs[i].style.getPropertyValue('--tl-w')) xs[i].style.removeProperty('--tl-w');
-    if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
-  }
-  /* 一模块一页的分页标记 + 模块压缩（第 48 轮）——同一套清理纪律。
-     ★ zoom 与那条反补偿宽度必须**一起**摘掉：只摘 zoom 不摘 width，卡片会停在
-       100/z% 宽（z=0.5 时 200%），屏幕直接横向溢出。 */
-  xs = document.querySelectorAll('#mods > .card');
-  for(i = 0; i < xs.length; i++){
-    xs[i].classList.remove('pdf-mod');
-    xs[i].classList.remove('pdf-over');
-    if(xs[i].style && xs[i].style.zoom){ xs[i].style.removeProperty('zoom'); }
-    if(xs[i].style && xs[i].style.width){ xs[i].style.removeProperty('width'); }
-    if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
-  }
-  /* 拆掉 --tl-w 之后，屏幕上的列宽要按当前窗口重算回来（tlFit 在打印媒体下是让位的，
-     回到屏幕后不会自己再跑；不补这一下，屏幕上会残留纸上的 112px 窄列）。 */
-  if(typeof tlFit === 'function'){ try{ tlFit(); }catch(e){} }
-  PdfExp.n = 0;
-}
-
-/* 这一块能不能上横版纸？
-     'table' —— 表格本身，或「几乎只有一张表」的包装层（正文 ≤160 字）
-     'hist'  —— 时间轴：屏幕上是横向滚动的宽幅图，天生要横版纸
-     其余一律 ''（正文段落、长图文混排、图表框都不动）。
-   ★ 图表（ECharts canvas）**绝不能**上横版：canvas 按竖版宽度绘制，容器变宽
-     不会重绘，只会左边一小块、右边一大片白（实测比不转还难看）。 */
-function pdfLandKind(b){
-  if(!b || b.nodeType !== 1) return '';
-  if((' ' + (b.className || '') + ' ').indexOf(' rpt-ops ') >= 0) return '';
-  if(/^TABLE$/i.test(b.tagName)) return 'table';
-  if((' ' + (b.className || '') + ' ').indexOf(' hist ') >= 0) return 'hist';
-  if(b.querySelector && b.querySelector('.hist')) return 'hist';
-  if(b.querySelectorAll){
-    var t = b.querySelectorAll('table');
-    if(t.length === 1 && String(b.textContent || '').replace(/\s+/g, '').length <= 160) return 'table';
-  }
-  return '';
-}
-
-/* 时间轴「PC 版式下要占多宽」—— 只算，不动 DOM。
-   ★ 不能直接读 .h-nodes 的 scrollWidth：网页版心只有 611px，tlFit() 早就把列宽
-     压成了 54px（实测），11 个节点刚好塞满容器 ⇒ scrollWidth=611，比版心还窄，
-     于是「时间轴很宽、需要横版」这个判断永远不成立，它就被当成普通块塞进竖版，
-     再被压成一条竖排（用户 2026-12-11 那张截图就是这个）。真正常规列宽是 152px，
-     所以按「节点数 × 常规列宽」估它的本来宽度。 */
-var TL_W_STD = 132;
-function pdfHistIdealW(b){
-  var n = b.querySelectorAll('.h-node').length || 1;
-  return n * TL_W_STD + 16;              /* 16 = .h-nodes 左右 padding */
-}
-
-/* 在横版纸上把时间轴摊开：按可用宽度重算列宽（--tl-w），仍放不下才整体 zoom。
-   返回 {want, zoom, h}。★ 会改 DOM（--tl-w / zoom），由 pdfClear 复位。 */
-function pdfHistFit(b, landInner){
-  var cs = getComputedStyle(b);
-  var pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-  var avail = landInner - pad;
-  var n = b.querySelectorAll('.h-node').length || 1;
-  /* 列宽夹在 [88, 152]。
-     ★ 宁可「列窄」也不要「整体缩小」：11 个节点 x 88 + 16 = 984 ≈ 横版版心 969，
-       几乎不用 zoom，12px 正文原大落地 —— 折行多几行、版面自然撑高，这正是用户
-       2026-12-11 要的「把每页的内容放的饱满一些」。
-       若按 112 算（第一版），宽度 1248 溢出 969 ⇒ zoom 掉到 .75，字只剩 9px，
-       而页面上半页仍是空的 —— 又小又空，两头不落好。 */
-  var w = Math.max(88, Math.min(152, Math.floor((avail - 16) / n)));
-  b.style.setProperty('--tl-w', w + 'px');
-  var ops = b.querySelector('.h-nodes');
-  var real = Math.ceil((ops ? ops.scrollWidth : 0) || 0);
-  var z = (real > avail + 2) ? Math.max(0.5, avail / real) : 1;
-  if(z < 1) b.style.zoom = String(+z.toFixed(3)); else b.style.zoom = '';
-  return {want: n * w + 16, zoom: z, h: Math.ceil(b.getBoundingClientRect().height)};
-}
-
-function pdfPlan(){
-  pdfClear();
-  var cards = document.querySelectorAll('#mods > .card');
-  var n = 0, lastLand = null;   /* 上一张横版纸的最后一个元素（判断两组是否紧挨） */
-  for(var i = 0; i < cards.length; i++){
-    var card = cards[i];
-    var cs = getComputedStyle(card);
-    var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
-    var inner = POR_W - padL - padR;                       /* 竖版真的能用的宽度 */
-    var screenInner = card.clientWidth - padL - padR;
-    if(!(inner > 0)) continue;
-    var landInner = LAND_W - padL - padR;
-    var probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;' +
-                          'pointer-events:none;width:' + inner + 'px;';
-    card.appendChild(probe);
-    var kids = [].slice.call(card.children);
-    for(var j = 0; j < kids.length; j++){
-      var b = kids[j];
-      if(b === probe || b.parentNode !== card) continue;
-      if(b.classList && b.classList.contains('pdf-land')) continue;   /* 已被上一页装填掉 */
-      var kind = PDF_LAND ? pdfLandKind(b) : '';
-      if(!kind) continue;
-
-      var ratio = screenInner > 0 ? (b.getBoundingClientRect().width / screenInner) : 1;
-      var avail = Math.round(inner * Math.min(ratio, 1));
-
-      /* ── ① 这块本身该不该上横版纸 ── */
-      var want = 0, hSelf = 0;
-      if(kind === 'table'){
-        var tbs = (b.tagName === 'TABLE') ? [b] : [].slice.call(b.querySelectorAll('table'));
-        for(var t = 0; t < tbs.length; t++){
-          var w1 = pdfWant(tbs[t], probe);
-          if(w1 > want) want = w1;
-          var h1 = pdfLandHeight(tbs[t], probe, landInner);
-          if(h1 > hSelf) hSelf = h1;
-        }
-        /* 门槛（第 46 轮实测定的三条，一条都不能松）：
-           ① 宽出 150px 以上 ② 超版心 35% 以上 ③ 换横版后一页装得下 */
-        if(want - avail < 150 || want < avail * 1.35) continue;
-        if(hSelf > LAND_H_FIT) continue;
-      }else{
-        want = pdfHistIdealW(b);
-        /* 竖版里本来就放得下（节点少）⇒ 不必为它单开横版纸 */
-        if(want <= avail * 1.12) continue;
-        var fit = pdfHistFit(b, landInner);      /* 先摊开，再量真高 */
-        hSelf = fit.h;
-        if(hSelf > LAND_H_FIT){                  /* 摊开也塞不进一页 ⇒ 复位、放弃 */
-          b.style.removeProperty('--tl-w');
-          b.style.zoom = '';
-          continue;
-        }
-      }
-
-      /* ── ② 往后捡块，把这张横版纸填满 ──
-         用户 2026-12-11：「把每页的内容放的饱满一些，不要出现这种一页就一点点东西」。
-         只捡「表格 / 时间轴」，中间一遇到正文或图表就停 —— 正文拉过来行宽会变
-         1100px、一行 80 字，读起来比留白更糟。 */
-      var group = [b], kinds = [kind];
-      var hSum = hSelf + 34;                    /* 34 ≈ 页眉占位 */
-      for(var k = j + 1; k < kids.length; k++){
-        var nb = kids[k];
-        if(!nb || nb.nodeType !== 1) continue;
-        if((' ' + (nb.className || '') + ' ').indexOf(' rpt-ops ') >= 0) continue;
-        if(nb.classList && nb.classList.contains('pdf-land')) break;
-        var nk = pdfLandKind(nb);
-        if(!nk) break;
-        var nh = 0, undo = null;
-        if(nk === 'table'){
-          var nt = (nb.tagName === 'TABLE') ? [nb] : [].slice.call(nb.querySelectorAll('table'));
-          for(var q = 0; q < nt.length; q++){
-            var h2 = pdfLandHeight(nt[q], probe, landInner);
-            if(h2 > nh) nh = h2;
-          }
-        }else{
-          var nf = pdfHistFit(nb, landInner);
-          nh = nf.h;
-          undo = nb;
-        }
-        if(hSum + nh + 12 > LAND_H_FIT){         /* 装不下 ⇒ 留给下一页 */
-          if(undo){ undo.style.removeProperty('--tl-w'); undo.style.zoom = ''; }
-          break;
-        }
-        group.push(nb); kinds.push(nk);
-        hSum += nh + 12;
-      }
-
-      /* ── ③ 太单薄的一块不值得独占一张纸 ──
-         实测 m4「实控人与集团背景」只有 2 行表：宽 885（超版心 1.29 倍）却只有
-         200px 高，转过去半页全白；而它在竖版里折两行完全能读 ⇒ 退回竖版。
-         （时间轴不适用：它本身就是宽幅图，摊开才好看。） */
-      if(group.length === 1 && kind === 'table' && hSum < 330 && want < avail * 1.9) continue;
-
-      /* ── ④ 落标：页眉 + 往回捡的「标题 / 短导语」+ 组内每块 ──
-         用户 2026-12-11：「不要出现这种一页就一点点东西」。最典型的是 m19 风险矩阵：
-         竖版页底部只剩「19 风险矩阵」+ 一句导语、下面 80% 全空，表格跑到了下一张
-         横版纸上。原因是往回捡时只看紧邻的那一个元素是不是标题，标题和表格之间
-         隔着一段导语就捡不着了。
-         所以这里往回走，把「标题 + 标题后最多两段短正文」整段带走。
-         ⚠️ 长段落不捡：横版纸上行宽 1017px、一行八十个字，读起来比留白更糟。 */
-      var leadIn = [], capped = 0;
-      var pv = b.previousElementSibling;
-      while(pv && pv.parentNode === card){
-        if((' ' + (pv.className || '') + ' ').indexOf(' rpt-ops ') >= 0){
-          pv = pv.previousElementSibling; continue;
-        }
-        if(/^H[234]$/i.test(pv.tagName)){ leadIn.unshift(pv); break; }
-        var ltxt = String(pv.textContent || '').replace(/\s+/g, '');
-        if(ltxt.length && ltxt.length <= 320 && capped < 2){
-          leadIn.unshift(pv); capped++; pv = pv.previousElementSibling;
-        }else break;
-      }
-      /* 页眉插在**横版块本身**前面，不插在标题前面：标题和导语排在页眉上方，
-         读起来是「19 风险矩阵 → 导语 → 宽表·横排 → 表」，四段都在同一张纸上。
-         第一版把页眉插到标题前面，结果标题被挤到下一页、页眉自己孤零零占一页。 */
-      var mm = /^m(\d+)$/.exec(card.id || '');
-      var ttl = card.querySelector('h2');
-      var ttlTxt = ttl ? String(ttl.textContent || '').replace(/^\s*\d+\s*/, '').trim() : '';
-      var cap = document.createElement('div');
-      cap.className = 'pdf-cap';
-      var lead = '第 ' + esc(mm ? mm[1] : '') + ' 节' + (ttlTxt ? ' · ' + esc(ttlTxt) : '');
-      var tag = '宽表 · 横排';
-      if(kinds.indexOf('hist') >= 0) tag = (kinds.indexOf('table') >= 0) ? '表格 + 时间轴 · 横排' : '时间轴 · 横排';
-      cap.innerHTML = lead + ' <em>' + tag + '</em>';
-      b.parentNode.insertBefore(cap, b);
-      cap.className = 'pdf-cap pdf-land';
-      /* ★ 两个横版组紧挨着时必须强制分页：页名相同 ⇒ 浏览器认为它们在同一张横版纸上，
-         一路往下排，装不下就**拦腰切断**（实测 m2：表 323px + 时间轴 530px = 853px，
-         时间轴直接在页面底部被切掉一半）。中间隔着竖版块时不用管 —— 页名一变，
-         浏览器本来就会换纸。 */
-      if(cap.previousElementSibling && cap.previousElementSibling === lastLand) cap.classList.add('pdf-break');
-      for(var q2 = 0; q2 < leadIn.length; q2++) leadIn[q2].classList.add('pdf-land');
-      for(var g = 0; g < group.length; g++) group[g].classList.add('pdf-land');
-      lastLand = group[group.length - 1];
-      n++;
-    }
-    if(probe.parentNode) probe.parentNode.removeChild(probe);
-  }
-  PdfExp.n = n;
-
-  /* ── ⑤ 一模块一页 ──
-     每个模块从一张新纸开始。第 48 轮起横版已关，所以不再需要「首块/末块是
-     横版」那两个例外，一刀切全加（第一张卡片是封面，本来就在第一页，跳过）。 */
-  for(var c2 = 1; c2 < cards.length; c2++){
-    cards[c2].classList.add('pdf-mod');
-  }
-
-  /* ── ⑥ 每个模块压缩进一页（第 48 轮）──
-     用户令：「每个模块帮我压缩进一页里面全部改成竖屏显示」。
-     ★ 做法 = 打印机的「缩放至纸张」：`zoom: z` 整体缩小 + `width: (100/z)%`
-       反向补偿，让缩小后的卡片**仍然铺满 688px 版心**（每行字数变多、行高变矮），
-       版式比例一个都不动。
-     ★★ 上一轮（第 47 轮）同一套写法失败过，原因只有一个：`ck.style.width = ...`
-       是普通内联样式，被 block_style.css 里 `.card{width:100% !important}` 压掉了
-       ⇒ zoom 生效、宽度没补偿 ⇒ 卡片只剩 z 倍宽、右边一条白。这里两条都用
-       `setProperty(..., 'important')`，那条 !important 才压得住。
-     ★ zoom 后内部可用宽 = 688/z CSS px，行数会随宽度变少，高度不是线性的 z 倍
-       ⇒ 必须**按实测高度迭代**（一次算完会缩过头）。实测 2~4 轮收敛。
-     ★ 下限 0.46：再小正文落到 6px 以下，印出来是糊的。压不进去的模块宁可让它
-       分两页（会在纸缝处标一行「续页」说明），也不做「一页全白字」。 */
-  var MOD_PAGE_H = 1024;     /* 版心可用高 275mm=1039px；判据是布局高，留 15px 给分页舍入 */
-  var MOD_MIN_Z  = 0.40;
-  var mprobe = document.createElement('div');
-  mprobe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;width:' + POR_W + 'px;';
-  document.body.appendChild(mprobe);
-  var fitLog = [];
-  for(var c3 = 0; c3 < cards.length; c3++){
-    var ck = cards[c3];
-    var cl = ck.cloneNode(true);
-    cl.style.setProperty('width', '100%', 'important');
-    cl.style.setProperty('max-width', 'none', 'important');
-    cl.style.setProperty('margin', '0', 'important');
-    mprobe.appendChild(cl);
-    var cw = Math.ceil(cl.getBoundingClientRect().width);
-    var hn = Math.ceil(cl.getBoundingClientRect().height);
-    /* 量宽自检：克隆卡片真的落在版心宽上才采信（宽对不上说明有别的宽度规则在
-       抢，量出来的高度会虚高 2~3 倍，缩下去会把卡片缩成一条）。 */
-    if(!(hn > 0) || Math.abs(cw - POR_W) > 8){ mprobe.removeChild(cl); continue; }
-    /* ── 求缩放比 ──
-       ★★ zoom 的度量与分页语义（第 48 轮实测，两条都跟直觉相反）：
-         ① `getBoundingClientRect()` 返回**布局坐标**（含 width 反补偿的效果）；
-         ② Chromium 打印分页也按**布局高度**算，不乘 z。（把目标从 975 调到 952，
-            溢出页一张都没少 —— 如果分页认视觉高度，早就该见效了。）
-       ⇒ 判据只能是「布局高 ≤ 版心高」。代价：页底必然留一点空白，这是「按版面
-         比例整块缩」的物理下限；要彻底填满只有真改字号与间距（重排版）。
-       ★★ 为什么不用二分：每次 hAt() 都是一次强制同步重排，页面 DOM 很大（每张卡
-         几万字），32 张卡 × 20 次 = 十几秒白屏 —— 用户点「导出」要等半分钟。
-         改成「按比例一步 + 实测修正」的迭代，3 次测量收敛到 ±3%：
-           z ← z × 页高 ÷ 实测高，每一步都用刚测到的真值修正（不是线性外推）。
-         实测 m1：h0=1254 → z .816 → 布局高 998（一次就到位）。
-       ★ 单调性通常成立（z 越大 ⇒ 可用宽越窄 ⇒ 行数越多）；但含 SVG 树图的卡片
-         会反向（图按宽度重排，越窄越高，见下面的扫描分支）。 */
-    function hAt(v){
-      cl.style.setProperty('zoom', String(v), 'important');
-      cl.style.setProperty('width', (100 / v).toFixed(3) + '%', 'important');
-      return Math.ceil(cl.getBoundingClientRect().height);
-    }
-    var h0 = Math.ceil(hn), z = 1, hv = h0;
-    if(h0 > MOD_PAGE_H){
-      var best = null, minH = h0, minZ = 1;
-      for(var it = 0; it < 3; it++){
-        var nz = Math.max(MOD_MIN_Z, Math.min(1, +(z * (MOD_PAGE_H / hv) * 0.995).toFixed(3)));
-        if(it && nz >= z - 0.004) break;        /* 收敛 */
-        z = nz;
-        hv = hAt(z);
-        if(hv < minH){ minH = hv; minZ = z; }
-        if(hv <= MOD_PAGE_H) best = {z: z, h: hv};
-      }
-      if(best){ z = best.z; hv = best.h; }
-      else{
-        /* ── 三次都塞不下 ──
-           ★ 不能直接认最后一次：m3（股东结构，两张股权树）在 z=0.5 时布局高 1882，
-             z=0.4 反而涨到 2000、z=0.26 涨到 2553 —— 树图是 SVG（width:100%;
-             height:auto），卡片越窄图越竖越高，曲线有极小值。『缩得越小越高』，
-             所以这里再补测三个点，取布局高最小的（字尽量大、页尽量少）。 */
-        var cands = [0.42, 0.52, 0.62, 0.72];
-        for(var ci = 0; ci < cands.length; ci++){
-          var ch = hAt(cands[ci]);
-          if(ch <= MOD_PAGE_H){ minH = ch; minZ = cands[ci]; break; }
-          if(ch < minH){ minH = ch; minZ = cands[ci]; }
-        }
-        z = minZ; hv = minH;
-        /* ── 省不下页就别缩 ──
-           m3（股东结构）实测：原大 2417 → 3 页，缩到 0.52 后布局高 1915 → 还是 3 页，
-           但字小了 48%、每页下半张空着（两张股权树各有 break-inside:avoid，被推到
-           新页，缩得再小也还是各占一页）。这种情况下缩放纯亏 —— 还原成大字号。 */
-        var pgA = Math.ceil(h0 / (MOD_PAGE_H * 0.92));
-        var pgB = Math.ceil(minH / (MOD_PAGE_H * 0.92));
-        if(pgB >= pgA){ z = 1; hv = h0; }
-      }
-    }
-    mprobe.removeChild(cl);
-    fitLog.push({id: ck.id, h0: h0, z: z, hv: hv, ok: hv <= MOD_PAGE_H + 2});
-    if(z >= 0.985) continue;                    /* 本来就一页，别动它 */
-    ck.style.setProperty('zoom', String(z), 'important');
-    ck.style.setProperty('width', (100 / z).toFixed(2) + '%', 'important');
-    if(hv > MOD_PAGE_H + 2){
-      /* 缩到下限还装不下：标一下（不矫饰成「一页」） */
-      ck.classList.add('pdf-over');
-    }
-  }
-  if(mprobe.parentNode) mprobe.parentNode.removeChild(mprobe);
-  try{ window.__pdfFit = fitLog; }catch(e){}
-  return n;
-}
-
-/* 直接按 Ctrl+P / 菜单里的「打印」也要走同一套排版 —— 不然用户绕过按钮，
-   拿到的还是「宽表挤成竖排 + 表格被切两页」的老样子。
-   ★ 放在 beforeprint 里：浏览器此时还没开始分页，改 DOM 来得及被算进去。 */
-window.addEventListener('beforeprint', function(){
-  if(PdfExp.on) return;
-  PdfExp.on = true;
-  try{ pdfPlan(); }catch(e){}
-});
-window.addEventListener('afterprint', function(){
-  PdfExp.on = false;
-  pdfClear();            /* 屏幕上的页眉/页名标记一律拆掉，页面回到原样 */
-});
 
 var Rpt = {
   /* ---------------- 导航 ---------------- */
@@ -8378,66 +7814,81 @@ var Rpt = {
     if(St.edit){ toast('已进入编辑模式 —— 每张卡片右上角、每张图表右上角都能点开编辑', 'ok'); }
     else { this.closeDrawer(); }
   },
-  /* 导出 PDF（2026-12-11 第 46 轮）：排一次版 → 弹系统打印窗 → 用户选「另存为 PDF」。
-     ★ 不用 jsPDF / html2canvas 那套前端生成：本站是**单文件、无外部依赖**，
-       引两个 300KB 的库既破坏「一个 HTML 走天下」，中文嵌字又要额外塞字体。
-       浏览器自带的打印引擎分页最准（它认识 break-inside），还能保留可选中文字。 */
-  /* 导出 PDF（2026-12-11 用户「另存为 PDF，没有这个」）
-     ★ 网页不能直接把 PDF 落盘到磁盘（浏览器安全限制），只能过打印窗口。
-       所以这里做的是把「点哪里」写成明牌：首次点弹引导层，勾了「不再提示」
-       之后直接进打印。 */
-  exportPdf: function(){
-    var skip = false;
-    try{ skip = localStorage.getItem('rpt_pdf_help') === '0'; }catch(e){}
-    if(!skip) return this.pdfHelp();
-    this.doPrint();
+
+  /* ==========================================================================
+     下载研报 HTML（2026-12-11，取代原来的「导出 PDF」）
+     --------------------------------------------------------------------------
+     用户令（原话）：「把关于pdf的改动都删除掉，不要了，然后做成一个下载研报
+       html页面就行」。
+     --------------------------------------------------------------------------
+     ① 存的是**当前这一页的样子**，不是线上那份源文件：
+        源文件靠 `?code=` 去库里拉数据，拷到别人电脑上没网/没权限就是一页空白；
+        这里把已经渲染好的 DOM 直接序列化下来，双击就能看。
+     ② 三样东西必须手工搬过去，否则存出来的文件是残的：
+        · `<script>` —— 一律摘掉。留着的话打开会重新拉数据、重新初始化图表，
+          在静态快照上跑一遍反而会把内容刷成空白。
+        · `<canvas>` —— ECharts 画的图在 canvas 里，序列化 DOM 只剩一个空标签。
+          逐张 toDataURL 换成 `<img>`（图是纯矢量绘制，不会污染画布，跨域安全）。
+        · 编辑态残留 —— 卡片右上角的 ✏️/🗑、抽屉、遮罩、toast，屏幕上是
+          `display:none` 的，但 HTML 里还在；不摘干净，收件人点开一片灰。
+     ③ 样式全在页内 `<style>` 里（单文件、无外部依赖），所以不用管 CSS。
+     ========================================================================== */
+  downloadHtml: function(){
+    var i, k;
+    var root = document.documentElement.cloneNode(true);
+
+    /* ②-a 摘脚本 */
+    var sc = root.querySelectorAll('script');
+    for(i = 0; i < sc.length; i++){ if(sc[i].parentNode) sc[i].parentNode.removeChild(sc[i]); }
+
+    /* ②-b canvas → img。两边的 NodeList 顺序一致（同一个文档结构克隆来的），
+       所以按下标一一对应即可，不用做路径匹配。 */
+    var src = document.querySelectorAll('canvas');
+    var dst = root.querySelectorAll('canvas');
+    for(i = 0; i < dst.length && i < src.length; i++){
+      var c = src[i], url = '';
+      try{ url = c.toDataURL('image/png'); }catch(e){ url = ''; }
+      if(!url) continue;                       /* 拿不到就留着空 canvas，别把整块删掉 */
+      var w = c.clientWidth || c.width || 0;
+      var h = c.clientHeight || c.height || 0;
+      if(!w || !h) continue;
+      var img = document.createElement('img');
+      img.setAttribute('src', url);
+      img.setAttribute('width', w);
+      img.setAttribute('height', h);
+      img.setAttribute('alt', '');
+      if(c.className) img.setAttribute('class', c.className);
+      img.setAttribute('style', 'display:block;width:' + w + 'px;height:' + h + 'px;');
+      dst[i].parentNode.replaceChild(img, dst[i]);
+    }
+
+    /* ②-c 编辑态残留 */
+    var kill = root.querySelectorAll(
+      '.rbar,.rpt-ops,.rpt-mask,.rpt-nmask,.rpt-pmask,.rpt-hmask,.rpt-fmask,' +
+      '#rptToast,#rptXMask,.rpt-drawer,.rpt-impmap,.rpt-selbar');
+    for(i = 0; i < kill.length; i++){ if(kill[i].parentNode) kill[i].parentNode.removeChild(kill[i]); }
+
+    /* ① html 上的 edit / wide / rfs 状态一并复位，收件人看到的是正常版式 */
+    root.setAttribute('class', '');
+    root.removeAttribute('style');
+
+    /* ③ 落盘 */
+    var name = String(document.title || '深度研究报告').replace(/[\\/:*?"<>|\s]+/g, '_');
+    var html = '<!DOCTYPE html>\n' + root.outerHTML;
+    var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name + '.html';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      URL.revokeObjectURL(a.href);
+      if(a.parentNode) a.parentNode.removeChild(a);
+    }, 1500);
+    toast('已下载：' + name + '.html（双击即可打开，含全部图表）', 'ok');
   },
-  pdfHelp: function(){
-    /* Safari 会把命名页（@page land）整段丢掉 ⇒ 横版全部失效，得提前说 */
-    var safari = /^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent || '');
-    var h = '<div class="rpt-nbox">' +
-      '<div class="hd">⬇ 导出 PDF · 看两种窗口<span class="x" onclick="Rpt.closePdf()">✕</span></div>' +
-      '<div class="bd">' +
-        '<div class="ns"><div class="nt"><span class="ic">①</span>窗口里有一栏「目标打印机」</div>' +
-          '<div class="nb">在列表里<b>往下滚到最底部</b>，选「<b>另存为 PDF</b>」（英文 Save as PDF）。' +
-          '多数人以为没有，其实是被上面一长串打印机挡住了。</div></div>' +
-        '<div class="ns"><div class="nt"><span class="ic">②</span>没有这一栏，只有纸张 / 份数 / 双面</div>' +
-          '<div class="nb">这是 macOS 自己的打印面板。点窗口<b>左下角</b>的「<b>PDF ▾</b>」→「<b>存储为 PDF…</b>」，' +
-          '存出来的就是 PDF。这一路同样支持横竖混排。</div></div>' +
-        (safari ? '<div class="warn">⚠️ 当前是 <b>Safari</b>：它不支持横竖混排，宽表会被挤成一条竖排。' +
-          '要看横版效果，请换 <b>Chrome</b> 或 <b>Edge</b> 打开本页再导出。</div>' : '') +
-      '</div>' +
-      '<div class="ft">' +
-        '<label class="lft"><input type="checkbox" id="pdfNoAsk">下次不再提示</label>' +
-        '<button onclick="Rpt.closePdf()">取消</button>' +
-        '<button class="pri" onclick="Rpt.pdfGo()">开始打印</button>' +
-      '</div></div>';
-    var m = $('rptXMask');
-    if(!m) return this.doPrint();          /* 兜底：节点没生成就直接打印 */
-    m.innerHTML = h;
-    m.className = 'rpt-nmask on';
-    PdfExp.help = true;
-  },
-  closePdf: function(){
-    var m = $('rptXMask');
-    if(m){ m.className = 'rpt-nmask'; m.innerHTML = ''; }
-    PdfExp.help = false;
-  },
-  pdfGo: function(){
-    var c = $('pdfNoAsk');
-    if(c && c.checked){ try{ localStorage.setItem('rpt_pdf_help', '0'); }catch(e){} }
-    this.closePdf();
-    this.doPrint();
-  },
-  doPrint: function(){
-    var n = 0;
-    try{ n = pdfPlan(); }catch(e){ n = 0; }
-    PdfExp.on = true;                 /* 下面 window.print() 会触发 beforeprint，别重复排 */
-    toast(n ? ('已排版：' + n + ' 处宽表改用横版，其余 A4 竖版　打印窗口里目标选「另存为 PDF」')
-            : ('已排版：全部 A4 竖版　打印窗口里目标选「另存为 PDF」'), 'ok');
-    /* 让 toast 与新页名先落进布局，再弹打印窗（否则某些版本会拿旧布局分页） */
-    setTimeout(function(){ window.print(); }, 150);
-  },
+
   openDrawer: function(tab, keepSel){
     UI.tab = tab || UI.tab || 'head';
     /* ⚠️ keepSel：openMod/openChart 是「先设选中项再开抽屉」，若这里无条件清空，
