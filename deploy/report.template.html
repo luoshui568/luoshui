@@ -4168,7 +4168,7 @@ var Rpt = {
     root.removeAttribute('style');
 
     /* ③ 落盘 */
-    var name = String(document.title || '深度研究报告').replace(/[\\/:*?"<>|\s]+/g, '_');
+    var name = String(document.title || '深度研究报告').replace(/[\\/:*?"<>|\s·．]+/g, '_').replace(/^_+|_+$/g, '');
     var html = '<!DOCTYPE html>\n' + root.outerHTML;
     var blob = new Blob([html], {type: 'text/html;charset=utf-8'});
     var a = document.createElement('a');
