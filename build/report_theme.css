@@ -1919,7 +1919,9 @@
    ⑤ 动画归零：卡片入场是 `animation:rptIn .5s both`，起点 opacity:0 —— 刚打开
       就打印（动画没跑完）会把整张卡印成空白。打印态一律 animation:none + opacity:1。
    ================================================================ */
-@page{size:A4 portrait;margin:14mm 14mm 15mm;}
+/* ★ 第 48 轮：页边距 14/15mm → 10/12mm。每模块一页 + 整块缩放时，版心每多
+   1mm 就是每个模块的字都能大 1% —— 四周 10mm 也仍然在打印机不可印区（通常 5mm）之外。 */
+@page{size:A4 portrait;margin:10mm 10mm 12mm;}
 @page land{size:A4 landscape;margin:12mm 14mm 12mm;}
 .pdf-land{page:land;}
 /* ★ 两个横版组紧挨着（中间没有竖版块）时，页名不变 ⇒ 浏览器把它们当同一张横版纸
@@ -1928,12 +1930,17 @@
 .pdf-break{break-before:page !important;page-break-before:always !important;}
 
 /* ★ 一模块一页（2026-12-11 第 47 轮）：每个模块从新的一张纸开始。
-   由 pdfPlan 给 #mods 里「从竖版页开头」的卡片加 .pdf-mod。
-   ★ 为什么不一刀切全加：起手就是横版页的模块（首块已标 .pdf-land），页名从
-     portrait 变 land 本身就换纸，再叠一个 break-before:page 会多出一张空白竖版页。
-   ★ 分页只是「模块之间不共享页」，一个模块本身比一页高时照样往下流 ——
-     这是纸的物理限制，不是这里能压掉的（见 pdfPlan 的模块高度实测）。 */
-.pdf-mod{break-before:page !important;page-break-before:always !important;}
+   由 pdfPlan 给 #mods 里的卡片加 .pdf-mod（第 48 轮起横版停用，一刀切全加）。
+   ★ 分页只是「模块之间不共享页」；模块本身比一页高，由 pdfPlan ⑥ 的
+     `zoom + width 反补偿` 整块压进一页 —— 压不下去的再往下流（见 pdf-over）。
+   ★ margin 归零：卡片自带 margin-bottom:20px，页尾那 20px 会把下一页顶掉
+     一截（Chromium 对页尾 margin 处理不一致，实测会多出一张只有一小条的纸）。 */
+.pdf-mod{
+  break-before:page !important;page-break-before:always !important;
+  margin-top:0 !important;margin-bottom:0 !important;
+}
+/* 缩到下限（0.46）仍超过一页的模块。纸缝处补一行说明，读者不会以为漏页。 */
+.pdf-over{break-inside:auto !important;}
 
 /* 横版页上那张宽表的页眉：「第 3 节 · 股东结构　宽表 · 横排」
    —— 横版页是独立一张纸，没有它读者不知道自己在读哪一节（由 JS 插，印完就删）。

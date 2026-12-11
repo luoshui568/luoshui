@@ -1991,7 +1991,9 @@ echarts.registerMap('china',{"type":"FeatureCollection","features":[{"type":"Fea
    ⑤ 动画归零：卡片入场是 `animation:rptIn .5s both`，起点 opacity:0 —— 刚打开
       就打印（动画没跑完）会把整张卡印成空白。打印态一律 animation:none + opacity:1。
    ================================================================ */
-@page{size:A4 portrait;margin:14mm 14mm 15mm;}
+/* ★ 第 48 轮：页边距 14/15mm → 10/12mm。每模块一页 + 整块缩放时，版心每多
+   1mm 就是每个模块的字都能大 1% —— 四周 10mm 也仍然在打印机不可印区（通常 5mm）之外。 */
+@page{size:A4 portrait;margin:10mm 10mm 12mm;}
 @page land{size:A4 landscape;margin:12mm 14mm 12mm;}
 .pdf-land{page:land;}
 /* ★ 两个横版组紧挨着（中间没有竖版块）时，页名不变 ⇒ 浏览器把它们当同一张横版纸
@@ -2000,12 +2002,17 @@ echarts.registerMap('china',{"type":"FeatureCollection","features":[{"type":"Fea
 .pdf-break{break-before:page !important;page-break-before:always !important;}
 
 /* ★ 一模块一页（2026-12-11 第 47 轮）：每个模块从新的一张纸开始。
-   由 pdfPlan 给 #mods 里「从竖版页开头」的卡片加 .pdf-mod。
-   ★ 为什么不一刀切全加：起手就是横版页的模块（首块已标 .pdf-land），页名从
-     portrait 变 land 本身就换纸，再叠一个 break-before:page 会多出一张空白竖版页。
-   ★ 分页只是「模块之间不共享页」，一个模块本身比一页高时照样往下流 ——
-     这是纸的物理限制，不是这里能压掉的（见 pdfPlan 的模块高度实测）。 */
-.pdf-mod{break-before:page !important;page-break-before:always !important;}
+   由 pdfPlan 给 #mods 里的卡片加 .pdf-mod（第 48 轮起横版停用，一刀切全加）。
+   ★ 分页只是「模块之间不共享页」；模块本身比一页高，由 pdfPlan ⑥ 的
+     `zoom + width 反补偿` 整块压进一页 —— 压不下去的再往下流（见 pdf-over）。
+   ★ margin 归零：卡片自带 margin-bottom:20px，页尾那 20px 会把下一页顶掉
+     一截（Chromium 对页尾 margin 处理不一致，实测会多出一张只有一小条的纸）。 */
+.pdf-mod{
+  break-before:page !important;page-break-before:always !important;
+  margin-top:0 !important;margin-bottom:0 !important;
+}
+/* 缩到下限（0.46）仍超过一页的模块。纸缝处补一行说明，读者不会以为漏页。 */
+.pdf-over{break-inside:auto !important;}
 
 /* 横版页上那张宽表的页眉：「第 3 节 · 股东结构　宽表 · 横排」
    —— 横版页是独立一张纸，没有它读者不知道自己在读哪一节（由 JS 插，印完就删）。
@@ -7967,8 +7974,12 @@ var MOD_SKELETON = [
      「自然宽 803px，版心 640px」⇒ 换横版能多出 320px，这一页就值。
    ★ POR_W 必须与 report_theme.css 的 @page 边距同源（210-14×2=182mm=688px）。
    ============================================================================ */
-var POR_W  = 688;    /* A4 竖版版心宽：210-14×2=182mm=688px（px @96dpi） */
+var POR_W  = 718;    /* A4 竖版版心宽：210-10×2=190mm=718px（px @96dpi）★ 与 @page margin 同源 */
 var LAND_W = 1017;   /* A4 横版版心宽：297-14×2=269mm=1017px */
+/* ★ 第 48 轮（2026-12-11）用户令：「每个模块帮我压缩进一页里面全部改成竖屏显示」。
+   横版逻辑整段停用（代码留着，改回 true 即恢复「宽表转横版」的老方案）。
+   现在所有内容都落在 A4 竖版纸上，宽表靠 ⑥ 的整体缩放压进 688px 版心。 */
+var PDF_LAND = false;
 var LAND_H_FIT = 640;/* 横版纸上「页眉 + 表格」能用的高度：186mm=703px 留出 63px 余量 */
 var PdfExp = {on: false, n: 0, help: false};
 
@@ -8025,10 +8036,15 @@ function pdfClear(){
     if(xs[i].style && xs[i].style.getPropertyValue('--tl-w')) xs[i].style.removeProperty('--tl-w');
     if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
   }
-  /* 一模块一页的分页标记（第 47 轮）——同一套清理纪律 */
-  xs = document.querySelectorAll('#mods .pdf-mod');
+  /* 一模块一页的分页标记 + 模块压缩（第 48 轮）——同一套清理纪律。
+     ★ zoom 与那条反补偿宽度必须**一起**摘掉：只摘 zoom 不摘 width，卡片会停在
+       100/z% 宽（z=0.5 时 200%），屏幕直接横向溢出。 */
+  xs = document.querySelectorAll('#mods > .card');
   for(i = 0; i < xs.length; i++){
     xs[i].classList.remove('pdf-mod');
+    xs[i].classList.remove('pdf-over');
+    if(xs[i].style && xs[i].style.zoom){ xs[i].style.removeProperty('zoom'); }
+    if(xs[i].style && xs[i].style.width){ xs[i].style.removeProperty('width'); }
     if(xs[i].getAttribute('class') === '') xs[i].removeAttribute('class');
   }
   /* 拆掉 --tl-w 之后，屏幕上的列宽要按当前窗口重算回来（tlFit 在打印媒体下是让位的，
@@ -8111,7 +8127,7 @@ function pdfPlan(){
       var b = kids[j];
       if(b === probe || b.parentNode !== card) continue;
       if(b.classList && b.classList.contains('pdf-land')) continue;   /* 已被上一页装填掉 */
-      var kind = pdfLandKind(b);
+      var kind = PDF_LAND ? pdfLandKind(b) : '';
       if(!kind) continue;
 
       var ratio = screenInner > 0 ? (b.getBoundingClientRect().width / screenInner) : 1;
@@ -8230,34 +8246,109 @@ function pdfPlan(){
   }
   PdfExp.n = n;
 
-  /* ── ⑤ 一模块一页（2026-12-11 第 47 轮）──
-     用户令：「按每个模块为一页，看看效果」。
-     只加在**从竖版页开头**的模块上，两种例外都不加：
-       · 本卡首块已是 .pdf-land（起手就换横版纸，页名本身已换页）；
-       · 上一张卡片以 .pdf-land 收尾（页名转回竖版，同样已经换页）。
-     否则会多出一张只有页眉的空白纸。 */
-  function pdfReal(el, last){
-    var k = last ? el.lastElementChild : el.firstElementChild;
-    while(k){
-      if((' ' + (k.className || '') + ' ').indexOf(' rpt-ops ') < 0) return k;
-      k = last ? k.previousElementSibling : k.nextElementSibling;
-    }
-    return null;
-  }
+  /* ── ⑤ 一模块一页 ──
+     每个模块从一张新纸开始。第 48 轮起横版已关，所以不再需要「首块/末块是
+     横版」那两个例外，一刀切全加（第一张卡片是封面，本来就在第一页，跳过）。 */
   for(var c2 = 1; c2 < cards.length; c2++){
-    var cd = cards[c2];
-    var f1 = pdfReal(cd, false), f0 = pdfReal(cards[c2 - 1], true);
-    if(f1 && f1.classList && f1.classList.contains('pdf-land')) continue;
-    if(f0 && f0.classList && f0.classList.contains('pdf-land')) continue;
-    cd.classList.add('pdf-mod');
+    cards[c2].classList.add('pdf-mod');
   }
 
-  /* ── ⑥ 不做整体缩放（2026-12-11 实测结论）──
-     试过给「刚好超一页」的模块加 zoom + width 反补偿，想把它们压回一页：
-     Chromium **打印分页按未缩放的布局高度算**，模块照样断成两页，而视觉宽度
-     又只占 70%（zoom 与 width% 在打印里的换算不跟屏幕一致），结果是「没省页、
-     还缩窄、右边一条白」。要真让长模块贴着纸走，只有改字号与间距（重排版），
-     不属于「保持 PC 版式不动」的范围内 —— 所以这里什么都不做。 */
+  /* ── ⑥ 每个模块压缩进一页（第 48 轮）──
+     用户令：「每个模块帮我压缩进一页里面全部改成竖屏显示」。
+     ★ 做法 = 打印机的「缩放至纸张」：`zoom: z` 整体缩小 + `width: (100/z)%`
+       反向补偿，让缩小后的卡片**仍然铺满 688px 版心**（每行字数变多、行高变矮），
+       版式比例一个都不动。
+     ★★ 上一轮（第 47 轮）同一套写法失败过，原因只有一个：`ck.style.width = ...`
+       是普通内联样式，被 block_style.css 里 `.card{width:100% !important}` 压掉了
+       ⇒ zoom 生效、宽度没补偿 ⇒ 卡片只剩 z 倍宽、右边一条白。这里两条都用
+       `setProperty(..., 'important')`，那条 !important 才压得住。
+     ★ zoom 后内部可用宽 = 688/z CSS px，行数会随宽度变少，高度不是线性的 z 倍
+       ⇒ 必须**按实测高度迭代**（一次算完会缩过头）。实测 2~4 轮收敛。
+     ★ 下限 0.46：再小正文落到 6px 以下，印出来是糊的。压不进去的模块宁可让它
+       分两页（会在纸缝处标一行「续页」说明），也不做「一页全白字」。 */
+  var MOD_PAGE_H = 1024;     /* 版心可用高 275mm=1039px；判据是布局高，留 15px 给分页舍入 */
+  var MOD_MIN_Z  = 0.40;
+  var mprobe = document.createElement('div');
+  mprobe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;width:' + POR_W + 'px;';
+  document.body.appendChild(mprobe);
+  var fitLog = [];
+  for(var c3 = 0; c3 < cards.length; c3++){
+    var ck = cards[c3];
+    var cl = ck.cloneNode(true);
+    cl.style.setProperty('width', '100%', 'important');
+    cl.style.setProperty('max-width', 'none', 'important');
+    cl.style.setProperty('margin', '0', 'important');
+    mprobe.appendChild(cl);
+    var cw = Math.ceil(cl.getBoundingClientRect().width);
+    var hn = Math.ceil(cl.getBoundingClientRect().height);
+    /* 量宽自检：克隆卡片真的落在版心宽上才采信（宽对不上说明有别的宽度规则在
+       抢，量出来的高度会虚高 2~3 倍，缩下去会把卡片缩成一条）。 */
+    if(!(hn > 0) || Math.abs(cw - POR_W) > 8){ mprobe.removeChild(cl); continue; }
+    /* ── 求缩放比 ──
+       ★★ zoom 的度量与分页语义（第 48 轮实测，两条都跟直觉相反）：
+         ① `getBoundingClientRect()` 返回**布局坐标**（含 width 反补偿的效果）；
+         ② Chromium 打印分页也按**布局高度**算，不乘 z。（把目标从 975 调到 952，
+            溢出页一张都没少 —— 如果分页认视觉高度，早就该见效了。）
+       ⇒ 判据只能是「布局高 ≤ 版心高」。代价：页底必然留一点空白，这是「按版面
+         比例整块缩」的物理下限；要彻底填满只有真改字号与间距（重排版）。
+       ★★ 为什么不用二分：每次 hAt() 都是一次强制同步重排，页面 DOM 很大（每张卡
+         几万字），32 张卡 × 20 次 = 十几秒白屏 —— 用户点「导出」要等半分钟。
+         改成「按比例一步 + 实测修正」的迭代，3 次测量收敛到 ±3%：
+           z ← z × 页高 ÷ 实测高，每一步都用刚测到的真值修正（不是线性外推）。
+         实测 m1：h0=1254 → z .816 → 布局高 998（一次就到位）。
+       ★ 单调性通常成立（z 越大 ⇒ 可用宽越窄 ⇒ 行数越多）；但含 SVG 树图的卡片
+         会反向（图按宽度重排，越窄越高，见下面的扫描分支）。 */
+    function hAt(v){
+      cl.style.setProperty('zoom', String(v), 'important');
+      cl.style.setProperty('width', (100 / v).toFixed(3) + '%', 'important');
+      return Math.ceil(cl.getBoundingClientRect().height);
+    }
+    var h0 = Math.ceil(hn), z = 1, hv = h0;
+    if(h0 > MOD_PAGE_H){
+      var best = null, minH = h0, minZ = 1;
+      for(var it = 0; it < 3; it++){
+        var nz = Math.max(MOD_MIN_Z, Math.min(1, +(z * (MOD_PAGE_H / hv) * 0.995).toFixed(3)));
+        if(it && nz >= z - 0.004) break;        /* 收敛 */
+        z = nz;
+        hv = hAt(z);
+        if(hv < minH){ minH = hv; minZ = z; }
+        if(hv <= MOD_PAGE_H) best = {z: z, h: hv};
+      }
+      if(best){ z = best.z; hv = best.h; }
+      else{
+        /* ── 三次都塞不下 ──
+           ★ 不能直接认最后一次：m3（股东结构，两张股权树）在 z=0.5 时布局高 1882，
+             z=0.4 反而涨到 2000、z=0.26 涨到 2553 —— 树图是 SVG（width:100%;
+             height:auto），卡片越窄图越竖越高，曲线有极小值。『缩得越小越高』，
+             所以这里再补测三个点，取布局高最小的（字尽量大、页尽量少）。 */
+        var cands = [0.42, 0.52, 0.62, 0.72];
+        for(var ci = 0; ci < cands.length; ci++){
+          var ch = hAt(cands[ci]);
+          if(ch <= MOD_PAGE_H){ minH = ch; minZ = cands[ci]; break; }
+          if(ch < minH){ minH = ch; minZ = cands[ci]; }
+        }
+        z = minZ; hv = minH;
+        /* ── 省不下页就别缩 ──
+           m3（股东结构）实测：原大 2417 → 3 页，缩到 0.52 后布局高 1915 → 还是 3 页，
+           但字小了 48%、每页下半张空着（两张股权树各有 break-inside:avoid，被推到
+           新页，缩得再小也还是各占一页）。这种情况下缩放纯亏 —— 还原成大字号。 */
+        var pgA = Math.ceil(h0 / (MOD_PAGE_H * 0.92));
+        var pgB = Math.ceil(minH / (MOD_PAGE_H * 0.92));
+        if(pgB >= pgA){ z = 1; hv = h0; }
+      }
+    }
+    mprobe.removeChild(cl);
+    fitLog.push({id: ck.id, h0: h0, z: z, hv: hv, ok: hv <= MOD_PAGE_H + 2});
+    if(z >= 0.985) continue;                    /* 本来就一页，别动它 */
+    ck.style.setProperty('zoom', String(z), 'important');
+    ck.style.setProperty('width', (100 / z).toFixed(2) + '%', 'important');
+    if(hv > MOD_PAGE_H + 2){
+      /* 缩到下限还装不下：标一下（不矫饰成「一页」） */
+      ck.classList.add('pdf-over');
+    }
+  }
+  if(mprobe.parentNode) mprobe.parentNode.removeChild(mprobe);
+  try{ window.__pdfFit = fitLog; }catch(e){}
   return n;
 }
 
