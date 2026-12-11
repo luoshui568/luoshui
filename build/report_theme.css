@@ -812,29 +812,6 @@
   .hist .tl-nav.prev i{transform:rotate(45deg) translate(1.6px,-1.6px);}
   .hist .tl-nav.next i{transform:rotate(-135deg) translate(1.6px,-1.6px);}
 
-  /* 打印：纸面上滚不动、也没有「点开看全文」，所以还原成竖排并取消 7 行截断，
-     保证导出的 PDF 里每个年份都是完整正文（屏幕上的交互态不该影响交付物）。 */
-  @media print{
-    .hist .h-track{overflow:visible !important;height:auto !important;padding-bottom:0 !important;}
-    /* ⚠️ 上内边距不能是 0：年份胶囊是 `.h-year{top:-14px}` 骑在卡片顶边上的，
-       打印时节点改成纵向排列、第一张卡片顶上再没有轨道留白，
-       0 上边距会让它的胶囊直接压到 .h-head 上（实测「压标题=1」）。
-       给 14px 就够胶囊完整露头。 */
-    .hist .h-nodes{display:block !important;width:auto !important;min-width:0 !important;
-      padding:14px 14px 0 !important;}
-    .hist .h-node{display:block !important;width:auto !important;height:auto !important;
-      margin:0 0 13px !important;}
-    .hist .h-node::after{display:none !important;}
-    .hist .h-dot{position:absolute !important;left:20px !important;top:9px !important;
-      transform:translate(-50%,-50%) !important;grid-row:auto !important;grid-column:auto !important;}
-    .hist .h-card{position:relative !important;left:auto !important;top:auto !important;
-      width:auto !important;margin:0 0 0 34px !important;align-self:auto !important;
-      grid-row:auto !important;grid-column:auto !important;box-shadow:none !important;}
-    .hist .h-year{left:34px !important;top:-14px !important;}
-    .hist .h-card .h-txt{-webkit-line-clamp:unset !important;display:block !important;overflow:visible !important;}
-    .hist .h-more,.hist .tl-hint,.hist .tl-nav{display:none !important;}
-  }
-
   /* ★ 2026-10-14 时间轴「自适应高度」重做 —— 修「卡片溢出 + 遮挡标题」（用户截图：盛和资源 m2）
      旧实现的病根：.h-track 是**写死高度**（inline height，由 TimelineKit 按节点数算），
      而 .h-card 是 position:absolute 向中线上下两侧生长的 —— 「卡片实际要多高」只有浏览器渲染完
@@ -907,7 +884,10 @@
        页面级横向滚动条。现在列宽固定 + .h-track 自己滚，探出已无意义。 */
   }
 
-  @media(max-width:860px){
+  /* ★ 2026-12-11：这条必须加 `screen and` —— 打印 A4 竖版的布局视口只有 794px，
+     会一头扎进 860px 断点，把时间轴在纸上拆成竖排；而 pdfPlan() 是在屏幕视口量高度的，
+     两套版式对不上，横竖版判定全乱。加 screen 后「纸上永远走 PC 版式」。 */
+  @media screen and (max-width:860px){
     /* ⚠️ overflow 必须整个 reset（不能只写 overflow-x:visible —— 另一轴非 visible 时
        CSS 会把 visible 折算成 auto，等于没改）。竖排不需要任何横向滚动。 */
     .hist .h-track{height:auto !important;overflow:visible !important;padding-bottom:0 !important;}
@@ -1942,6 +1922,10 @@
 @page{size:A4 portrait;margin:14mm 14mm 15mm;}
 @page land{size:A4 landscape;margin:12mm 14mm 12mm;}
 .pdf-land{page:land;}
+/* ★ 两个横版组紧挨着（中间没有竖版块）时，页名不变 ⇒ 浏览器把它们当同一张横版纸
+   往下排，装不下就拦腰切断（实测 m2：表 323 + 时间轴 530 = 853px，时间轴被切在
+   页底）。由 pdfPlan 给后一组的页眉加 .pdf-break 强制换纸。 */
+.pdf-break{break-before:page !important;page-break-before:always !important;}
 
 /* 横版页上那张宽表的页眉：「第 3 节 · 股东结构　宽表 · 横排」
    —— 横版页是独立一张纸，没有它读者不知道自己在读哪一节（由 JS 插，印完就删）。
@@ -2007,41 +1991,26 @@
   /* 段落别只剩一两行留在页首/页尾 */
   .card p, .card li{orphans:3;widows:3;}
 
-  /* ⑥ 时间轴在纸上重排成竖排
+  /* ⑥ 时间轴：纸上一律沿用 PC 端原版式（横向轨道 + 卡片上下交错）
      ------------------------------------------------------------------
-     屏幕上是「横向轨道 + 卡片上下交错」，纸上一排排交错根本没法看；更糟的是
-     `@supports` 那段给 .h-card 写的是 `width:calc(var(--tl-w) - 12px) !important`
-     —— 它排在文件**更后面**，把本文件前面 @media print 里的 `width:auto !important`
-     压掉了：实测 PDF 里卡片只剩 124px 宽、挤在页面中间，右边 2/3 全空，
-     圆点还在最左边，跟卡片对不上。
-     这里按「一年一行」重排：左侧一条红脊 + 圆点，右侧卡片占满版心。
-     ★ 放在本文件最后（第 46 轮段）就是为了靠**顺序**赢那个 @supports 块。 */
+     ★ 2026-12-11 用户否掉了第 46 轮做的「一年一行」竖排重排：
+       「保持 pc 端页面的版式不要动，比如这个历史沿革就用 pc 端的横屏放下」。
+       屏幕上它本来就是**横向可滚动**的轨道（`.h-track` overflow-x:auto，列宽
+       --tl-w 固定，11 个节点 ≈ 1670px 宽）。纸上只要做两件事：
+         · 让轨道完整摊开（overflow 全 visible）—— 屏幕上折叠的部分是滚动区，
+           纸上不摊开就直接消失；
+         · 放不下就**等比缩小**，缩多少由 pdfPlan 的 pdfFitHist() 按 .h-nodes 的
+           scrollWidth 现算（节点数各篇不同，绝不写死一个缩比）。
+       高度仍然完全交给 @supports 里那套 grid 自适应（2026-10-14 为「卡片溢出
+       遮挡标题」重做的那版）—— 这里一个字都不改，改了就回到老病上。
+       箭头 / 滑动提示 / 「展开全文」都是屏幕交互物，纸上没有意义。 */
+  .hist{overflow:visible !important;}
   .hist .h-track{overflow:visible !important;height:auto !important;padding-bottom:0 !important;}
-  .hist .h-nodes{display:block !important;width:auto !important;min-width:0 !important;padding:0 !important;}
-  .hist .h-node{position:relative !important;display:block !important;
-    width:auto !important;max-width:none !important;height:auto !important;
-    /* 间距走 padding-bottom 而不是 margin：margin 会在节点之间把 border-left 断开，
-       脊线就成了一节一节的虚线（实测第一版就是这样）。 */
-    margin:0 !important;padding:0 0 12px 26px !important;
-    border-left:2px solid rgba(192,57,43,.26) !important;}
-  .hist .h-node::after,.hist .h-line{display:none !important;}
-  .hist .h-dot{position:absolute !important;left:-1px !important;top:12px !important;
-    margin:0 !important;transform:translate(-50%,-50%) !important;
-    grid-row:auto !important;grid-column:auto !important;}
-  .hist .h-card{position:static !important;left:auto !important;top:auto !important;
-    right:auto !important;bottom:auto !important;
-    display:block !important;width:auto !important;max-width:none !important;
-    margin:0 !important;transform:none !important;box-shadow:none !important;
-    justify-self:auto !important;align-self:auto !important;
-    grid-row:auto !important;grid-column:auto !important;}
-  /* ★ 年份胶囊做成**左浮动小胶囊**：屏幕上它是骑在卡片顶边上的绝对定位，
-     纸上一旦变静态块就会被拉成通版红杠（实测第一版每个年份一杠）；
-     做成 inline-block 又会独占一行、把卡片撑高一倍。float 后是
-     「[1958] 青海钾肥厂在察尔汗盐湖成立」一行读完，紧凑又不丢信息。 */
-  .hist .h-year{position:static !important;display:inline-block !important;float:left !important;
-    left:auto !important;top:auto !important;width:auto !important;
-    transform:none !important;margin:0 8px 2px 0 !important;box-shadow:none !important;
-    padding:2px 9px !important;font-size:13px !important;line-height:1.5 !important;}
+  .hist .h-nodes{min-width:0 !important;padding-bottom:0 !important;}
   .hist .h-card .h-txt{-webkit-line-clamp:unset !important;display:block !important;overflow:visible !important;}
   .hist .h-more,.hist .tl-hint,.hist .tl-nav{display:none !important;}
+  /* 年份胶囊自带 `box-shadow:0 4px 12px rgba(142,47,59,.3)`：屏幕上柔和，印到纸上并
+     叠了 zoom 之后变成一块**边界生硬的淡粉色方块**贴在卡片顶上（用户截图里那种
+     「重影」就是它）。纸上不要阴影。 */
+  .hist .h-year{box-shadow:none !important;}
 }
